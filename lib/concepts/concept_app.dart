@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'concepts.dart';
+import 'ornaments.dart';
 
 /// كل شاشات التطبيق على نفس الاتجاه البصري — للعرض والاختيار.
 class ConceptApp extends StatelessWidget {
@@ -70,15 +71,21 @@ class ConceptApp extends StatelessWidget {
 }
 
 Widget _h(Concept c, String title, {Widget? trailing}) {
-  return Padding(
-    padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-    child: Row(
-      children: [
-        Text(title, style: cs(c, 15, w: FontWeight.w700)),
-        const Spacer(),
-        if (trailing != null) trailing,
-      ],
-    ),
+  return Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 9),
+        child: Row(
+          children: [
+            Text(title, style: cs(c, 15, w: FontWeight.w700)),
+            const Spacer(),
+            if (trailing != null) trailing,
+          ],
+        ),
+      ),
+      OrnDivider(c: c),
+      const SizedBox(height: 10),
+    ],
   );
 }
 
@@ -126,6 +133,8 @@ class FeedScreen extends StatelessWidget {
           const SizedBox(width: 10),
           Icon(Icons.sensors_rounded, size: 17, color: c.fg),
         ])),
+        OrnBand(c: c),
+        const SizedBox(height: 8),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -181,10 +190,40 @@ class FeedScreen extends StatelessWidget {
             ],
           ),
         ),
+        Container(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _nav(c, Icons.home_rounded, 'الرئيسية', true),
+              _nav(c, Icons.explore_outlined, 'استكشاف', false),
+              Container(
+                width: 34,
+                height: 28,
+                decoration: BoxDecoration(color: c.ctaBg, borderRadius: BorderRadius.circular(9)),
+                child: Center(child: OrnStar(color: c.ctaFg.withValues(alpha: 0.9), size: 12)),
+              ),
+              _nav(c, Icons.bookmark_border_rounded, 'محفوظات', false),
+              _nav(c, Icons.person_outline_rounded, 'ملفي', false),
+            ],
+          ),
+        ),
       ],
     );
   }
 }
+
+
+  Widget _nav(Concept c, IconData icon, String label, bool active) {
+    return Column(
+      children: [
+        Icon(icon, size: 15, color: active ? c.accent : c.muted),
+        const SizedBox(height: 2),
+        Text(label, style: cs(c, 7.5, color: active ? c.accent : c.muted)),
+      ],
+    );
+  }
 
 class ExploreList extends StatelessWidget {
   final Concept c;
@@ -308,24 +347,28 @@ class ProfileScreenC extends StatelessWidget {
         _h(c, 'ملفي', trailing: Icon(Icons.settings_outlined, size: 17, color: c.muted)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: c.card, border: Border.all(color: c.line)),
-                child: Icon(Icons.person_outline_rounded, size: 22, color: c.muted),
-              ),
-              const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('اسم الموهبة', style: cs(c, 13, w: FontWeight.w700)),
-                  const SizedBox(height: 3),
-                  Text('@handle · مصر', style: cs(c, 9.5, color: c.muted)),
-                ],
-              ),
-            ],
+          child: OrnFrame(
+            c: c,
+            padding: const EdgeInsets.all(11),
+            child: Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: c.card, border: Border.all(color: c.line)),
+                  child: Icon(Icons.person_outline_rounded, size: 21, color: c.muted),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('اسم الموهبة', style: cs(c, 12.5, w: FontWeight.w700)),
+                    const SizedBox(height: 3),
+                    Text('@handle · مصر', style: cs(c, 9.5, color: c.muted)),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -353,13 +396,20 @@ class ProfileScreenC extends StatelessWidget {
         const SizedBox(height: 16),
         Expanded(
           child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.videocam_outlined, size: 22, color: c.muted),
-                const SizedBox(height: 8),
-                Text('لسه مفيش فيديوهات', style: cs(c, 11, color: c.muted)),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: OrnFrame(
+                c: c,
+                padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 22),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    OrnStar(color: c.accent.withValues(alpha: 0.5), size: 14),
+                    const SizedBox(height: 10),
+                    Text('لسه مفيش فيديوهات', style: cs(c, 11, color: c.muted)),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
