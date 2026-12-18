@@ -484,11 +484,15 @@ class SettingsScreenC extends StatelessWidget {
                 const SizedBox(height: 9),
                 Row(
                   children: [
-                    _themeOpt(c, 'فاتح', !c.dark),
+                    _themeOpt(c, 'النظام', true),
                     const SizedBox(width: 6),
-                    _themeOpt(c, 'غامق', c.dark),
+                    _themeOpt(c, 'فاتح', false),
+                    const SizedBox(width: 6),
+                    _themeOpt(c, 'غامق', false),
                   ],
                 ),
+                const SizedBox(height: 7),
+                Text('بيتبع ثيم الجهاز لحد ما تختار بنفسك.', style: cs(c, 8.5, color: c.muted)),
               ],
             ),
           ),
