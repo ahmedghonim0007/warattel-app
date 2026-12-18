@@ -7,24 +7,24 @@ import 'dart:ui' as ui;
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
 
-/// صورة مصغّرة من الفيديو (JPEG bytes)
+/// صورة مصغّرة من الفيديو (JPEG bytes) — بنسحب فريم بـffmpeg
 Future<Uint8List> makeThumbnail(String videoPath) async {
   try {
     final dir = await getTemporaryDirectory();
-    final path = await VideoThumbnail.thumbnailFile(
-      video: videoPath,
-      thumbnailPath: dir.path,
-      imageFormat: ImageFormat.JPEG,
-      maxWidth: 720,
-      quality: 80,
-      timeMs: 800,
+    final out = '${dir.path}/warattel_thumb_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final session = await FFmpegKit.execute(
+      '-y -ss 0.8 -i "$videoPath" -frames:v 1 -vf scale=720:-2 -q:v 4 "$out"',
     );
-    if (path == null) return Uint8List(0);
-    final f = File(path);
+    final code = await session.getReturnCode();
+    if (!ReturnCode.isSuccess(code)) return Uint8List(0);
+    final f = File(out);
     if (!await f.exists()) return Uint8List(0);
-    return await f.readAsBytes();
+    final bytes = await f.readAsBytes();
+    try {
+      await f.delete();
+    } catch (_) {}
+    return bytes;
   } catch (_) {
     return Uint8List(0);
   }
