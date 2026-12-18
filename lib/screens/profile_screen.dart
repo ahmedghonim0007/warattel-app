@@ -56,6 +56,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onBack: _openSettings,
       tab: tab,
       onTab: (k) => setState(() => tab = k),
+      onStat: (kind) {
+        final k = kind == 'likers' ? PeopleKind.likers : PeopleKind.followers;
+        _openPeople(k);
+      },
       onOpenPost: (post) => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => PostViewer(app: widget.app, post: Map<String, dynamic>.from(post), tok: widget.tok),
       )),

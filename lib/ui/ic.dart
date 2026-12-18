@@ -88,6 +88,10 @@ class Ics {
   ], sw: 1.8);
   static const chev = Ico([('M14.5 6.5L9 12l5.5 5.5', false)], sw: 1.9);
   static const check = Ico([('M5 12.6l4.4 4.4L19 7.4', false)], sw: 2.0);
+  static const person = Ico([
+    ('M8.6 7.8a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0', false),
+    ('M4.8 20.2c0-4 3.2-6.6 7.2-6.6s7.2 2.6 7.2 6.6', false),
+  ], sw: 1.7);
 }
 
 /// Verified seal — gold badge with a dark check, exactly as in the design.

@@ -28,6 +28,7 @@ class ProfileView extends StatelessWidget {
   final ValueChanged<Map>? onOpenPost;
   final String tab; // 'videos' | 'audio' | 'about'
   final ValueChanged<String>? onTab;
+  final void Function(String kind)? onStat;
 
   const ProfileView({
     super.key,
@@ -51,6 +52,7 @@ class ProfileView extends StatelessWidget {
     this.onOpenPost,
     this.tab = 'videos',
     this.onTab,
+    this.onStat,
   });
 
   @override
@@ -103,7 +105,7 @@ class ProfileView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: MediaQuery.of(context).padding.top + 38),
+                SizedBox(height: MediaQuery.of(context).padding.top + 8),
                 _topBar(context),
                 const SizedBox(height: 0),
                 _header(),
@@ -215,7 +217,7 @@ class ProfileView extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: tok.surface2,
-                    border: Border.all(color: tok.bg, width: 2.5),
+                    border: Border.all(color: tok.isDark ? tok.bg : tok.surface2, width: 2.5),
                     boxShadow: [BoxShadow(color: tok.green.withValues(alpha: 0.55), spreadRadius: 2, blurRadius: 0)],
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -227,7 +229,7 @@ class ProfileView extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Text(
             name.isEmpty ? 'موهبة ورتّل' : name,
             style: wt(20, color: tok.text, w: FontWeight.w600, h: 1.25).copyWith(letterSpacing: -0.3),
@@ -254,7 +256,7 @@ class ProfileView extends StatelessWidget {
   Widget _initial() => Center(
         child: Text(
           name.trim().isEmpty ? 'و' : String.fromCharCode(name.trim().runes.first),
-          style: wt(30, color: Colors.white, w: FontWeight.w600),
+          style: wt(30, color: tok.text, w: FontWeight.w600),
         ),
       );
 
@@ -273,13 +275,17 @@ class ProfileView extends StatelessWidget {
   }
 
   Widget _stats() {
-    Widget cell(String value, String label) => Expanded(
-          child: Column(
+    Widget cell(String value, String label, String kind) => Expanded(
+          child: GestureDetector(
+            onTap: kind == 'following' ? null : () => onStat?.call(kind),
+            behavior: HitTestBehavior.opaque,
+            child: Column(
             children: [
               Text(value, style: wt(15.5, color: tok.text, w: FontWeight.w600, h: 1.2)),
               const SizedBox(height: 3),
               Text(label, style: wt(10.5, color: tok.muted, h: 1.2)),
             ],
+          ),
           ),
         );
     Widget sep() => Container(width: 1, height: 24, color: tok.hair);
@@ -287,11 +293,11 @@ class ProfileView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(
         children: [
-          cell(arCount(followers), 'متابع'),
+          cell(arCount(followers), 'متابع', 'followers'),
           sep(),
-          cell(arCount(following), 'يتابع'),
+          cell(arCount(following), 'يتابع', 'following'),
           sep(),
-          cell(arCount(likes), 'إعجاب'),
+          cell(arCount(likes), 'إعجاب', 'likers'),
         ],
       ),
     );
@@ -309,9 +315,9 @@ class ProfileView extends StatelessWidget {
               child: Container(
                 height: 38,
                 decoration: BoxDecoration(
-                  color: isMe ? tok.surface2 : tok.green,
+                  color: isMe ? (tok.isDark ? tok.surface2 : Colors.white) : tok.green,
                   borderRadius: BorderRadius.circular(11),
-                  border: isMe ? Border.all(color: tok.line2) : null,
+                  border: isMe ? Border.all(color: tok.isDark ? tok.line2 : const Color(0xFFDCE3DF)) : null,
                 ),
                 child: Center(
                   child: Text(
@@ -346,20 +352,26 @@ class ProfileView extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsetsDirectional.only(end: 22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: wt(12.5, color: on ? tok.text : tok.dim, w: on ? FontWeight.w600 : FontWeight.w500, h: 1.2),
-              ),
-              const SizedBox(height: 7),
-              Container(
-                width: on ? _textWidth(label) : 0,
-                height: 2,
-                decoration: BoxDecoration(color: tok.green, borderRadius: BorderRadius.circular(2)),
-              ),
-            ],
+          child: IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: wt(12.5, color: on ? tok.text : tok.dim, w: on ? FontWeight.w600 : FontWeight.w500, h: 1.2),
+                ),
+                const SizedBox(height: 7),
+                Container(
+                  height: 2,
+                  decoration: BoxDecoration(
+                    color: on ? tok.green : Colors.transparent,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );

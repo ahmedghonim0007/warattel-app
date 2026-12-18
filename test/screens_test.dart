@@ -241,6 +241,29 @@ void main() {
     });
   }
 
+  testWidgets('09 profile light empty', (tester) async {
+    await _pump(
+      tester,
+      Scaffold(
+        backgroundColor: tokLight.bg,
+        body: ProfileView(
+          tok: tokLight,
+          name: 'احمد',
+          handle: 'ahmed_6',
+          bio: '',
+          country: 'مصر',
+          followers: 0,
+          following: 0,
+          likes: 0,
+          posts: const [],
+          isMe: true,
+        ),
+        bottomNavigationBar: WNav(tok: tokLight, index: 3, onAdd: () {}, onTap: (_) {}),
+      ),
+    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/09-profile-light-empty.png'));
+  });
+
   testWidgets('06 bar', (tester) async {
     await _pump(
       tester,

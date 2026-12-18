@@ -59,7 +59,7 @@ class WNav extends StatelessWidget {
   Widget _item(int i, String label, _IcoOrAvatar art) {
     final on = index == i;
     final color = on ? tok.green : tok.dim;
-    final avatar = art.avatar ? _avatar(on) : Wic(art.ico!, size: 22, color: color);
+    final avatar = art.avatar ? _avatar(on) : Wic(art.ico!, size: 23, color: color);
     return GestureDetector(
       onTap: () => onTap(i),
       behavior: HitTestBehavior.opaque,
@@ -84,9 +84,18 @@ class WNav extends StatelessWidget {
   Widget _avatar(bool on) {
     final a = (avatarUrl ?? '').trim();
     final url = a.isEmpty ? '' : (a.startsWith('http') ? a : kBase + a);
-    final img = url.isEmpty
-        ? const ColoredBox(color: Color(0xFF16241F))
-        : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF16241F)));
+    if (url.isEmpty) {
+      return Container(
+        width: 23,
+        height: 23,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: on ? Border.all(color: tok.green, width: 1.5) : null,
+        ),
+        child: Center(child: Wic(Ics.person, size: 16, color: on ? tok.green : tok.dim, stroke: 1.7)),
+      );
+    }
+    final img = Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Center(child: Wic(Ics.person, size: 16, color: on ? tok.green : tok.dim)));
     return Container(
       width: 23,
       height: 23,
