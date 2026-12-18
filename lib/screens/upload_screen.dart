@@ -6,7 +6,10 @@ import 'dart:ui' as ui;
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:ffmpeg_kit_flutter_new_audio/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new_audio/return_code.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
 import '../api.dart';
@@ -406,25 +409,50 @@ class CameraRecordScreen extends StatefulWidget {
 
 class _CameraRecordScreenState extends State<CameraRecordScreen> {
   CameraController? _c;
+  CameraDescription? _lens;
+  List<CameraDescription> _cameras = const [];
   bool _ready = false;
   bool _recording = false;
+  bool _switching = false;
+  bool _finishing = false;
   int _secs = 0;
   Timer? _timer;
   String? _err;
+  final List<String> _segments = [];
   static const int maxSecs = 300;
 
   @override
   void initState() {
     super.initState();
-    _start();
+    _boot();
   }
 
-  Future<void> _start() async {
-    final c = CameraController(widget.camera, ResolutionPreset.medium, enableAudio: true);
-    _c = c;
+  Future<void> _boot() async {
     try {
+      _cameras = await availableCameras();
+    } catch (_) {
+      _cameras = <CameraDescription>[widget.camera];
+    }
+    if (_cameras.isEmpty) _cameras = <CameraDescription>[widget.camera];
+    _lens = widget.camera;
+    await _open();
+  }
+
+  Future<void> _open() async {
+    final lens = _lens;
+    if (lens == null) return;
+    try {
+      final c = CameraController(lens, ResolutionPreset.medium, enableAudio: true);
       await c.initialize();
-      if (mounted) setState(() => _ready = true);
+      if (!mounted) {
+        await c.dispose();
+        return;
+      }
+      setState(() {
+        _c = c;
+        _ready = true;
+        _err = null;
+      });
     } catch (_) {
       if (mounted) setState(() => _err = 'مش قادر أشغّل الكاميرا — اتأكد من الأذونات');
     }
@@ -437,38 +465,121 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
     super.dispose();
   }
 
+  /// يقلب بين الكاميرا الأمامية والخلفية — ولو بيسجل بيقطع الجزء الحالي
+  /// ويكمّل على الكاميرا التانية، وبعدين الأجزاء بتتلزق في فيديو واحد.
+  Future<void> _flip() async {
+    if (_switching || _finishing) return;
+    setState(() => _switching = true);
+    try {
+      final wasRecording = _recording;
+      if (wasRecording) {
+        try {
+          final f = await _c?.stopVideoRecording();
+          if (f != null) _segments.add(f.path);
+        } catch (_) {}
+      }
+      final front = _lens?.lensDirection == CameraLensDirection.front;
+      final wanted = front ? CameraLensDirection.back : CameraLensDirection.front;
+      final next = _cameras.where((e) => e.lensDirection == wanted);
+      if (next.isEmpty) {
+        if (wasRecording) await _c?.startVideoRecording();
+        setState(() => _switching = false);
+        return;
+      }
+      final old = _c;
+      _c = null;
+      _ready = false;
+      setState(() {});
+      try {
+        await old?.dispose();
+      } catch (_) {}
+      _lens = next.first;
+      await _open();
+      if (wasRecording) {
+        try {
+          await _c?.startVideoRecording();
+        } catch (_) {
+          if (mounted) setState(() => _recording = false);
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _switching = false);
+    }
+  }
+
   Future<void> _toggle() async {
     final c = _c;
-    if (c == null || !_ready) return;
+    if (c == null || !_ready || _switching) return;
     if (_recording) {
       _timer?.cancel();
+      setState(() => _recording = false);
       try {
         final f = await c.stopVideoRecording();
-        if (mounted) Navigator.of(context).pop(f.path);
-      } catch (_) {
-        if (mounted) setState(() => _recording = false);
-      }
+        _segments.add(f.path);
+      } catch (_) {}
+      await _finish();
       return;
     }
     try {
       await c.startVideoRecording();
       setState(() {
         _recording = true;
-        _secs = 0;
       });
       _timer = Timer.periodic(const Duration(seconds: 1), (t) async {
         if (!mounted) return;
         setState(() => _secs++);
         if (_secs >= maxSecs) {
           t.cancel();
+          setState(() => _recording = false);
           try {
             final f = await c.stopVideoRecording();
-            if (mounted) Navigator.of(context).pop(f.path);
+            _segments.add(f.path);
           } catch (_) {}
+          await _finish();
         }
       });
     } catch (_) {
       setState(() => _err = 'مش قادر أبدأ التسجيل');
+    }
+  }
+
+  Future<void> _finish() async {
+    if (_finishing) return;
+    setState(() => _finishing = true);
+    if (_segments.isEmpty) {
+      if (mounted) Navigator.of(context).pop<String>(null);
+      return;
+    }
+    if (_segments.length == 1) {
+      if (mounted) Navigator.of(context).pop<String>(_segments.first);
+      return;
+    }
+    final merged = await _merge();
+    if (mounted) Navigator.of(context).pop<String>(merged ?? _segments.last);
+  }
+
+  Future<String?> _merge() async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final list = File('${dir.path}/warattel_concat_$stamp.txt');
+      final out = '${dir.path}/warattel_rec_$stamp.mp4';
+      await list.writeAsString(_segments.map((e) => "file '$e'").join('\n'));
+      final copy = await FFmpegKit.execute(
+        '-y -f concat -safe 0 -i "${list.path}" -c copy "$out"',
+      );
+      if (ReturnCode.isSuccess(await copy.getReturnCode()) && await File(out).exists()) {
+        return out;
+      }
+      final re = await FFmpegKit.execute(
+        '-y -f concat -safe 0 -i "${list.path}" -c:v libx264 -preset veryfast -c:a aac "$out"',
+      );
+      if (ReturnCode.isSuccess(await re.getReturnCode()) && await File(out).exists()) {
+        return out;
+      }
+      return null;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -485,6 +596,11 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
               child: _err != null
                   ? Text(_err!, style: t(13))
                   : const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.6, color: C.muted)),
+            ),
+          if (_finishing)
+            const ColoredBox(
+              color: Colors.black54,
+              child: Center(child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white70)),
             ),
           SafeArea(
             child: Column(
@@ -511,26 +627,55 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
                   ),
                 ),
                 const Spacer(),
+                if (_segments.isNotEmpty && _recording)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text(
+                      'بيتسجل على ${_segments.length + 1} أجزاء — هيتجمعوا في فيديو واحد',
+                      style: t(11, color: Colors.white70),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 30),
-                  child: GestureDetector(
-                    onTap: _toggle,
-                    child: Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2.5)),
-                      child: Center(
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          width: _recording ? 26 : 54,
-                          height: _recording ? 26 : 54,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      GestureDetector(
+                        onTap: _flip,
+                        child: Container(
+                          width: 46,
+                          height: 46,
                           decoration: BoxDecoration(
-                            color: _recording ? const Color(0xFFFF4D4D) : Colors.white,
-                            borderRadius: BorderRadius.circular(_recording ? 6 : 40),
+                            shape: BoxShape.circle,
+                            color: Colors.black45,
+                            border: Border.all(color: Colors.white24),
+                          ),
+                          child: const Icon(Icons.cameraswitch_rounded, color: Colors.white, size: 22),
+                        ),
+                      ),
+                      const SizedBox(width: 26),
+                      GestureDetector(
+                        onTap: _toggle,
+                        child: Container(
+                          width: 68,
+                          height: 68,
+                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2.5)),
+                          child: Center(
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              width: _recording ? 26 : 54,
+                              height: _recording ? 26 : 54,
+                              decoration: BoxDecoration(
+                                color: _recording ? const Color(0xFFFF4D4D) : Colors.white,
+                                borderRadius: BorderRadius.circular(_recording ? 6 : 40),
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(width: 26),
+                      const SizedBox(width: 46),
+                    ],
                   ),
                 ),
               ],
