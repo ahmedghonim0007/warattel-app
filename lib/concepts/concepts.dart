@@ -61,6 +61,7 @@ TextStyle cs(Concept c, double size, {Color? color, FontWeight w = FontWeight.w4
       color: color ?? c.fg,
       fontWeight: w,
       height: h,
+      decoration: TextDecoration.none,
     );
 
 /// لوحة واحدة فيها شاشتين: الفيديوهات + القايمة.
@@ -111,7 +112,7 @@ class _Phone extends StatelessWidget {
         boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 6))],
       ),
       clipBehavior: Clip.antiAlias,
-      child: child,
+      child: Material(color: c.bg, child: child),
     );
   }
 }
@@ -159,9 +160,9 @@ class ConceptFeed extends StatelessWidget {
                       bottom: 60,
                       child: Column(
                         children: [
-                          _rail(Icons.favorite_border_rounded, '١٢٣'),
-                          _rail(Icons.mode_comment_outlined, '٤٥'),
-                          _rail(Icons.bookmark_border_rounded, '١٢'),
+                          _rail(Icons.favorite_border_rounded, '123'),
+                          _rail(Icons.mode_comment_outlined, '45'),
+                          _rail(Icons.bookmark_border_rounded, '12'),
                           _rail(Icons.reply_rounded, ''),
                         ],
                       ),
@@ -203,7 +204,7 @@ class ConceptFeed extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text('٠:٣٥ / ١:٠٠', style: cs(c, 10, color: c.muted)),
+              Text('0:35 / 1:00', style: cs(c, 10, color: c.muted)),
             ],
           ),
           const SizedBox(height: 14),
@@ -328,7 +329,7 @@ class ConceptList extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Text('١٢٣', style: cs(c, 10, color: c.muted)),
+          Text('123', style: cs(c, 10, color: c.muted)),
         ],
       ),
     );
