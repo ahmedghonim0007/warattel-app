@@ -5,7 +5,7 @@ import '../design/bits.dart';
 import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 /// صفحة أي شخص: بتجيب بياناته من الخادم، ولو حسابه خاص بتظهر بوابة الخصوصية.
 class PersonPageScreen extends StatefulWidget {

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../countries.dart';
 import '../store.dart';
 import '../theme.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 class LoginScreen extends StatefulWidget {
   final AppState app;

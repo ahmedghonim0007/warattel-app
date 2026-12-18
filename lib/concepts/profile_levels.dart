@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'concepts.dart';
 import 'ornaments.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 /// أخضر غامق + ذهب — للعرض في اختيار مستوى الزخرفة.
 const conceptEmerald = Concept(

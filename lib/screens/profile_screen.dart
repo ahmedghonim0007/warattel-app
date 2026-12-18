@@ -6,7 +6,7 @@ import '../design/tokens.dart';
 import '../store.dart';
 import 'more_screens.dart';
 import 'people_list_page.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 /// ملفي — تصميم الموك أب، والعدادات بتفتح قوائم المتابعين والإعجابات.
 class ProfileScreen extends StatefulWidget {

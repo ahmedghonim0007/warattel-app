@@ -5,7 +5,7 @@ import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import 'search_screen.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 /// استكشاف — تصميم الموك أب: مربعين كبيرين وقوائم مقترحة.
 class ExploreScreen extends StatelessWidget {

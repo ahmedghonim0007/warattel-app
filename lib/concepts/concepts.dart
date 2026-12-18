@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 /// ثلاثة اتجاهات تصميم مقترحة لشاشة الفيديوهات + شاشة قايمة، للعرض فقط.
 class Concept {

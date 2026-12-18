@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'concepts.dart';
 import 'ornaments.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 /// كل شاشات التطبيق على نفس الاتجاه البصري — للعرض والاختيار.
 class ConceptApp extends StatelessWidget {

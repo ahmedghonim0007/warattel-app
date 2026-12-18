@@ -19,7 +19,7 @@ import '../media.dart';
 import '../theme.dart';
 import '../store.dart';
 import '../util.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 class UploadScreen extends StatefulWidget {
   final AppState app;

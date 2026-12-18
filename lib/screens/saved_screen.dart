@@ -5,7 +5,7 @@ import '../store.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/reel_card.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 class SavedScreen extends StatefulWidget {
   final AppState app;

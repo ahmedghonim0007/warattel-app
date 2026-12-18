@@ -7,7 +7,7 @@ import '../store.dart';
 import '../util.dart';
 import '../widgets/reel_card.dart';
 import 'person_page.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 /// البحث — بنفس لغة التصميم.
 class SearchScreen extends StatefulWidget {

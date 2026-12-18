@@ -5,7 +5,7 @@ import '../design/bits.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import 'person_page.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 enum PeopleKind { followers, likers }
 

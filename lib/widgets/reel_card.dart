@@ -10,7 +10,7 @@ import '../store.dart';
 import '../util.dart';
 import '../screens/comments_page.dart';
 import '../screens/person_page.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 String firstLetter(String s) => s.trim().isEmpty ? 'و' : String.fromCharCode(s.trim().runes.first);
 

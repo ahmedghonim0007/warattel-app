@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 /// هوية ورتّل — نسخة بسيطة وعصرية: أخضر غامق + لمسات ذهب خفيفة.
 class C {

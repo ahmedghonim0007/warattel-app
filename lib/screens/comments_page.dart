@@ -6,7 +6,7 @@ import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import 'person_page.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 String firstLetterOf(String s) => s.trim().isEmpty ? 'و' : String.fromCharCode(s.trim().runes.first);
 

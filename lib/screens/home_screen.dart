@@ -4,7 +4,7 @@ import '../design/bits.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import '../widgets/reel_card.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 class HomeScreen extends StatelessWidget {
   final AppState app;

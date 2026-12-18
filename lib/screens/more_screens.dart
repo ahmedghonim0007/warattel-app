@@ -4,7 +4,7 @@ import '../design/bits.dart';
 import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
-import 'design/icons.dart';
+import '../design/icons.dart';
 
 /// بث مباشر — تصميم الموك أب (غرفة صوتية).
 class LiveScreen extends StatelessWidget {
