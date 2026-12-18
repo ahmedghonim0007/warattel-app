@@ -100,11 +100,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    app.theme == WTheme.system ? 'بيتبع ثيم الجهاز لحد ما تختار بنفسك' : 'ثابت على ${app.theme.label}',
-                    style: wt(9.5, color: tok.muted),
-                  ),
                   const SizedBox(height: 16),
                   Text('الخصوصية', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
                   const SizedBox(height: 8),
@@ -127,10 +122,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text('قائمة متابعيني خاصة', style: wt(10.5, color: tok.text, w: FontWeight.w500)),
-                            Text(
-                              'لما حد يفتح قائمة متابعينك هيلاقيها خاصة',
-                              style: wt(8.5, color: tok.muted),
-                            ),
                           ],
                         ),
                       ],

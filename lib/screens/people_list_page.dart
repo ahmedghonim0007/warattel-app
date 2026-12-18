@@ -156,7 +156,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
                                     : (isFollowers ? 'لسه مفيش متابعين' : 'لسه مفيش إعجابات')),
                             subtitle: _locked
                                 ? 'صاحب الحساب خلاها خاصة'
-                                : (_error != null ? _error! : (isFollowers ? 'أول ما حد يتابعك هيظهر هنا' : 'كل إعجابات فيديوهاتك هتتجمع هنا')),
+                                : _error,
                             action: WPrimaryButton(label: 'حاول تاني', tok: tok, height: 34, size: 10.5, onTap: _load),
                           ),
                         )

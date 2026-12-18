@@ -104,7 +104,6 @@ class _CommentsPageState extends State<CommentsPage> {
                             tok: tok,
                             icon: WGlyph.comment,
                             title: 'لسه مفيش تعليقات',
-                            subtitle: 'كن أول واحد يعلّق على الفيديو',
                           ),
                         )
                       : ListView.separated(

@@ -80,15 +80,27 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       children: [
         const SizedBox(height: 30),
-        SizedBox(
-          height: 150,
-          width: 118,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned.fill(child: CustomPaint(painter: ArchPainter(t.gold))),
-              WIcon(WGlyph.book, size: 34, color: t.gold, stroke: 1.4),
+        Container(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            gradient: RadialGradient(
+              colors: [t.green.withValues(alpha: 0.22), Colors.transparent],
+            ),
+            boxShadow: [
+              BoxShadow(color: t.green.withValues(alpha: 0.25), blurRadius: 40, spreadRadius: 4),
             ],
+          ),
+          child: SizedBox(
+            height: 150,
+            width: 118,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(child: CustomPaint(painter: ArchPainter(t.gold))),
+                WIcon(WGlyph.book, size: 34, color: t.gold, stroke: 1.4),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -144,8 +156,17 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 16),
         Text('عرّفنا بنفسك', textAlign: TextAlign.center, style: wt(13, color: t.text, w: FontWeight.w700)),
         const SizedBox(height: 4),
-        Text('الاسم والبلد بس، وتقدر تعدّلهم بعدين', textAlign: TextAlign.center, style: wt(10, color: t.muted)),
         const SizedBox(height: 18),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: t.surface.withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: t.hair),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, 8))],
+          ),
+          child: Column(
+            children: [
         _field(t, _name, 'اسمك'),
         const SizedBox(height: 8),
         GestureDetector(
@@ -170,6 +191,9 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 8),
         _field(t, _bio, 'نبذة عنك (اختياري)', lines: 3),
+            ],
+          ),
+        ),
         if (_error != null) ...[
           const SizedBox(height: 10),
           Text(_error!, style: wt(10, color: t.danger)),

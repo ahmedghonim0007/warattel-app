@@ -73,19 +73,29 @@ class ExploreScreen extends StatelessWidget {
                         child: GestureDetector(
                           onTap: () => _search(context, ''),
                           child: Container(
-                            height: 78,
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(color: tok.green, borderRadius: BorderRadius.circular(10)),
+                            height: 96,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topRight,
+                                end: Alignment.bottomLeft,
+                                colors: [tok.green, Color.lerp(tok.green, Colors.black, 0.35)!],
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(color: tok.green.withValues(alpha: 0.28), blurRadius: 16, offset: const Offset(0, 6)),
+                              ],
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const WStar(size: 14, color: Colors.white),
+                                WStar(size: 14, color: Colors.white.withValues(alpha: 0.9)),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('مواهب', style: wt(11.5, color: Colors.white, w: FontWeight.w700)),
-                                    Text('دينية', style: wt(9, color: Colors.white.withValues(alpha: 0.85))),
+                                    Text('مواهب', style: wt(12.5, color: Colors.white, w: FontWeight.w700)),
+                                    Text('دينية', style: wt(9.5, color: Colors.white.withValues(alpha: 0.85))),
                                   ],
                                 ),
                               ],
@@ -98,23 +108,26 @@ class ExploreScreen extends StatelessWidget {
                         child: GestureDetector(
                           onTap: () => _search(context, ''),
                           child: Container(
-                            height: 78,
-                            padding: const EdgeInsets.all(10),
+                            height: 96,
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: tok.surface2,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: tok.hair),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: tok.gold.withValues(alpha: 0.28)),
+                              boxShadow: [
+                                BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 5)),
+                              ],
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                WIcon(WGlyph.play, size: 16, color: tok.text, filled: true),
+                                WIcon(WGlyph.play, size: 16, color: tok.gold, filled: true),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('فيديوهات', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
-                                    Text('دينية', style: wt(9, color: tok.muted)),
+                                    Text('فيديوهات', style: wt(12.5, color: tok.text, w: FontWeight.w700)),
+                                    Text('دينية', style: wt(9.5, color: tok.muted)),
                                   ],
                                 ),
                               ],
@@ -135,8 +148,11 @@ class ExploreScreen extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                             decoration: BoxDecoration(
                               color: tok.surface,
-                              borderRadius: BorderRadius.circular(9),
+                              borderRadius: BorderRadius.circular(10),
                               border: Border.all(color: tok.hair),
+                              boxShadow: [
+                                BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 10, offset: const Offset(0, 4)),
+                              ],
                             ),
                             child: Row(
                               children: [

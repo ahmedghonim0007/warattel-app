@@ -181,7 +181,6 @@ class _SearchScreenState extends State<SearchScreen> {
                               tok: t,
                               icon: WGlyph.search,
                               title: 'ابحث عن موهبة أو فيديو',
-                              subtitle: 'اكتب اسم الموهبة أو كلمة من العنوان',
                             ),
                           ),
                         )
@@ -194,7 +193,6 @@ class _SearchScreenState extends State<SearchScreen> {
                                   tok: t,
                                   icon: WGlyph.search,
                                   title: 'مفيش نتائج',
-                                  subtitle: 'جرّب كلمة تانية',
                                 ),
                               ),
                             )

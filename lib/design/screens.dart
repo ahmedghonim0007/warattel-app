@@ -1144,114 +1144,158 @@ class LiveScreenUI extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: tok.surface2,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: tok.hair),
-                ),
-                child: Text('إبلاغ', style: wt(8.5, color: tok.muted)),
-              ),
-              const Spacer(),
-              Text('الشيخ أحمد', style: wt(10.5, color: tok.text, w: FontWeight.w700)),
-              const SizedBox(width: 6),
-              Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: tok.surface2),
-                child: WIcon(WGlyph.person, size: 14, color: Colors.white70),
-              ),
-            ],
-          ),
+    final bg = Color.lerp(tok.bg, tok.greenSoft, 0.35)!;
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [bg, tok.bg, tok.bg],
         ),
-        const SizedBox(height: 14),
-        Container(
-          width: 66,
-          height: 66,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: tok.surface2,
-            border: Border.all(color: tok.gold.withValues(alpha: 0.5)),
-          ),
-          child: WIcon(WGlyph.mic, size: 26, color: tok.gold),
-        ),
-        const SizedBox(height: 10),
-        Text('الغرفة الصوتية', style: wt(12.5, color: tok.text, w: FontWeight.w700)),
-        const SizedBox(height: 2),
-        Text('جلسة روحانية', style: wt(10, color: tok.muted)),
-        const SizedBox(height: 14),
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(14, 0, 8, 8),
-                  children: const [
-                    _LiveMsg('ما شاء الله', '❤ 4'),
-                    _LiveMsg('مني، تبارك الله', '❤ 2'),
-                    _LiveMsg('محمد: صوت جميل جداً', '❤ 3'),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 10),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < 3; i++)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: tok.surface2,
-                            border: Border.all(color: tok.hair),
-                          ),
-                          child: WIcon(WGlyph.person, size: 15, color: Colors.white70),
-                        ),
-                      ),
-                    Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: tok.green),
-                      child: WIcon(WGlyph.plus, size: 14, color: Colors.white),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-            decoration: BoxDecoration(
-              color: tok.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: tok.hair),
-            ),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
             child: Row(
               children: [
-                WIcon(WGlyph.emoji, size: 15, color: tok.muted),
-                const SizedBox(width: 8),
-                Text('اكتب تعليقاً...', style: wt(10, color: tok.muted)),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: tok.danger.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: tok.danger.withValues(alpha: 0.35)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(width: 5, height: 5, decoration: BoxDecoration(color: tok.danger, shape: BoxShape.circle)),
+                      const SizedBox(width: 4),
+                      Text('مباشر', style: wt(8, color: tok.danger, w: FontWeight.w700)),
+                    ],
+                  ),
+                ),
                 const Spacer(),
-                WIcon(WGlyph.gift, size: 15, color: tok.gold),
+                Text('الشيخ أحمد', style: wt(10.5, color: tok.text, w: FontWeight.w700)),
+                const SizedBox(width: 6),
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: tok.surface2,
+                    border: Border.all(color: tok.gold.withValues(alpha: 0.5)),
+                  ),
+                  child: WIcon(WGlyph.person, size: 15, color: Colors.white70),
+                ),
               ],
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 18),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              for (var i = 3; i >= 1; i--)
+                Container(
+                  width: 62.0 + i * 26,
+                  height: 62.0 + i * 26,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: tok.gold.withValues(alpha: 0.06 + 0.03 * i)),
+                  ),
+                ),
+              Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [tok.green, tok.greenSoft]),
+                  border: Border.all(color: tok.gold.withValues(alpha: 0.55)),
+                  boxShadow: [BoxShadow(color: tok.green.withValues(alpha: 0.35), blurRadius: 24)],
+                ),
+                child: WIcon(WGlyph.mic, size: 26, color: Colors.white),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text('الغرفة الصوتية', style: wt(13, color: tok.text, w: FontWeight.w700)),
+          const SizedBox(height: 2),
+          Text('جلسة روحانية', style: wt(9.5, color: tok.muted)),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              WChip(label: '128 مستمع', tok: tok, tone: ChipTone.gold, icon: WGlyph.person, size: 9),
+              const SizedBox(width: 6),
+              WChip(label: '12:30', tok: tok, tone: ChipTone.neutral, icon: WGlyph.clock, size: 9),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(14, 0, 8, 8),
+                    children: const [
+                      _LiveMsg('ما شاء الله', '4'),
+                      _LiveMsg('مني: تبارك الله', '2'),
+                      _LiveMsg('محمد: صوت جميل جداً', '3'),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < 3; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: tok.surface2,
+                              border: Border.all(color: tok.gold.withValues(alpha: 0.35)),
+                            ),
+                            child: WIcon(WGlyph.person, size: 16, color: Colors.white70),
+                          ),
+                        ),
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: tok.green),
+                        child: WIcon(WGlyph.plus, size: 15, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: tok.surface,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: tok.hair),
+              ),
+              child: Row(
+                children: [
+                  WIcon(WGlyph.emoji, size: 17, color: tok.muted),
+                  const SizedBox(width: 10),
+                  Text('اكتب تعليقاً...', style: wt(10, color: tok.muted)),
+                  const Spacer(),
+                  WIcon(WGlyph.gift, size: 17, color: tok.gold),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1265,14 +1309,24 @@ class _LiveMsg extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
-      child: Row(
-        children: [
-          Text(likes, style: wt(8.5, color: const Color(0xFFE4695C))),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(text, style: wt(10, color: const Color(0xFFEDEDEA))),
-          ),
-        ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        ),
+        child: Row(
+          children: [
+            WIcon(WGlyph.heart, size: 12, color: const Color(0xFFE4695C), filled: true),
+            const SizedBox(width: 4),
+            Text(likes, style: wt(8.5, color: const Color(0xFFE4695C))),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(text, style: wt(10, color: const Color(0xFFEDEDEA))),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1635,9 +1689,9 @@ class AdminReportsScreenUI extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             children: [
-              _card('بلاغ عن محتوى غير مناسب', 'منذ 3 ساعات'),
-              _card('بلاغ عن محتوى غير مناسب', 'منذ 5 ساعات'),
-              _card('بلاغ عن محتوى غير مناسب', 'منذ 5 ساعات'),
+              _card('بلاغ عن محتوى غير مناسب', 'منذ 3 ساعات', 'مرفوض', true),
+              _card('بلاغ عن محتوى غير مناسب', 'منذ 5 ساعات', 'مقبول', false),
+              _card('بلاغ عن محتوى غير مناسب', 'منذ 5 ساعات', 'مرفوض', true),
             ],
           ),
         ),
@@ -1645,27 +1699,27 @@ class AdminReportsScreenUI extends StatelessWidget {
     );
   }
 
-  Widget _card(String text, String time) {
+  Widget _card(String text, String time, String outcome, bool rejected) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: tok.surface,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: tok.hair),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: tok.danger.withValues(alpha: 0.6)),
-                ),
-                child: WIcon(WGlyph.warning, size: 12, color: tok.danger),
+              WChip(
+                label: outcome,
+                tok: tok,
+                tone: rejected ? ChipTone.danger : ChipTone.green,
+                icon: rejected ? WGlyph.close : WGlyph.check,
+                size: 9,
               ),
               const Spacer(),
               Column(
@@ -1677,24 +1731,12 @@ class AdminReportsScreenUI extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(
-                child: WPrimaryButton(
-                  label: 'رفض',
-                  tok: tok,
-                  outline: true,
-                  fg: tok.danger,
-                  height: 30,
-                  size: 9.5,
-                  onTap: () {},
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: WPrimaryButton(label: 'قبول', tok: tok, height: 30, size: 9.5, onTap: () {}),
-              ),
+              WIcon(WGlyph.check, size: 12, color: tok.muted),
+              const SizedBox(width: 5),
+              Text('تم الفحص تلقائياً — مفيش حاجة مطلوبة منك', style: wt(9, color: tok.muted)),
             ],
           ),
         ],
