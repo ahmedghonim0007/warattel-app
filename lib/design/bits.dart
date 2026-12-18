@@ -618,9 +618,16 @@ class PhoneFrame extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(17),
-            child: MediaQuery(
-              data: MediaQueryData(size: Size(width, height), devicePixelRatio: 1),
-              child: child,
+            child: Material(
+              color: tok.bg,
+              child: FittedBox(
+                fit: BoxFit.fill,
+                child: SizedBox(
+                  width: 390,
+                  height: 800,
+                  child: child,
+                ),
+              ),
             ),
           ),
         ),
