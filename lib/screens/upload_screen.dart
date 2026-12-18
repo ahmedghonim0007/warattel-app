@@ -653,7 +653,7 @@ class _PreviewPageState extends State<_PreviewPage> {
                               c.play();
                             }
                           }),
-                          child: Icon(
+                          child: WIcon(
                             v.isPlaying ? WGlyph.pause : WGlyph.play,
                             size: 22,
                             color: Colors.white,

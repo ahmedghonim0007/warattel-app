@@ -163,7 +163,7 @@ class WChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            WIcon(icon, size: size * 1.15, color: fg),
+            WIcon(icon!, size: size * 1.15, color: fg),
             SizedBox(width: size * 0.35),
           ],
           Text(label, style: wt(size, color: fg, w: FontWeight.w500)),
@@ -216,7 +216,7 @@ class WPrimaryButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              WIcon(icon, size: size * 1.35, color: fgc),
+              WIcon(icon!, size: size * 1.35, color: fgc),
               const SizedBox(width: 6),
             ],
             Text(label, style: wt(size, color: fgc, w: FontWeight.w700)),
@@ -253,7 +253,7 @@ class IconSquare extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.28),
         border: Border.all(color: tok.hair),
       ),
-      child: WIcon(icon, size: size * 0.52, color: fg ?? tok.gold),
+      child: WIcon(icon!, size: size * 0.52, color: fg ?? tok.gold),
     );
   }
 }
@@ -445,7 +445,7 @@ class WBottomBar extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(icons[i], size: 19, color: color),
+                    WIcon(icons[i], size: 19, color: color),
                     const SizedBox(height: 3),
                     Text(labels[i], style: wt(9, color: color, w: active ? FontWeight.w700 : FontWeight.w400)),
                   ],
@@ -488,7 +488,7 @@ class ActionItem extends StatelessWidget {
       child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        WIcon(icon, size: size, color: c),
+        WIcon(icon!, size: size, color: c),
         if (count != null) ...[
           const SizedBox(height: 2),
           Text(count!, style: wt(9, color: c, w: FontWeight.w700)),
@@ -556,7 +556,7 @@ class EmptyState extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: tok.gold.withValues(alpha: 0.45)),
             ),
-            child: WIcon(icon, size: 24, color: tok.gold.withValues(alpha: 0.9)),
+            child: WIcon(icon!, size: 24, color: tok.gold.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: 14),
           Text(title, textAlign: TextAlign.center, style: wt(12.5, color: tok.text, w: FontWeight.w700)),
@@ -593,7 +593,7 @@ class PhotoStandIn extends StatelessWidget {
         ),
       ),
       child: Center(
-        child: WIcon(icon, size: 26, color: Colors.white.withValues(alpha: 0.28)),
+        child: WIcon(icon!, size: 26, color: Colors.white.withValues(alpha: 0.28)),
       ),
     );
   }

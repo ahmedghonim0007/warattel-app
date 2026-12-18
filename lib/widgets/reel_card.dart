@@ -256,7 +256,7 @@ class _ReelCardState extends State<ReelCard> {
     final cur = (_pos / 1000).round();
     return Row(
       children: [
-        Icon(_paused ? WGlyph.play : WGlyph.pause, size: 13, color: Colors.white70),
+        WIcon(_paused ? WGlyph.play : WGlyph.pause, size: 13, color: Colors.white70),
         const SizedBox(width: 8),
         Expanded(
           child: LayoutBuilder(
