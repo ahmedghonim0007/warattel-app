@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:warattel/concepts/concept_app.dart';
 import 'package:warattel/concepts/concepts.dart';
 
 Future<void> _loadFonts() async {
@@ -22,8 +23,8 @@ Future<void> _loadFonts() async {
 }
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
-  tester.view.physicalSize = const Size(1440, 1580);
-  tester.view.devicePixelRatio = 2.0;
+  tester.view.physicalSize = const Size(1350, 3420);
+  tester.view.devicePixelRatio = 1.5;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
@@ -55,5 +56,20 @@ void main() {
   testWidgets('concept 3 grey', (tester) async {
     await _pump(tester, const ConceptBoard(c: conceptGrey));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/concept_3.png'));
+  });
+
+  testWidgets('app all 1 light', (tester) async {
+    await _pump(tester, const ConceptApp(c: conceptLight));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/all_1.png'));
+  });
+
+  testWidgets('app all 2 dark', (tester) async {
+    await _pump(tester, const ConceptApp(c: conceptDark));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/all_2.png'));
+  });
+
+  testWidgets('app all 3 grey', (tester) async {
+    await _pump(tester, const ConceptApp(c: conceptGrey));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/all_3.png'));
   });
 }
