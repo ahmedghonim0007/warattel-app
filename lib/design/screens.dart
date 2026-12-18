@@ -2170,3 +2170,204 @@ class PersonPage extends StatelessWidget {
 
   Widget _sep() => Container(width: 1, height: 20, color: tok.hair);
 }
+
+// ————— قائمة أشخاص: المتابعين أو الإعجابات —————
+class PersonRow {
+  final String name;
+  final String handle;
+  final String note;
+  const PersonRow(this.name, this.handle, this.note);
+}
+
+class PeopleListScreen extends StatelessWidget {
+  final Tok tok;
+  final String title;
+  final String count;
+  final List<PersonRow> people;
+  final bool searchable;
+  final String emptyTitle;
+  final String emptySubtitle;
+  final void Function(int)? onPerson;
+  final VoidCallback? onBack;
+  const PeopleListScreen({
+    super.key,
+    required this.tok,
+    required this.title,
+    this.count = '0',
+    this.people = const [],
+    this.searchable = false,
+    this.emptyTitle = 'لسه مفيش حد هنا',
+    this.emptySubtitle = '',
+    this.onPerson,
+    this.onBack,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: tok.bg,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tok.hair))),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: onBack,
+                  behavior: HitTestBehavior.opaque,
+                  child: Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+                ),
+                const Spacer(),
+                Text(title, style: wt(13, color: tok.text, w: FontWeight.w700)),
+                const SizedBox(width: 5),
+                Text('($count)', style: wt(10, color: tok.muted)),
+              ],
+            ),
+          ),
+          if (searchable)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+              child: Container(
+                height: 34,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: tok.surface,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: tok.hair),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.search_rounded, size: 15, color: tok.muted),
+                    const SizedBox(width: 6),
+                    Text('ابحث بالاسم', style: wt(10, color: tok.muted)),
+                  ],
+                ),
+              ),
+            ),
+          Expanded(
+            child: people.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: EmptyState(
+                      tok: tok,
+                      icon: Icons.people_outline_rounded,
+                      title: emptyTitle,
+                      subtitle: emptySubtitle.isEmpty ? null : emptySubtitle,
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                    itemCount: people.length,
+                    separatorBuilder: (_, __) => Divider(color: tok.hair, height: 16),
+                    itemBuilder: (_, i) {
+                      final u = people[i];
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onPerson?.call(i),
+                        child: Row(
+                          children: [
+                            Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+                            const Spacer(),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(u.name, style: wt(10.5, color: tok.text, w: FontWeight.w700)),
+                                Text('\u200F${u.handle}', style: wt(8.5, color: tok.muted)),
+                              ],
+                            ),
+                            const SizedBox(width: 9),
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: tok.surface2,
+                                border: Border.all(color: tok.hair),
+                              ),
+                              child: const Icon(Icons.person_rounded, size: 18, color: Colors.white70),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ————— صفحة خاصة —————
+class PrivateGate extends StatelessWidget {
+  final Tok tok;
+  final String name;
+  final String handle;
+  final VoidCallback? onBack;
+  final VoidCallback? onFollow;
+  const PrivateGate({
+    super.key,
+    required this.tok,
+    this.name = 'مريم',
+    this.handle = '@maryam',
+    this.onBack,
+    this.onFollow,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: tok.bg,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: onBack,
+                  behavior: HitTestBehavior.opaque,
+                  child: Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+                ),
+                const Spacer(),
+                Text('الصفحة الشخصية', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 26),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 58,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: tok.gold.withValues(alpha: 0.5)),
+                      ),
+                      child: Icon(Icons.lock_outline_rounded, size: 24, color: tok.gold),
+                    ),
+                    const SizedBox(height: 14),
+                    Text('هذه الصفحة خاصة', style: wt(13, color: tok.text, w: FontWeight.w700)),
+                    const SizedBox(height: 6),
+                    Text(
+                      'حساب $name خاص. تابع الحساب عشان تشوف فيديوهاته.',
+                      textAlign: TextAlign.center,
+                      style: wt(10.5, color: tok.muted, h: 1.7),
+                    ),
+                    const SizedBox(height: 16),
+                    WPrimaryButton(label: 'متابعة', tok: tok, color: tok.green, height: 36, size: 11, onTap: onFollow),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

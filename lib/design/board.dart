@@ -123,3 +123,65 @@ class PersonFull extends StatelessWidget {
     );
   }
 }
+
+/// المتابعين.
+class FollowersFull extends StatelessWidget {
+  const FollowersFull({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 390,
+      height: 844,
+      child: PeopleListScreen(
+        tok: tokGreen,
+        title: 'المتابعين',
+        count: '1.2K',
+        searchable: true,
+        people: [
+          PersonRow('محمد عبد الباسط', '@mohamed', ''),
+          PersonRow('مريم', '@maryam', ''),
+          PersonRow('يوسف علي', '@youssef', ''),
+          PersonRow('سارة', '@sara', ''),
+        ],
+      ),
+    );
+  }
+}
+
+/// الإعجابات (إجمالي كل الفيديوهات).
+class LikersFull extends StatelessWidget {
+  const LikersFull({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 390,
+      height: 844,
+      child: PeopleListScreen(
+        tok: tokGreen,
+        title: 'الإعجابات',
+        count: '4.8M',
+        people: [
+          PersonRow('أحمد محمد', '@ahmed', ''),
+          PersonRow('نور', '@nour', ''),
+          PersonRow('عبد الله', '@abdullah', ''),
+        ],
+      ),
+    );
+  }
+}
+
+/// صفحة خاصة.
+class PrivateFull extends StatelessWidget {
+  const PrivateFull({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 390,
+      height: 844,
+      child: PrivateGate(tok: tokLight),
+    );
+  }
+}

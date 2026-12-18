@@ -78,6 +78,17 @@ class AppState extends ChangeNotifier {
     refreshFeed();
   }
 
+  bool get isPrivate => (me?['private'] ?? false) == true;
+
+  Future<void> setPrivate(bool value) async {
+    if (me == null) return;
+    await Api.setPrivate(uid, value);
+    final m = Map<String, dynamic>.from(me!);
+    m['private'] = value;
+    me = m;
+    notifyListeners();
+  }
+
   Future<void> updateProfile({String? name, String? bio, String? country}) async {
     if (me == null) return;
     final res = await Api.createUser(id: uid, name: name, bio: bio, country: country);

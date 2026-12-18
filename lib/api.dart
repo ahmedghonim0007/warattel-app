@@ -87,6 +87,18 @@ class Api {
     });
   }
 
+  static Future<Map<String, dynamic>> likers(String handle) {
+    return _get('/api/user/${Uri.encodeComponent(handle)}/likers');
+  }
+
+  static Future<Map<String, dynamic>> followers(String handle, {String q = ''}) {
+    return _get('/api/user/${Uri.encodeComponent(handle)}/followers', q.trim().isEmpty ? null : {'q': q.trim()});
+  }
+
+  static Future<Map<String, dynamic>> setPrivate(String userId, bool value) {
+    return _post('/api/privacy', {'userId': userId, 'private': value});
+  }
+
   static Future<Map<String, dynamic>> follow(String from, String to) {
     return _post('/api/follow', {'from': from, 'to': to});
   }
