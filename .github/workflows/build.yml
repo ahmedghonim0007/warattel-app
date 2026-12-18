@@ -30,13 +30,15 @@ jobs:
 
       - name: Scaffold android project
         run: |
-          flutter create --platforms=android --org com.warattel --project-name warattel .
+          flutter create --platforms=android --org com.ahmedghonim --project-name warattel .
           flutter pub get
 
       - name: Patch android config
         run: |
           python3 - <<'PY'
-          import re, pathlib
+          import base64, os, re, pathlib
+
+          # اسم التطبيق + الأذونات
           mf = pathlib.Path('android/app/src/main/AndroidManifest.xml')
           s = mf.read_text()
           s = s.replace('android:label="warattel"', 'android:label="ورتّل"')
@@ -49,25 +51,71 @@ jobs:
               s = s.replace('<application', perms + '    <application', 1)
           mf.write_text(s)
 
-          for f in ['android/app/build.gradle.kts', 'android/app/build.gradle']:
-              p = pathlib.Path(f)
-              if not p.exists():
-                  continue
-              t = p.read_text()
-              t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', t)
-              t = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 24', t)
-              p.write_text(t)
+          # minSdk + إيقاف lint + توقيع خاص بورتّل
+          ks = base64.b64decode(os.environ['KEYSTORE_B64'])
+          pathlib.Path('android/app/warattel-upload.jks').write_bytes(ks)
 
           kts = pathlib.Path('android/app/build.gradle.kts')
           groovy = pathlib.Path('android/app/build.gradle')
           if kts.exists():
-              kts.write_text(kts.read_text() + '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n')
+              t = kts.read_text()
+              t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', t)
+              t = t.replace('signingConfig = signingConfigs.getByName("debug")',
+                            'signingConfig = signingConfigs.getByName("release")')
+              t += '''
+          android {
+              signingConfigs {
+                  create("release") {
+                      storeFile = file("warattel-upload.jks")
+                      storePassword = System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("KEY_ALIAS")
+                      keyPassword = System.getenv("KEY_PASSWORD")
+                  }
+              }
+              lint {
+                  checkReleaseBuilds = false
+                  abortOnError = false
+              }
+          }
+          '''
+              kts.write_text(t)
           elif groovy.exists():
-              groovy.write_text(groovy.read_text() + '\nandroid {\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n}\n')
+              t = groovy.read_text()
+              t = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 24', t)
+              t = t.replace('signingConfig signingConfigs.debug', 'signingConfig signingConfigs.release')
+              t += '''
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("warattel-upload.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+              lintOptions {
+                  checkReleaseBuilds false
+                  abortOnError false
+              }
+          }
+          '''
+              groovy.write_text(t)
           PY
+
+      - name: App icon
+        run: dart run flutter_launcher_icons
 
       - name: Build release APK (arm64)
         run: flutter build apk --release --target-platform android-arm64
+
+      - name: Verify identity and signature
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "== badging"
+          "$BT/aapt2" dump badging "$APK" | head -6
+          echo "== certificate"
+          "$BT/apksigner" verify --print-certs "$APK" | head -8
 
       - name: Show outputs
         run: ls -lh build/app/outputs/flutter-apk/
