@@ -494,7 +494,7 @@ class SettingsScreenC extends StatelessWidget {
 
   Widget _themeOpt(Concept c, String label, bool active) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: active ? c.ctaBg : Colors.transparent,
         borderRadius: BorderRadius.circular(20),
@@ -532,13 +532,14 @@ class SettingsScreenC extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 9),
-                Row(
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 5,
                   children: [
                     _themeOpt(c, 'النظام', true),
-                    const SizedBox(width: 6),
                     _themeOpt(c, 'فاتح', false),
-                    const SizedBox(width: 6),
                     _themeOpt(c, 'غامق', false),
+                    _themeOpt(c, 'أخضر ديني', false),
                   ],
                 ),
                 const SizedBox(height: 7),

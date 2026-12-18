@@ -92,4 +92,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/profile_levels.png'));
   });
+
+  testWidgets('app green theme', (tester) async {
+    await _pump(tester, const ConceptApp(c: conceptEmerald));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/app_green.png'));
+  });
 }
