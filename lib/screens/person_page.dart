@@ -5,7 +5,6 @@ import '../design/bits.dart';
 import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
-import 'people_list_page.dart';
 
 /// صفحة أي شخص: بتجيب بياناته من الخادم، ولو حسابه خاص بتظهر بوابة الخصوصية.
 class PersonPageScreen extends StatefulWidget {
@@ -133,7 +132,7 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
             likes: _short(counts['likes']),
             videos: _short(counts['videos']),
           ),
-          onBottom: (i) => Navigator.of(context).maybePop(),
+          onBottom: () => Navigator.of(context).maybePop(),
           bottomIndex: 1,
         ),
       ),
