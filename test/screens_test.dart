@@ -1,284 +1,189 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:warattel/concepts/concept_app.dart';
-import 'package:warattel/design/board.dart';
+import 'package:warattel/api.dart';
 import 'package:warattel/design/tokens.dart';
-import 'package:warattel/screens/explore_screen.dart';
-import 'package:warattel/screens/home_screen.dart';
-import 'package:warattel/screens/login_screen.dart';
-import 'package:warattel/screens/more_screens.dart';
-import 'package:warattel/screens/profile_screen.dart';
-import 'package:warattel/screens/search_screen.dart';
+import 'package:warattel/screens/shell.dart';
 import 'package:warattel/screens/upload_screen.dart';
 import 'package:warattel/store.dart';
-import 'package:warattel/concepts/concepts.dart';
-import 'package:warattel/concepts/profile_levels.dart';
+import 'package:warattel/ui/nav.dart';
+import 'package:warattel/ui/profile_view.dart';
 
-Future<void> _loadFonts() async {
+const String kImg = '/tmp/wrt/img';
+late Uint8List kHero;
+late ui.Image kHeroImg;
+
+Future<void> _fonts() async {
+  final plex = FontLoader('Plex');
+  for (final f in ['Light', 'Regular', 'Medium', 'SemiBold', 'Bold']) {
+    plex.addFont(rootBundle.load('assets/fonts/Plex-$f.ttf'));
+  }
+  await plex.load();
+
   final amiri = FontLoader('Amiri');
   amiri.addFont(rootBundle.load('assets/fonts/Amiri-Regular.ttf'));
   amiri.addFont(rootBundle.load('assets/fonts/Amiri-Bold.ttf'));
   await amiri.load();
 
-  final icons = FontLoader('MaterialIcons');
-  icons.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
-  await icons.load();
-
-  final taj = FontLoader('Tajawal');
-  taj.addFont(rootBundle.load('assets/fonts/Tajawal-Regular.ttf'));
-  taj.addFont(rootBundle.load('assets/fonts/Tajawal-Medium.ttf'));
-  taj.addFont(rootBundle.load('assets/fonts/Tajawal-Bold.ttf'));
-  await taj.load();
+  try {
+    final icons = FontLoader('MaterialIcons');
+    icons.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+    await icons.load();
+  } catch (_) {}
 }
 
-Future<void> _pump(WidgetTester tester, Widget child) async {
-  tester.view.physicalSize = const Size(1350, 3420);
-  tester.view.devicePixelRatio = 1.5;
+Future<void> _seed(String url, String path) async {
+  final bytes = await File(path).readAsBytes();
+  final codec = await ui.instantiateImageCodec(bytes);
+  final frame = await codec.getNextFrame();
+  final info = ImageInfo(image: frame.image);
+  PaintingBinding.instance.imageCache.putIfAbsent(
+    NetworkImage(url),
+    () => OneFrameImageStreamCompleter(Future.value(info)),
+  );
+}
+
+Map<String, dynamic> _post(int i, {List<String> thumbs = const []}) {
+  final thumb = thumbs.isEmpty ? '/t$i.jpg' : thumbs[i % thumbs.length];
+  return {
+    'id': 'p$i',
+    'title': '﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾',
+    'desc': 'تلاوة من سورة المزمل · مقام البيات',
+    'tags': ['تلاوة', 'مقام_البيات'],
+    'audio': 'تلاوة',
+    'video': '',
+    'thumb': thumb,
+    'likes': 12400,
+    'comments': 842,
+    'saves': 1100,
+    'shares': 214,
+    'views': 24100,
+    'author': {'name': 'عبد الرحمن الحسيني', 'handle': 'abdulrahman.qari', 'avatar': '/av.jpg'},
+  };
+}
+
+AppState _app() {
+  final a = AppState();
+  a.ready = true;
+  a.tab = 'foryou';
+  a.me = {
+    'id': 'u1',
+    'name': 'عبد الرحمن الحسيني',
+    'handle': 'abdulrahman.qari',
+    'bio': 'تلاوات ومقامات · بيات وصبا · المسجد الأزهر',
+    'country': 'القاهرة',
+    'followers': 184200,
+    'following': 126,
+    'totalLikes': 1400000,
+    'posts': 9,
+  };
+  a.posts = [_post(0)];
+  a.myPosts = List.generate(9, (i) => _post(i));
+  return a;
+}
+
+Future<void> _pump(WidgetTester tester, Widget child, {Size size = const Size(1080, 2340), double dpr = 3}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = dpr;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Directionality(
-        textDirection: TextDirection.rtl,
-        child: child,
-      ),
+      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Plex'),
+      home: Directionality(textDirection: TextDirection.rtl, child: child),
     ),
   );
-  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUpAll(() async {
-    await _loadFonts();
+    await _fonts();
+    kHero = await File('$kImg/hero.png').readAsBytes();
+    kHeroImg = (await (await ui.instantiateImageCodec(kHero)).getNextFrame()).image;
+    await _seed(kBase + '/t0.jpg', '$kImg/hero.png');
+    await _seed(kBase + '/av.jpg', '$kImg/portrait.png');
+    for (var i = 0; i < 9; i++) {
+      final name = ['hero', 'thumb-mushaf', 'thumb-mosque', 'thumb-mic', 'thumb-daff', 'thumb-dua'][i % 6];
+      await _seed(kBase + '/t$i.jpg', '$kImg/$name.png');
+    }
   });
 
-  testWidgets('concept 1 light', (tester) async {
-    await _pump(tester, const ConceptBoard(c: conceptLight));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/concept_1.png'));
+  testWidgets('01 feed', (tester) async {
+    await _pump(tester, Shell(app: _app()));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/01-feed.png'));
   });
 
-  testWidgets('concept 2 dark', (tester) async {
-    await _pump(tester, const ConceptBoard(c: conceptDark));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/concept_2.png'));
-  });
-
-  testWidgets('concept 3 grey', (tester) async {
-    await _pump(tester, const ConceptBoard(c: conceptGrey));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/concept_3.png'));
-  });
-
-  testWidgets('app all 1 light', (tester) async {
-    await _pump(tester, const ConceptApp(c: conceptLight));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/all_1.png'));
-  });
-
-  testWidgets('app all 2 dark', (tester) async {
-    await _pump(tester, const ConceptApp(c: conceptDark));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/all_2.png'));
-  });
-
-  testWidgets('app all 3 grey', (tester) async {
-    await _pump(tester, const ConceptApp(c: conceptGrey));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/all_3.png'));
-  });
-
-  testWidgets('app white theme', (tester) async {
-    await _pump(tester, const ConceptApp(c: conceptWhite));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/app_white.png'));
-  });
-
-  testWidgets('app black theme', (tester) async {
-    await _pump(tester, const ConceptApp(c: conceptBlack));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/app_black.png'));
-  });
-
-  testWidgets('profile ornament levels', (tester) async {
-    tester.view.physicalSize = const Size(2200, 1520);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: ProfileLevelsBoard())));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/profile_levels.png'));
-  });
-
-  testWidgets('app green theme', (tester) async {
-    await _pump(tester, const ConceptApp(c: conceptEmerald));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/app_green.png'));
-  });
-
-  testWidgets('design board 12 screens', (tester) async {
-    tester.view.physicalSize = const Size(1400, 1010);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: ScreensBoard())));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/board.png'));
-  });
-
-  testWidgets('design feed full', (tester) async {
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: FeedFull())));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/feed_full.png'));
-  });
-
-  testWidgets('design talent full', (tester) async {
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: TalentFull())));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/talent_full.png'));
-  });
-
-  testWidgets('design comments sheet', (tester) async {
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: CommentsFull())));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/comments.png'));
-  });
-
-  testWidgets('design person page', (tester) async {
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: PersonFull())));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/person_full.png'));
-  });
-
-  testWidgets('design followers_full', (tester) async {
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: FollowersFull())));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/followers_full.png'));
-  });
-
-  testWidgets('design likers_full', (tester) async {
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: LikersFull())));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/likers_full.png'));
-  });
-
-  testWidgets('design private_full', (tester) async {
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: PrivateFull())));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/private_full.png'));
-  });
-
-  testWidgets('wired home empty', (tester) async {
-    final app = AppState();
-    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد', 'followers': 0, 'totalLikes': 0};
-    app.posts = [];
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Directionality(
-        textDirection: TextDirection.rtl,
-        child: HomeScreen(app: app, tok: tokGreen, onUpload: () {}, onExplore: () {}, onSearch: () {}, onLive: () {}),
+  testWidgets('02 profile', (tester) async {
+    final app = _app();
+    await _pump(
+      tester,
+      Scaffold(
+        backgroundColor: tokGreen.bg,
+        body: ProfileView(
+          tok: tokGreen,
+          name: 'عبد الرحمن الحسيني',
+          handle: 'abdulrahman.qari',
+          bio: 'تلاوات ومقامات · بيات وصبا · المسجد الأزهر',
+          country: 'القاهرة',
+          avatar: '/av.jpg',
+          followers: 184200,
+          following: 126,
+          likes: 1400000,
+          posts: app.myPosts,
+          isMe: false,
+        ),
+        bottomNavigationBar: WNav(tok: tokGreen, index: 4, onAdd: () {}, onTap: (_) {}),
       ),
-    ));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_home_empty.png'));
+    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/02-profile.png'));
   });
 
-  testWidgets('wired profile', (tester) async {
-    final app = AppState();
-    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد ورتل', 'followers': 12, 'totalLikes': 48700, 'posts': 0, 'private': false};
-    app.myPosts = [];
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Directionality(textDirection: TextDirection.rtl, child: ProfileScreen(app: app, onUpload: () {}, tok: tokGreen)),
-    ));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_profile.png'));
+  testWidgets('03 add sheet', (tester) async {
+    await _pump(tester, Shell(app: _app()));
+    final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+    await tester.tapAt(Offset(size.width / 2, size.height - 40));
+    await tester.pump(const Duration(milliseconds: 400));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/03-add.png'));
   });
 
-  testWidgets('wired settings', (tester) async {
-    final app = AppState();
-    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد', 'private': false};
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Directionality(textDirection: TextDirection.rtl, child: SettingsScreen(app: app)),
-    ));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_settings.png'));
+  testWidgets('04 camera', (tester) async {
+    CameraRecordScreen.debugPreview = RawImage(image: kHeroImg, fit: BoxFit.cover);
+    addTearDown(() => CameraRecordScreen.debugPreview = null);
+    await _pump(tester, const CameraRecordScreen(camera: null));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04-camera.png'));
   });
 
-  testWidgets('wired explore', (tester) async {
-    final app = AppState();
-    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد'};
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Directionality(textDirection: TextDirection.rtl, child: ExploreScreen(app: app, tok: tokGreen)),
-    ));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_explore.png'));
+  testWidgets('05 upload', (tester) async {
+    await _pump(
+      tester,
+      UploadScreen(
+        app: _app(),
+        debugStep: 'meta',
+        debugPreview: RawImage(image: kHeroImg, fit: BoxFit.cover, alignment: const Alignment(0, -0.5)),
+      ),
+    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/05-upload.png'));
   });
 
-  testWidgets('wired upload pick', (tester) async {
-    final app = AppState();
-    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد'};
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Directionality(textDirection: TextDirection.rtl, child: UploadScreen(app: app)),
-    ));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_upload_pick.png'));
-  });
-
-  testWidgets('wired search', (tester) async {
-    final app = AppState();
-    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد'};
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Directionality(textDirection: TextDirection.rtl, child: SearchScreen(app: app, tok: tokGreen)),
-    ));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_search.png'));
-  });
-
-  testWidgets('wired login intro', (tester) async {
-    final app = AppState();
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Directionality(textDirection: TextDirection.rtl, child: LoginScreen(app: app)),
-    ));
-    await tester.pump(const Duration(milliseconds: 300));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_login.png'));
+  testWidgets('06 bar', (tester) async {
+    await _pump(
+      tester,
+      Scaffold(
+        backgroundColor: tokGreen.bg,
+        body: const SizedBox.expand(),
+        bottomNavigationBar: WNav(tok: tokGreen, index: 0, onAdd: () {}, onTap: (_) {}, solid: true),
+      ),
+      size: const Size(1080, 330),
+      dpr: 3,
+    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/06-bar.png'));
   });
 }

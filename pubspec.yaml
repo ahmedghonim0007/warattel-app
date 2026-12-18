@@ -1,7 +1,7 @@
 name: warattel
 description: "ورتّل — تطبيق المواهب الدينية: تلاوة، ابتهال، أذان."
 publish_to: 'none'
-version: 1.2.2+5
+version: 1.3.0+6
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -29,6 +29,18 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
+    - family: Plex
+      fonts:
+        - asset: assets/fonts/Plex-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Plex-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Plex-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Plex-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Plex-Bold.ttf
+          weight: 700
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf

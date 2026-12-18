@@ -18,19 +18,19 @@ String arDigits(String s) {
   return b.toString();
 }
 
-/// 1420 -> "١٤٢٠", 1420000 -> "١.٤ مليون", 14200 -> "١٤.٢ ألف"
+/// 1420 -> "1420", 1420000 -> "1.4 مليون", 14200 -> "14.2 ألف"
 String arCount(num n) {
   final v = n.toDouble();
   if (v >= 1000000) {
     final x = (v / 1000000);
-    return arDigits(_trim(x)) + ' مليون';
+    return _trim(x) + ' مليون';
   }
   if (v >= 1000) {
     final x = (v / 1000);
-    return arDigits(_trim(x)) + ' ألف';
+    return _trim(x) + ' ألف';
   }
   if (v.round() == 0) return '0';
-  return arDigits(v.round().toString());
+  return v.round().toString();
 }
 
 String _trim(double x) {
@@ -43,7 +43,7 @@ String clock(int seconds) {
   final s = seconds < 0 ? 0 : seconds;
   final m = s ~/ 60;
   final r = s % 60;
-  return arDigits('$m:${r.toString().padLeft(2, '0')}');
+  return '$m:${r.toString().padLeft(2, '0')}';
 }
 
 String timeAgo(int? ms) {

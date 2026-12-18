@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../design/bits.dart';
 import '../design/screens.dart' hide ExploreScreen;
 import '../design/tokens.dart';
 import '../store.dart';
+import '../ui/add_sheet.dart';
+import '../ui/feed_screen.dart';
+import '../ui/nav.dart';
 import 'explore_screen.dart';
-import 'home_screen.dart';
 import 'more_screens.dart';
 import 'profile_screen.dart';
 import 'search_screen.dart';
@@ -21,11 +22,18 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int index = 0;
+  bool addOpen = false;
 
-  void _go(int i) => setState(() => index = i);
+  void _go(int i) => setState(() {
+        index = i;
+        addOpen = false;
+      });
 
-  Future<void> _openUpload() async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => UploadScreen(app: widget.app)));
+  Future<void> _openUpload({String? initial}) async {
+    setState(() => addOpen = false);
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => UploadScreen(app: widget.app, initial: initial),
+    ));
     widget.app.refreshFeed();
     widget.app.refreshProfile();
   }
@@ -34,51 +42,56 @@ class _ShellState extends State<Shell> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => SearchScreen(app: widget.app)));
   }
 
-  void _openLive() {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LiveScreen()));
-  }
-
   @override
   Widget build(BuildContext context) {
     final tok = tokFor(widget.app.theme, platform: Theme.of(context).brightness);
     final pages = [
-      HomeScreen(
-        app: widget.app,
-        tok: tok,
-        onUpload: _openUpload,
-        onExplore: () => _go(1),
-        onSearch: _openSearch,
-        onLive: _openLive,
-      ),
+      ReelsScreen(app: widget.app, tok: tok, onSearch: _openSearch),
       ExploreScreen(app: widget.app, tok: tok),
-      _CompetitionsTab(tok: tok),
-      ProfileScreen(app: widget.app, tok: tok, onUpload: _openUpload),
+      NotificationsScreenUI(tok: tok),
+      ProfileScreen(app: widget.app, tok: tok, onUpload: () => _openUpload()),
     ];
+    final pageIndex = switch (index) {
+      0 => 0,
+      1 => 1,
+      3 => 2,
+      _ => 3,
+    };
     return Scaffold(
       backgroundColor: tok.bg,
-      body: IndexedStack(index: index > 1 ? index - 1 : index, children: pages),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: WBottomBar(
-          tok: tok,
-          index: index,
-          onTap: (i) => i == 2 ? _openUpload() : _go(i),
-          onMic: _openUpload,
-        ),
+      resizeToAvoidBottomInset: false,
+      body: Stack(
+        children: [
+          Positioned.fill(child: IndexedStack(index: pageIndex, children: pages)),
+          if (addOpen) ...[
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () => setState(() => addOpen = false),
+                child: const SheetScrim(),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: AddSheet(
+                tok: tok,
+                onCamera: () => _openUpload(initial: 'camera'),
+                onGallery: () => _openUpload(initial: 'gallery'),
+                onClose: () => setState(() => addOpen = false),
+              ),
+            ),
+          ],
+        ],
       ),
-    );
-  }
-}
-
-class _CompetitionsTab extends StatelessWidget {
-  final Tok tok;
-  const _CompetitionsTab({required this.tok});
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: CompetitionsScreenUI(tok: tok),
+      bottomNavigationBar: WNav(
+        tok: tok,
+        index: index,
+        addOpen: addOpen,
+        onAdd: () => setState(() => addOpen = !addOpen),
+        onTap: (i) => _go(i),
+        avatarUrl: (widget.app.me?['avatar'] ?? '').toString(),
+      ),
     );
   }
 }

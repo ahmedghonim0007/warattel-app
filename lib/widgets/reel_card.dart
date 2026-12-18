@@ -4,17 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../api.dart';
-import '../design/bits.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import '../util.dart';
 import '../screens/comments_page.dart';
 import '../screens/person_page.dart';
-import '../design/icons.dart';
+import '../ui/ic.dart';
 
 String firstLetter(String s) => s.trim().isEmpty ? 'و' : String.fromCharCode(s.trim().runes.first);
 
-/// كارت الفيديو في الريلز — نفس تصميم الموك أب، وبنفس تشغيل الفيديو اللي كان شغال.
+/// كارت الريل — نفس موك أب ورتّل المعتمد بالحرف.
 class ReelCard extends StatefulWidget {
   final Map<String, dynamic> post;
   final AppState app;
@@ -42,8 +41,9 @@ class _ReelCardState extends State<ReelCard> {
   }
 
   Future<void> _load() async {
-    final url = kBase + (widget.post['video'] ?? '').toString();
-    final c = VideoPlayerController.networkUrl(Uri.parse(url));
+    final v = (widget.post['video'] ?? '').toString();
+    if (v.isEmpty) return;
+    final c = VideoPlayerController.networkUrl(Uri.parse(v.startsWith('http') ? v : kBase + v));
     _c = c;
     try {
       await c.initialize();
@@ -54,7 +54,7 @@ class _ReelCardState extends State<ReelCard> {
         _dur = c.value.duration.inMilliseconds.toDouble().clamp(1, double.infinity);
       });
       await c.play();
-      _tick = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      _tick = Timer.periodic(const Duration(milliseconds: 200), (_) {
         if (!mounted || _c == null) return;
         setState(() => _pos = _c!.value.position.inMilliseconds.toDouble());
       });
@@ -88,19 +88,26 @@ class _ReelCardState extends State<ReelCard> {
 
   Map get _author => (widget.post['author'] is Map) ? widget.post['author'] as Map : {};
 
+  String get _thumb {
+    final t = (widget.post['thumb'] ?? '').toString();
+    if (t.isEmpty) return '';
+    return t.startsWith('http') ? t : kBase + t;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final tok = widget.tok;
     final post = widget.post;
-    final title = (post['title'] ?? '').toString();
-    final desc = (post['desc'] ?? '').toString();
+    final title = (post['title'] ?? '').toString().trim();
+    final desc = (post['desc'] ?? '').toString().trim();
     final tags = (post['tags'] is List) ? (post['tags'] as List) : const [];
-    final handle = (_author['handle'] ?? '').toString();
-    final name = (_author['name'] ?? '').toString();
-    final kindLabel = (post['audio'] ?? '').toString().trim();
+    final name = (_author['name'] ?? '').toString().trim();
+    final handle = (_author['handle'] ?? '').toString().trim();
+    final kind = (post['audio'] ?? '').toString().trim();
+    final ratio = _dur <= 0 ? 0.0 : (_pos / _dur).clamp(0.0, 1.0);
 
     return GestureDetector(
       onTap: _togglePlay,
+      behavior: HitTestBehavior.opaque,
       child: Container(
         color: Colors.black,
         child: Stack(
@@ -109,139 +116,78 @@ class _ReelCardState extends State<ReelCard> {
             if (_ready && _c != null)
               FittedBox(
                 fit: BoxFit.cover,
+                clipBehavior: Clip.hardEdge,
                 child: SizedBox(
                   width: _c!.value.size.width,
                   height: _c!.value.size.height,
                   child: VideoPlayer(_c!),
                 ),
               )
+            else if (_thumb.isNotEmpty)
+              Image.network(
+                _thumb,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF070A09)),
+              )
             else
-              const Center(
-                child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.6, color: Colors.white38)),
-              ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.30),
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.78),
-                    ],
-                    stops: const [0, 0.32, 1],
-                  ),
+              const ColoredBox(color: Color(0xFF070A09)),
+
+            // تظليل من تحت لفوق (نفس قيم التصميم)
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  stops: [0, 0.18, 0.44, 1],
+                  colors: [
+                    Color(0xF7030504),
+                    Color(0xB8030504),
+                    Color(0x1F030504),
+                    Color(0x6B030504),
+                  ],
                 ),
               ),
             ),
+            // تظليل من الشمال
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  stops: [0, 0.38],
+                  colors: [Color(0x6B000000), Color(0x00000000)],
+                ),
+              ),
+            ),
+
             if (_paused && _ready)
               Center(
-                child: WIcon(WGlyph.play, size: 56, color: Colors.white.withValues(alpha: 0.9), filled: true),
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), shape: BoxShape.circle),
+                  child: const Center(child: Wic(Ics.play, size: 26, color: Colors.white)),
+                ),
               ),
+
+            _caption(title, desc, tags, name, handle, kind),
+            _rail(post, name, handle),
+
+            // شريط التقدّم فوق الشريط السفلي
             Positioned(
               left: 0,
               right: 0,
-              bottom: 8,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  _rail(post),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          WChip(
-                            label: kindLabel.isEmpty ? 'فيديو' : kindLabel,
-                            tok: tok,
-                            tone: ChipTone.green,
-                            icon: WGlyph.book,
-                            size: 9.5,
-                          ),
-                          const SizedBox(height: 7),
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  '@' + (handle.isEmpty ? name : handle),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: wt(12, color: Colors.white, w: FontWeight.w700),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              const Verified(size: 12, color: Color(0xFF8FD9B6)),
-                              if (name.isNotEmpty) ...[
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: wt(9.5, color: Colors.white.withValues(alpha: 0.65)),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          if (title.isNotEmpty) ...[
-                            const SizedBox(height: 5),
-                            Text(
-                              title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: wt(10.5, color: Colors.white.withValues(alpha: 0.92), h: 1.6),
-                            ),
-                          ],
-                          if (desc.isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            Text(
-                              desc,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: wt(10, color: Colors.white.withValues(alpha: 0.8), h: 1.6),
-                            ),
-                          ],
-                          if (tags.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              tags.take(3).map((e) => '#' + e.toString()).join(' '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: wt(10, color: const Color(0xFF8FD9B6)),
-                            ),
-                          ],
-                          const SizedBox(height: 9),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.45),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: tok.gold.withValues(alpha: 0.65)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                WIcon(WGlyph.music, size: 13, color: tok.gold),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'شارك بصوتك (تحدي التلاوة)',
-                                  style: wt(10.5, color: tok.gold, w: FontWeight.w700),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          _seekRow(),
-                        ],
-                      ),
-                    ),
+              bottom: 2,
+              height: 2,
+              child: ColoredBox(
+                color: Colors.white.withValues(alpha: 0.16),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FractionallySizedBox(
+                    widthFactor: ratio == 0 ? 0.34 : ratio,
+                    child: const ColoredBox(color: Colors.white),
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -250,60 +196,91 @@ class _ReelCardState extends State<ReelCard> {
     );
   }
 
-  Widget _seekRow() {
-    final ratio = _dur <= 0 ? 0.0 : (_pos / _dur).clamp(0.0, 1.0);
-    final total = (_dur / 1000).round();
-    final cur = (_pos / 1000).round();
-    return Row(
-      children: [
-        WIcon(_paused ? WGlyph.play : WGlyph.pause, size: 13, color: Colors.white70),
-        const SizedBox(width: 8),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (ctx, box) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (d) => _seekTo((d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0)),
-              onHorizontalDragUpdate: (d) => _seekTo((d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0)),
-              child: SizedBox(
-                height: 18,
-                child: Center(
-                  child: Stack(
-                    children: [
-                      Container(height: 2, width: box.maxWidth, color: Colors.white.withValues(alpha: 0.24)),
-                      Container(height: 2, width: box.maxWidth * ratio, color: widget.tok.gold),
-                    ],
-                  ),
+  Widget _caption(String title, String desc, List tags, String name, String handle, String kind) {
+    const shadow = [Shadow(color: Color(0x73000000), blurRadius: 4, offset: Offset(0, 1))];
+    final tagsText = tags.take(3).map((e) => '#' + e.toString().replaceAll(' ', '_')).join(' ');
+    return Positioned(
+      right: 15,
+      bottom: 20,
+      width: 232,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  name.isEmpty ? (handle.isEmpty ? 'موهبة ورتّل' : handle) : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: wt(15, color: Colors.white, w: FontWeight.w600, h: 1.2).copyWith(shadows: shadow),
                 ),
               ),
+              const SizedBox(width: 5),
+              const VerifiedSeal(size: 15),
+            ],
+          ),
+          if (title.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              title,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: wd(15.5, color: Colors.white).copyWith(height: 1.75),
             ),
+          ],
+          if (desc.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              desc,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: wt(12.5, color: Colors.white.withValues(alpha: 0.86), h: 1.6),
+            ),
+          ],
+          if (tagsText.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              tagsText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: wt(12.5, color: Colors.white, w: FontWeight.w600, h: 1.4),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Container(
+                width: 19,
+                height: 19,
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), shape: BoxShape.circle),
+                child: const Center(child: Wic(Ics.audio, size: 11, color: Colors.white, stroke: 1.8)),
+              ),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  'الصوت الأصلي · ${name.isEmpty ? (kind.isEmpty ? 'ورتّل' : kind) : name}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: wt(11.5, color: Colors.white.withValues(alpha: 0.9), h: 1.3),
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(width: 8),
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text(
-            '${clock(cur)} / ${clock(total)}',
-            style: wt(8.5, color: Colors.white70),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  void _seekTo(double ratio) {
-    final c = _c;
-    if (c == null) return;
-    c.seekTo(Duration(milliseconds: (ratio * _dur).round()));
-  }
-
-  Widget _rail(Map post) {
-    final tok = widget.tok;
+  Widget _rail(Map post, String name, String handle) {
     final liked = post['liked'] == true;
     final saved = post['saved'] == true;
-    final handle = (_author['handle'] ?? '').toString();
-    final name = (_author['name'] ?? '').toString();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6, left: 8, right: 8),
+    const shadow = [Shadow(color: Color(0x80000000), blurRadius: 3, offset: Offset(0, 1))];
+    return Positioned(
+      left: 6,
+      bottom: 24,
+      width: 58,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -311,80 +288,101 @@ class _ReelCardState extends State<ReelCard> {
             onTap: () {
               if (handle.isEmpty) return;
               Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => PersonPageScreen(app: widget.app, handle: handle, tok: tok),
+                builder: (_) => PersonPageScreen(app: widget.app, handle: handle, tok: widget.tok),
               ));
             },
             child: Stack(
               clipBehavior: Clip.none,
               children: [
                 Container(
-                  width: 34,
-                  height: 34,
+                  width: 42,
+                  height: 42,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: tok.surface2,
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.4),
+                    color: widget.tok.surface2,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1.5),
                   ),
-                  child: Center(child: Text(firstLetter(name), style: wt(14, color: Colors.white))),
+                  clipBehavior: Clip.antiAlias,
+                  child: _avatar(),
                 ),
                 Positioned(
-                  bottom: -4,
-                  left: 6,
+                  bottom: -6,
+                  left: 11.5,
                   child: Container(
-                    width: 14,
-                    height: 14,
-                    decoration: BoxDecoration(color: tok.green, shape: BoxShape.circle),
-                    child: WIcon(WGlyph.plus, size: 11, color: Colors.white),
+                    width: 19,
+                    height: 19,
+                    decoration: BoxDecoration(
+                      color: widget.tok.green,
+                      shape: BoxShape.circle,
+                      boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 6, offset: Offset(0, 2))],
+                    ),
+                    child: const Center(child: Wic(Ics.plus, size: 12, color: Color(0xFF04150F), stroke: 2.6)),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          ActionItem(
-            icon: liked ? WGlyph.heart : WGlyph.heart,
-            label: 'إعجاب',
-            count: arCount((post['likes'] ?? 0) as num),
-            tok: tok,
-            color: liked ? tok.gold : Colors.white,
-            onTap: () => widget.app.toggleLike(post),
+          const SizedBox(height: 17),
+          _act(
+            Ics.heart,
+            arCount((post['likes'] ?? 0) as num),
+            liked ? widget.tok.green : Colors.white,
+            () => widget.app.toggleLike(post),
+            shadow,
           ),
-          const SizedBox(height: 10),
-          ActionItem(
-            icon: WGlyph.comment,
-            label: 'تعليق',
-            count: arCount((post['comments'] ?? 0) as num),
-            tok: tok,
+          const SizedBox(height: 17),
+          _act(Ics.comment, arCount((post['comments'] ?? 0) as num), Colors.white, () => _openComments(post), shadow),
+          const SizedBox(height: 17),
+          _act(
+            Ics.bookmark,
+            arCount((post['saves'] ?? post['savedCount'] ?? 0) as num),
+            saved ? widget.tok.green : Colors.white,
+            () => widget.app.toggleSave(post),
+            shadow,
+          ),
+          const SizedBox(height: 17),
+          _act(Ics.share, arCount((post['shares'] ?? 0) as num), Colors.white, () => widget.app.share(post), shadow),
+          const SizedBox(height: 17),
+          GestureDetector(
             onTap: () => _openComments(post),
+            behavior: HitTestBehavior.opaque,
+            child: SizedBox(
+              height: 22,
+              child: Wic(Ics.dots, size: 22, color: Colors.white),
+            ),
           ),
-          const SizedBox(height: 10),
-          ActionItem(
-            icon: saved ? WGlyph.bookmark : WGlyph.bookmark,
-            label: 'حفظ',
-            count: arCount((post['saves'] ?? post['savedCount'] ?? 0) as num),
-            tok: tok,
-            color: saved ? tok.gold : Colors.white,
-            onTap: () => widget.app.toggleSave(post),
-          ),
-          const SizedBox(height: 10),
-          ActionItem(
-            icon: WGlyph.share,
-            label: 'مشاركة',
-            count: arCount((post['shares'] ?? 0) as num),
-            tok: tok,
-            onTap: () => widget.app.share(post),
-          ),
-          const SizedBox(height: 10),
-          ActionItem(
-            icon: WGlyph.star,
-            label: 'تصويت',
-            count: '',
-            tok: tok,
-            color: tok.gold,
-            onTap: () {},
-          ),
-          const SizedBox(height: 12),
-          SoundDisc(tok: tok, size: 30),
+        ],
+      ),
+    );
+  }
+
+  Widget _avatar() {
+    final a = (_author['avatar'] ?? '').toString();
+    if (a.isEmpty) {
+      return Center(
+        child: Text(firstLetter((_author['name'] ?? '').toString()), style: wt(15, color: Colors.white, w: FontWeight.w600)),
+      );
+    }
+    final url = a.startsWith('http') ? a : kBase + a;
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Center(
+        child: Text(firstLetter((_author['name'] ?? '').toString()), style: wt(15, color: Colors.white, w: FontWeight.w600)),
+      ),
+    );
+  }
+
+  Widget _act(Ico ico, String count, Color color, VoidCallback onTap, List<Shadow> shadow) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Wic(ico, size: 28, color: color),
+          const SizedBox(height: 5),
+          Text(count, style: wt(10.5, color: Colors.white, w: FontWeight.w600, h: 1.1).copyWith(shadows: shadow)),
         ],
       ),
     );

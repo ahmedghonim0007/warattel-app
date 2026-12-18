@@ -20,10 +20,16 @@ import '../theme.dart';
 import '../store.dart';
 import '../util.dart';
 import '../design/icons.dart';
+import '../ui/ic.dart';
 
 class UploadScreen extends StatefulWidget {
   final AppState app;
-  const UploadScreen({super.key, required this.app});
+  /// 'camera' أو 'gallery' — يبدأ على طول من غير شاشة الاختيار.
+  final String? initial;
+  /// للاختبارات فقط: يبدأ على خطوة معيّنة وبمعاينة بديلة.
+  final String? debugStep;
+  final Widget? debugPreview;
+  const UploadScreen({super.key, required this.app, this.initial, this.debugStep, this.debugPreview});
 
   @override
   State<UploadScreen> createState() => _UploadScreenState();
@@ -60,6 +66,19 @@ class _UploadScreenState extends State<UploadScreen> {
     ('dawai', 'دعوي'),
     ('other', 'أخرى'),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.debugStep != null) step = widget.debugStep!;
+    final i = widget.initial;
+    if (i == 'camera' || i == 'gallery') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        i == 'camera' ? _pickCamera() : _pickGallery();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -164,6 +183,20 @@ class _UploadScreenState extends State<UploadScreen> {
     }
   }
 
+  String _captionTitle(String k) {
+    if (_title.text.trim().isNotEmpty) return _title.text.trim();
+    final d = _cleanDesc;
+    if (d.isEmpty) return _kindLabel(k);
+    return d.length > 42 ? d.substring(0, 42) : d;
+  }
+
+  String _kindLabel(String k) => switch (k) {
+        'adhan' => 'أذان',
+        'ibtihal' => 'ابتهال',
+        'inshuda' => 'إنشاد',
+        _ => 'تلاوة',
+      };
+
   Future<void> _publish() async {
     if (videoPath == null) return;
     setState(() {
@@ -187,9 +220,9 @@ class _UploadScreenState extends State<UploadScreen> {
       final res = await Api.upload(
         userId: widget.app.uid,
         videoPath: videoPath!,
-        title: _title.text.trim(),
-        desc: _desc.text.trim(),
-        tags: _tags.text.trim(),
+        title: _captionTitle(finalKind),
+        desc: _cleanDesc,
+        tags: _parsedTags.join(' '),
         kind: finalKind,
         durationSec: durationSec,
         thumbBytes: thumb,
@@ -222,222 +255,434 @@ class _UploadScreenState extends State<UploadScreen> {
     return Scaffold(
       backgroundColor: t.bg,
       body: SafeArea(
-        child: Column(
+        bottom: false,
+        child: switch (step) {
+          'meta' => _meta(t),
+          'checking' => Column(children: [_topBar(t, 'فحص الفيديو'), Expanded(child: _checking(t))]),
+          'result' => Column(children: [_topBar(t, 'نتيجة الفحص'), Expanded(child: _result(t))]),
+          _ => Column(children: [_topBar(t, 'ارفع فيديو'), Expanded(child: _pick(t))]),
+        },
+      ),
+    );
+  }
+
+  Widget _topBar(Tok t, String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () => Navigator.of(context).maybePop(),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), shape: BoxShape.circle),
+              child: Center(child: Wic(Ics.close, size: 14, color: t.muted, stroke: 2.0)),
+            ),
+          ),
+          const Spacer(),
+          Text(title, style: wt(15, color: t.text, w: FontWeight.w600, h: 1.2)),
+          const Spacer(),
+          const SizedBox(width: 30),
+        ],
+      ),
+    );
+  }
+
+  Widget _pick(Tok t) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _pickRow(t, Ics.camera, 'تصوير فيديو', _pickCamera),
+          const SizedBox(height: 9),
+          _pickRow(t, Ics.gallery, 'رفع من المعرض', _pickGallery),
+          if (error != null) ...[
+            const SizedBox(height: 12),
+            Text(error!, style: wt(11, color: t.danger)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _pickRow(Tok t, Ico ico, String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+        decoration: BoxDecoration(
+          color: t.surface2,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: t.hair),
+        ),
+        child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).maybePop(),
-                    behavior: HitTestBehavior.opaque,
-                    child: WIcon(WGlyph.chevronLeft, size: 18, color: t.text, mirror: true),
-                  ),
-                  const Spacer(),
-                  Text(
-                    step == 'meta'
-                        ? 'تفاصيل المقطع'
-                        : (step == 'pick' ? 'ارفع فيديو' : (step == 'result' ? 'نتيجة الفحص' : 'فحص الفيديو')),
-                    style: wt(13, color: t.text, w: FontWeight.w700),
-                  ),
-                ],
-              ),
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(color: t.green.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(13)),
+              child: Center(child: Wic(ico, size: 21, color: t.green)),
             ),
-            Expanded(
-              child: switch (step) {
-                'meta' => _meta(t),
-                'checking' => _checking(t),
-                'result' => _result(t),
-                _ => _pick(t),
-              },
-            ),
+            const SizedBox(width: 13),
+            Expanded(child: Text(label, style: wt(14, color: t.text, w: FontWeight.w600, h: 1.2))),
           ],
         ),
       ),
     );
   }
 
-  Widget _pick(Tok t) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+  Widget _meta(Tok t) {
+    return Column(
       children: [
-        GestureDetector(
-          onTap: _pickGallery,
-          child: Container(
-            height: 92,
-            decoration: BoxDecoration(
-              color: t.surface,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: t.gold.withValues(alpha: 0.5)),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                WIcon(WGlyph.videoFile, size: 24, color: t.gold),
-                const SizedBox(height: 6),
-                Text('اختار فيديو من الجهاز', style: wt(10.5, color: t.text, w: FontWeight.w500)),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: _pickCamera,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-            decoration: BoxDecoration(
-              color: t.surface,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(color: t.hair),
-            ),
+        SizedBox(
+          height: 52,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                WIcon(WGlyph.camera, size: 16, color: t.gold),
-                const SizedBox(width: 6),
-                Text('سجّل من الكاميرا', style: wt(10.5, color: t.text)),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), shape: BoxShape.circle),
+                    child: Center(child: Wic(Ics.close, size: 14, color: t.muted, stroke: 2.0)),
+                  ),
+                ),
                 const Spacer(),
-                WIcon(WGlyph.chevronLeft, size: 15, color: t.muted),
+                Text('فيديو جديد', style: wt(15, color: t.text, w: FontWeight.w600, h: 1.2)),
+                const Spacer(),
+                SizedBox(
+                  width: 44,
+                  child: Text('مسودة', textAlign: TextAlign.left, maxLines: 1, style: wt(12.5, color: t.muted, w: FontWeight.w500, h: 1.2)),
+                ),
               ],
             ),
           ),
         ),
-        if (error != null) ...[
-          const SizedBox(height: 12),
-          Text(error!, style: wt(10, color: t.danger)),
-        ],
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              _preview(t),
+              const SizedBox(height: 14),
+              _caption(t),
+              const SizedBox(height: 16),
+              _kindRow(t),
+              const SizedBox(height: 16),
+              _settings(t),
+              if (error != null) ...[
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(error!, style: wt(11, color: t.danger)),
+                ),
+              ],
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.bottomCenter,
+              end: Alignment.topCenter,
+              stops: [0.62, 1],
+              colors: [Color(0xFF070A09), Color(0xD9070A09)],
+            ),
+          ),
+          child: GestureDetector(
+            onTap: _publish,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                color: t.green,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [BoxShadow(color: t.green.withValues(alpha: 0.22), blurRadius: 22, offset: const Offset(0, 8))],
+              ),
+              child: Center(
+                child: Text('نشر', style: wt(14, color: const Color(0xFF04150F), w: FontWeight.w600, h: 1.2)),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _meta(Tok t) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
-      children: [
-        if (_vc != null && _vc!.value.isInitialized)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Stack(
-              children: [
+  Widget _preview(Tok t) {
+    final vc = _vc;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          height: 296,
+          decoration: BoxDecoration(
+            color: t.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: t.hair),
+          ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (widget.debugPreview != null)
+                widget.debugPreview!
+              else if (vc != null && vc.value.isInitialized)
                 RepaintBoundary(
                   key: _boundKey,
-                  child: SizedBox(
-                    height: 170,
-                    width: double.infinity,
-                    child: FittedBox(
-                      fit: BoxFit.cover,
-                      clipBehavior: Clip.hardEdge,
-                      child: SizedBox(
-                        width: _vc!.value.size.width,
-                        height: _vc!.value.size.height,
-                        child: VideoPlayer(_vc!),
-                      ),
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0, -0.5),
+                    clipBehavior: Clip.hardEdge,
+                    child: SizedBox(
+                      width: vc.value.size.width,
+                      height: vc.value.size.height,
+                      child: VideoPlayer(vc),
                     ),
                   ),
+                )
+              else
+                ColoredBox(color: t.surface2),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    stops: [0, 0.45],
+                    colors: [Color(0x8C000000), Color(0x00000000)],
+                  ),
                 ),
-                Positioned(
-                  bottom: 8,
-                  right: 8,
+              ),
+              Center(
+                child: GestureDetector(
+                  onTap: _openPreview,
+                  behavior: HitTestBehavior.opaque,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
-                    child: Text(clock(durationSec), style: wt(9, color: Colors.white)),
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.34), shape: BoxShape.circle),
+                    child: const Center(child: Wic(Ics.play, size: 16, color: Colors.white)),
                   ),
                 ),
-                Positioned.fill(
-                  child: GestureDetector(
-                    onTap: _openPreview,
-                    behavior: HitTestBehavior.opaque,
-                    child: Center(
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.black.withValues(alpha: 0.45),
-                          border: Border.all(color: Colors.white70),
-                        ),
-                        child: WIcon(WGlyph.play, size: 26, color: Colors.white, filled: true),
-                      ),
-                    ),
-                  ),
+              ),
+              Positioned(
+                bottom: 9,
+                left: 9,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(7)),
+                  child: Text(clock(durationSec), style: wt(10.5, color: Colors.white, w: FontWeight.w600, h: 1.2)),
                 ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 10),
-        _field(t, _title, 'عنوان المقطع'),
-        const SizedBox(height: 8),
-        _field(t, _desc, 'وصف مختصر (اختياري)', lines: 3),
-        const SizedBox(height: 8),
-        _field(t, _tags, 'هاشتاجات (اختياري)'),
-        const SizedBox(height: 14),
-        Text('نوع المقطع', style: wt(11, color: t.text, w: FontWeight.w700)),
-        const SizedBox(height: 7),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: _kinds
-              .map((k) => Padding(
-                    padding: const EdgeInsets.only(left: 0),
-                    child: GestureDetector(
-                      onTap: () => setState(() => kind = k.$1),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                        decoration: BoxDecoration(
-                          color: kind == k.$1 ? t.green : t.surface,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: kind == k.$1 ? t.green : t.hair),
-                        ),
-                        child: Text(
-                          k.$2,
-                          style: wt(10, color: kind == k.$1 ? Colors.white : t.muted, w: FontWeight.w500),
-                        ),
-                      ),
-                    ),
-                  ))
-              .toList(),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: t.gold.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(9),
-            border: Border.all(color: t.gold.withValues(alpha: 0.35)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              WIcon(WGlyph.info, size: 14, color: t.gold),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'يجب أن يكون المحتوى مناسباً وموثقاً مع تطبيق قواعد النشر في ورتل.',
-                  style: wt(9.5, color: t.text.withValues(alpha: 0.9), h: 1.6),
+              ),
+              Positioned(
+                bottom: 9,
+                right: 9,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(7)),
+                  child: Row(
+                    children: [
+                      const Wic(Ics.gallery, size: 12, color: Colors.white),
+                      const SizedBox(width: 5),
+                      Text('تغيير الغلاف', style: wt(10.5, color: Colors.white, w: FontWeight.w500, h: 1.2)),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        if (error != null) ...[
-          const SizedBox(height: 10),
-          Text(error!, style: wt(10, color: t.danger)),
+      ),
+    );
+  }
+
+  List<String> get _parsedTags {
+    final words = _desc.text.split(RegExp(r'\s+'));
+    return words.where((w) => w.startsWith('#') && w.length > 1).map((w) => w.substring(1)).toList();
+  }
+
+  String get _cleanDesc {
+    final words = _desc.text.split(RegExp(r'\s+'));
+    return words.where((w) => !(w.startsWith('#') && w.length > 1)).join(' ').trim();
+  }
+
+  Widget _caption(Tok t) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: t.hair),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 34,
+            child: TextField(
+              controller: _desc,
+              maxLength: 150,
+              maxLines: 1,
+              textInputAction: TextInputAction.done,
+              onChanged: (_) => setState(() {}),
+              style: wt(12.5, color: t.text, h: 1.3),
+              cursorColor: t.green,
+              decoration: InputDecoration(
+                isDense: true,
+                counterText: '',
+                border: InputBorder.none,
+                hintText: 'اكتب وصفاً…',
+                hintStyle: wt(12.5, color: t.dim, h: 1.3),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: _parsedTags
+                      .take(3)
+                      .map((tag) => Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: t.green.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text('#$tag', style: wt(10.5, color: t.green, w: FontWeight.w500, h: 1.2)),
+                          ))
+                      .toList(),
+                ),
+              ),
+              Text('${_desc.text.length}/150', style: wt(10, color: t.dim, h: 1.2)),
+            ],
+          ),
         ],
-        const SizedBox(height: 14),
-        WPrimaryButton(label: 'نشر', tok: t, icon: WGlyph.send, onTap: _publish, height: 40),
-        const SizedBox(height: 6),
-        Center(
-          child: TextButton(
-            onPressed: () => setState(() {
-              step = 'pick';
-              videoPath = null;
-              thumb = [];
-              error = null;
-            }),
-            child: Text('اختار فيديو تاني', style: wt(10, color: t.muted)),
+      ),
+    );
+  }
+
+  Widget _kindRow(Tok t) {
+    const kinds = <(String, String)>[
+      ('tilawa', 'تلاوة'),
+      ('inshuda', 'إنشاد'),
+      ('ibtihal', 'ابتهال'),
+      ('adhan', 'أذان'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          SizedBox(width: 38, child: Text('النوع', style: wt(11, color: t.muted, h: 1.2))),
+          const SizedBox(width: 9),
+          ...kinds.map((k) {
+            final on = kind == k.$1;
+            return Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: GestureDetector(
+                onTap: () => setState(() => kind = k.$1),
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  height: 30,
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  decoration: BoxDecoration(
+                    color: on ? t.green.withValues(alpha: 0.13) : t.surface2,
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: on ? t.green.withValues(alpha: 0.35) : t.hair),
+                  ),
+                  child: Center(
+                    child: Text(
+                      k.$2,
+                      style: wt(12, color: on ? t.green : t.muted, w: on ? FontWeight.w600 : FontWeight.w500, h: 1.2),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  bool commentsOn = true;
+  bool downloadsOn = false;
+
+  Widget _settings(Tok t) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 13),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: t.hair),
+      ),
+      child: Column(
+        children: [
+          _settingRow(t, Ics.eye, 'من يشاهد', trailing: Text('الجميع', style: wt(12, color: t.muted, h: 1.2))),
+          _settingRow(t, Ics.comment, 'التعليقات', divider: true, trailing: _toggle(t, commentsOn, () => setState(() => commentsOn = !commentsOn))),
+          _settingRow(t, Ics.download, 'السماح بالتنزيل', trailing: _toggle(t, downloadsOn, () => setState(() => downloadsOn = !downloadsOn))),
+        ],
+      ),
+    );
+  }
+
+  Widget _settingRow(Tok t, Ico ico, String label, {Widget? trailing, bool divider = false}) {
+    return Container(
+      height: 48,
+      decoration: divider ? BoxDecoration(border: Border(bottom: BorderSide(color: t.hair))) : null,
+      child: Row(
+        children: [
+          Wic(ico, size: 18, color: t.muted),
+          const SizedBox(width: 11),
+          Expanded(child: Text(label, style: wt(12.5, color: t.text, w: FontWeight.w500, h: 1.2))),
+          if (trailing != null) trailing,
+          const SizedBox(width: 6),
+          Wic(Ics.chev, size: 15, color: t.muted, stroke: 1.9),
+        ],
+      ),
+    );
+  }
+
+  Widget _toggle(Tok t, bool on, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Container(
+          width: 36,
+          height: 21,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: on ? t.green : Colors.white.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            mainAxisAlignment: on ? MainAxisAlignment.start : MainAxisAlignment.end,
+            children: [
+              Container(
+                width: 17,
+                height: 17,
+                decoration: BoxDecoration(color: on ? const Color(0xFF04150F) : const Color(0xFF8E9F96), shape: BoxShape.circle),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 
@@ -663,8 +908,10 @@ class _PreviewPageState extends State<_PreviewPage> {
 }
 
 class CameraRecordScreen extends StatefulWidget {
-  final CameraDescription camera;
-  const CameraRecordScreen({super.key, required this.camera});
+  final CameraDescription? camera;
+  /// للاختبارات فقط: معاينة بديلة بدل بث الكاميرا.
+  static Widget? debugPreview;
+  const CameraRecordScreen({super.key, this.camera});
 
   @override
   State<CameraRecordScreen> createState() => _CameraRecordScreenState();
@@ -682,6 +929,7 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
   Timer? _timer;
   String? _err;
   final List<String> _segments = [];
+  String _kind = 'tilawa';
   static const int maxSecs = 300;
 
   @override
@@ -694,10 +942,10 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
     try {
       _cameras = await availableCameras();
     } catch (_) {
-      _cameras = <CameraDescription>[widget.camera];
+      _cameras = widget.camera == null ? const [] : <CameraDescription>[widget.camera!];
     }
-    if (_cameras.isEmpty) _cameras = <CameraDescription>[widget.camera];
-    _lens = widget.camera;
+    if (_cameras.isEmpty && widget.camera != null) _cameras = <CameraDescription>[widget.camera!];
+    _lens = widget.camera ?? (_cameras.isEmpty ? null : _cameras.first);
     await _open();
   }
 
@@ -848,104 +1096,218 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = tokFor(WTheme.green);
+    final top = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
+        fit: StackFit.expand,
         children: [
-          if (_ready && _c != null)
-            Center(child: CameraPreview(_c!))
+          if (CameraRecordScreen.debugPreview != null)
+            CameraRecordScreen.debugPreview!
+          else if (_ready && _c != null)
+            FittedBox(
+              fit: BoxFit.cover,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: (_c!.value.previewSize?.height ?? 9) == 0 ? 1 : (_c!.value.previewSize?.height ?? 9),
+                height: (_c!.value.previewSize?.width ?? 16) == 0 ? 1 : (_c!.value.previewSize?.width ?? 16),
+                child: CameraPreview(_c!),
+              ),
+            )
           else
-            Center(
-              child: _err != null
-                  ? Text(_err!, style: t(13))
-                  : const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.6, color: C.muted)),
+            const ColoredBox(color: Color(0xFF0B0F0D)),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                stops: [0, 0.26, 0.6, 1],
+                colors: [Color(0xDB030504), Color(0x1A030504), Color(0x00030504), Color(0x80030504)],
+              ),
             ),
+          ),
+          if (!_ready && _err != null)
+            Center(child: Text(_err!, style: wt(13, color: Colors.white))),
           if (_finishing)
             const ColoredBox(
               color: Colors.black54,
               child: Center(child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white70)),
             ),
-          SafeArea(
-            child: Column(
+
+          // أزرار فوق
+          Positioned(
+            top: top + 8,
+            right: 14,
+            left: 14,
+            child: Row(
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.of(context).pop(),
-                        child: WIcon(WGlyph.close, color: Colors.white, size: 22),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.black45,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: _recording ? const Color(0xFFFF6B6B) : Colors.white24),
-                        ),
-                        child: Text('${clock(_secs)} / ${clock(maxSecs)}', style: t(12, w: FontWeight.w600)),
-                      ),
-                    ],
-                  ),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  behavior: HitTestBehavior.opaque,
+                  child: _round(32, Ics.close, 15),
                 ),
                 const Spacer(),
-                if (_segments.isNotEmpty && _recording)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      'بيتسجل على ${_segments.length + 1} أجزاء — هيتجمعوا في فيديو واحد',
-                      style: t(11, color: Colors.white70),
+                _round(32, Ics.flash, 16),
+                const SizedBox(width: 9),
+                _round(32, Ics.timer, 16),
+              ],
+            ),
+          ),
+
+          // كبسولة التسجيل
+          Positioned(
+            top: top + 14,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.32), borderRadius: BorderRadius.circular(20)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      clock(_secs),
+                      style: wt(11.5, color: Colors.white, w: FontWeight.w600, h: 1.2).copyWith(letterSpacing: 0.4),
                     ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 30),
-                  child: Row(
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: _recording ? const Color(0xFFFF4D4D) : Colors.white.withValues(alpha: 0.45),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // تحت: الأنواع + زرار التسجيل
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 26),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      _chip('تلاوة', 'tilawa'),
+                      const SizedBox(width: 8),
+                      _chip('إنشاد', 'inshuda'),
+                      const SizedBox(width: 8),
+                      _chip('ابتهال', 'ibtihal'),
+                      const SizedBox(width: 8),
+                      _chip('أذان', 'adhan'),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
                       GestureDetector(
-                        onTap: _flip,
+                        onTap: _pickFromCameraGallery,
+                        behavior: HitTestBehavior.opaque,
                         child: Container(
-                          width: 46,
-                          height: 46,
+                          width: 42,
+                          height: 42,
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.black45,
-                            border: Border.all(color: Colors.white24),
+                            color: t.surface2,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
                           ),
-                          child: WIcon(WGlyph.refresh, color: Colors.white, size: 22),
+                          child: const Center(child: Wic(Ics.gallery, size: 19, color: Colors.white)),
                         ),
                       ),
-                      const SizedBox(width: 26),
+                      const Spacer(),
                       GestureDetector(
                         onTap: _toggle,
+                        behavior: HitTestBehavior.opaque,
                         child: Container(
-                          width: 68,
-                          height: 68,
-                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2.5)),
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.92), width: 3),
+                          ),
                           child: Center(
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 180),
-                              width: _recording ? 26 : 54,
-                              height: _recording ? 26 : 54,
+                              width: _recording ? 26 : 56,
+                              height: _recording ? 26 : 56,
                               decoration: BoxDecoration(
-                                color: _recording ? const Color(0xFFFF4D4D) : Colors.white,
+                                color: _recording ? const Color(0xFFFF4D4D) : t.green,
                                 borderRadius: BorderRadius.circular(_recording ? 6 : 40),
+                                boxShadow: _recording
+                                    ? null
+                                    : [BoxShadow(color: t.green.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
                               ),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 26),
-                      const SizedBox(width: 46),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: _flip,
+                        behavior: HitTestBehavior.opaque,
+                        child: _round(42, Ics.flip, 20, filled: true),
+                      ),
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  Widget _round(double size, Ico ico, double iconSize, {bool filled = false}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.black.withValues(alpha: filled ? 0.34 : 0.30),
+      ),
+      child: Center(child: Wic(ico, size: iconSize, color: Colors.white)),
+    );
+  }
+
+  Widget _chip(String label, String key) {
+    final on = _kind == key;
+    return GestureDetector(
+      onTap: () => setState(() => _kind = key),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 30,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: on ? Colors.white : const Color(0x800A0E0C),
+          borderRadius: BorderRadius.circular(9),
+          border: on ? null : Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: wt(12.5, color: on ? const Color(0xFF0B0F0D) : Colors.white.withValues(alpha: 0.82), w: on ? FontWeight.w600 : FontWeight.w500, h: 1.2),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickFromCameraGallery() async {
+    try {
+      final f = await ImagePicker().pickVideo(source: ImageSource.gallery);
+      if (f != null && mounted) Navigator.of(context).pop(f.path);
+    } catch (_) {}
   }
 }

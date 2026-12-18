@@ -6,6 +6,7 @@ import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import '../design/icons.dart';
+import '../ui/profile_view.dart';
 
 /// صفحة أي شخص: بتجيب بياناته من الخادم، ولو حسابه خاص بتظهر بوابة الخصوصية.
 class PersonPageScreen extends StatefulWidget {
@@ -109,40 +110,24 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
       );
     }
 
-    final counts = {
-      'followers': u['followers'] ?? 0,
-      'likes': u['totalLikes'] ?? 0,
-      'videos': u['posts'] ?? _posts.length,
-    };
-
     return Scaffold(
       backgroundColor: tok.bg,
-      body: SafeArea(
-        bottom: false,
-        child: TalentPage(
-          tok: tok,
-          talent: Talent(
-            name: (u['name'] ?? '').toString(),
-            handle: '@' + (u['handle'] ?? '').toString(),
-            bio: (u['bio'] ?? '').toString(),
-            country: (u['country'] ?? '').toString(),
-            chips: const ['موهبة'],
-            prize: null,
-            followers: _short(counts['followers']),
-            likes: _short(counts['likes']),
-            videos: _short(counts['videos']),
-          ),
-          onBottom: () => Navigator.of(context).maybePop(),
-          bottomIndex: 1,
-        ),
+      body: ProfileView(
+        tok: tok,
+        name: (u['name'] ?? '').toString(),
+        handle: (u['handle'] ?? '').toString(),
+        bio: (u['bio'] ?? '').toString(),
+        country: (u['country'] ?? '').toString(),
+        avatar: (u['avatar'] ?? '').toString(),
+        followers: (u['followers'] ?? 0) as num,
+        following: (u['following'] ?? 0) as num,
+        likes: (u['totalLikes'] ?? 0) as num,
+        posts: _posts,
+        isMe: false,
+        following_: _following,
+        onFollow: _toggleFollow,
+        onOpenPost: (_) {},
       ),
     );
-  }
-
-  String _short(Object? v) {
-    final n = v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
-    if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
-    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
-    return n.toString();
   }
 }
