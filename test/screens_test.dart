@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:warattel/concepts/concept_app.dart';
 import 'package:warattel/concepts/concepts.dart';
+import 'package:warattel/concepts/profile_levels.dart';
 
 Future<void> _loadFonts() async {
   final amiri = FontLoader('Amiri');
@@ -81,5 +82,14 @@ void main() {
   testWidgets('app black theme', (tester) async {
     await _pump(tester, const ConceptApp(c: conceptBlack));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/app_black.png'));
+  });
+
+  testWidgets('profile ornament levels', (tester) async {
+    tester.view.physicalSize = const Size(2200, 1520);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: Directionality(textDirection: TextDirection.rtl, child: ProfileLevelsBoard())));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/profile_levels.png'));
   });
 }
