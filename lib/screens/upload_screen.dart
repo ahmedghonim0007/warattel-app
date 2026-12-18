@@ -16,6 +16,7 @@ import '../api.dart';
 import '../design/bits.dart';
 import '../design/tokens.dart';
 import '../media.dart';
+import '../theme.dart';
 import '../store.dart';
 import '../util.dart';
 
@@ -54,6 +55,9 @@ class _UploadScreenState extends State<UploadScreen> {
     ('tilawa', 'تلاوة'),
     ('ibtihal', 'ابتهال'),
     ('adhan', 'أذان'),
+    ('inshuda', 'إنشودة'),
+    ('dawai', 'دعوي'),
+    ('other', 'أخرى'),
   ];
 
   @override
@@ -166,6 +170,17 @@ class _UploadScreenState extends State<UploadScreen> {
       progress = 'بنجهّز الصوت للفحص…';
     });
     final audio = await extractAudio(videoPath!);
+    var finalKind = kind;
+    if (kind == 'other') {
+      setState(() => progress = 'بنحدد نوع المقطع…');
+      try {
+        final c = await Api.classify((audio['b64'] ?? '').toString());
+        final k = (c['kind'] ?? '').toString();
+        if (k.isNotEmpty) finalKind = k;
+      } catch (_) {
+        finalKind = 'tilawa';
+      }
+    }
     setState(() => progress = 'جاري فحص الفيديو…');
     try {
       final res = await Api.upload(
@@ -174,7 +189,7 @@ class _UploadScreenState extends State<UploadScreen> {
         title: _title.text.trim(),
         desc: _desc.text.trim(),
         tags: _tags.text.trim(),
-        kind: kind,
+        kind: finalKind,
         durationSec: durationSec,
         thumbBytes: thumb,
         audioB64: (audio['b64'] ?? '').toString(),
@@ -353,37 +368,42 @@ class _UploadScreenState extends State<UploadScreen> {
                     child: Text(clock(durationSec), style: wt(9, color: Colors.white)),
                   ),
                 ),
+                Positioned.fill(
+                  child: GestureDetector(
+                    onTap: _openPreview,
+                    behavior: HitTestBehavior.opaque,
+                    child: Center(
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.black.withValues(alpha: 0.45),
+                          border: Border.all(color: Colors.white70),
+                        ),
+                        child: const Icon(Icons.play_arrow_rounded, size: 26, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
         const SizedBox(height: 10),
-        _field(t, _title, 'ادخل عنوان الفيديو...'),
+        _field(t, _title, 'عنوان المقطع'),
         const SizedBox(height: 8),
-        _field(t, _desc, 'ادخل وصفاً مختصراً...', lines: 3),
+        _field(t, _desc, 'وصف مختصر (اختياري)', lines: 3),
         const SizedBox(height: 8),
-        _field(t, _tags, 'الهاشتاجات'),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: ['#قرآن', '#إنشاد', '#ورتل']
-              .map((h) => GestureDetector(
-                    onTap: () {
-                      final cur = _tags.text.trim();
-                      _tags.text = cur.isEmpty ? h : '$cur $h';
-                      setState(() {});
-                    },
-                    child: WChip(label: h, tok: t, tone: ChipTone.neutral, size: 9),
-                  ))
-              .toList(),
-        ),
+        _field(t, _tags, 'هاشتاجات (اختياري)'),
         const SizedBox(height: 14),
         Text('نوع المقطع', style: wt(11, color: t.text, w: FontWeight.w700)),
         const SizedBox(height: 7),
-        Row(
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
           children: _kinds
               .map((k) => Padding(
-                    padding: const EdgeInsets.only(left: 6),
+                    padding: const EdgeInsets.only(left: 0),
                     child: GestureDetector(
                       onTap: () => setState(() => kind = k.$1),
                       child: Container(
@@ -444,6 +464,14 @@ class _UploadScreenState extends State<UploadScreen> {
         ),
       ],
     );
+  }
+
+  void _openPreview() {
+    final path = videoPath;
+    if (path == null) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => _PreviewPage(path: path, tok: tok),
+    ));
   }
 
   Widget _field(Tok t, TextEditingController c, String hint, {int lines = 1}) {
@@ -526,6 +554,139 @@ class _UploadScreenState extends State<UploadScreen> {
     );
   }
 }
+/// مشغّل المعاينة: تشغيل وتمرير للأمام والخلف قبل النشر.
+class _PreviewPage extends StatefulWidget {
+  final String path;
+  final Tok tok;
+  const _PreviewPage({required this.path, required this.tok});
+
+  @override
+  State<_PreviewPage> createState() => _PreviewPageState();
+}
+
+class _PreviewPageState extends State<_PreviewPage> {
+  VideoPlayerController? _c;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _boot();
+  }
+
+  Future<void> _boot() async {
+    final c = VideoPlayerController.file(File(widget.path));
+    _c = c;
+    try {
+      await c.initialize();
+      await c.setLooping(true);
+      if (!mounted) return;
+      setState(() => _ready = true);
+      await c.play();
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.tok;
+    final c = _c;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    behavior: HitTestBehavior.opaque,
+                    child: const Icon(Icons.close_rounded, size: 20, color: Colors.white),
+                  ),
+                  const Spacer(),
+                  Text('معاينة المقطع', style: wt(12, color: Colors.white, w: FontWeight.w700)),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: _ready && c != null
+                    ? GestureDetector(
+                        onTap: () => setState(() {
+                          if (c.value.isPlaying) {
+                            c.pause();
+                          } else {
+                            c.play();
+                          }
+                        }),
+                        child: AspectRatio(
+                          aspectRatio: c.value.size.width == 0 ? 9 / 16 : c.value.size.width / c.value.size.height,
+                          child: VideoPlayer(c),
+                        ),
+                      )
+                    : const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.6, color: Colors.white38)),
+              ),
+            ),
+            if (_ready && c != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+                child: ValueListenableBuilder<VideoPlayerValue>(
+                  valueListenable: c,
+                  builder: (ctx, v, _) {
+                    final total = v.duration.inMilliseconds <= 0 ? 1 : v.duration.inMilliseconds;
+                    final pos = v.position.inMilliseconds.clamp(0, total);
+                    return Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () => setState(() {
+                            if (v.isPlaying) {
+                              c.pause();
+                            } else {
+                              c.play();
+                            }
+                          }),
+                          child: Icon(
+                            v.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                            size: 22,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Expanded(
+                          child: Slider(
+                            value: pos.toDouble(),
+                            min: 0,
+                            max: total.toDouble(),
+                            activeColor: t.gold,
+                            inactiveColor: Colors.white24,
+                            onChanged: (val) => c.seekTo(Duration(milliseconds: val.round())),
+                          ),
+                        ),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            '${clock(pos ~/ 1000)} / ${clock(v.duration.inSeconds)}',
+                            style: wt(9, color: Colors.white70),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class CameraRecordScreen extends StatefulWidget {
   final CameraDescription camera;
   const CameraRecordScreen({super.key, required this.camera});

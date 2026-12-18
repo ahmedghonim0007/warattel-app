@@ -95,6 +95,10 @@ class Api {
     return _get('/api/user/${Uri.encodeComponent(handle)}/followers', q.trim().isEmpty ? null : {'q': q.trim()});
   }
 
+  static Future<Map<String, dynamic>> classify(String audioB64) {
+    return _post('/api/classify', {'audio': audioB64});
+  }
+
   static Future<Map<String, dynamic>> setPrivate(String userId, bool value) {
     return _post('/api/privacy', {'userId': userId, 'private': value});
   }
