@@ -60,7 +60,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
         textDirection: TextDirection.rtl,
         child: ch ?? const SizedBox.shrink(),
       ),
-      home: child,
+      home: Scaffold(body: child),
     ),
   );
   await tester.pump(const Duration(milliseconds: 450));
