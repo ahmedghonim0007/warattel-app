@@ -65,16 +65,19 @@ jobs:
           if kts.exists():
               t = kts.read_text()
               t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', t)
-              t = t.replace('signingConfig = signingConfigs.getByName("debug")',
-                            'signingConfig = signingConfigs.getByName("release")')
               t += '''
           android {
               signingConfigs {
-                  create("release") {
+                  create("warattelRelease") {
                       storeFile = file("warattel-upload.jks")
                       storePassword = System.getenv("KEYSTORE_PASSWORD")
                       keyAlias = System.getenv("KEY_ALIAS")
                       keyPassword = System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("warattelRelease")
                   }
               }
               lint {
@@ -87,15 +90,19 @@ jobs:
           elif groovy.exists():
               t = groovy.read_text()
               t = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 24', t)
-              t = t.replace('signingConfig signingConfigs.debug', 'signingConfig signingConfigs.release')
               t += '''
           android {
               signingConfigs {
-                  release {
+                  warattelRelease {
                       storeFile file("warattel-upload.jks")
                       storePassword System.getenv("KEYSTORE_PASSWORD")
                       keyAlias System.getenv("KEY_ALIAS")
                       keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.warattelRelease
                   }
               }
               lintOptions {
