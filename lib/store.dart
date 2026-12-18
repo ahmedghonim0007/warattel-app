@@ -1,0 +1,197 @@
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'api.dart';
+
+class AppState extends ChangeNotifier {
+  Map<String, dynamic>? me;
+  bool ready = false;
+  String tab = 'foryou';
+  List<dynamic> posts = [];
+  List<dynamic> myPosts = [];
+  bool loading = false;
+  String? error;
+
+  SharedPreferences? _sp;
+
+  String get uid => (me?['id'] ?? '') as String;
+  String get handle => (me?['handle'] ?? '') as String;
+
+  Future<void> init() async {
+    try {
+      _sp = await SharedPreferences.getInstance();
+      final id = _sp!.getString('uid');
+      final h = _sp!.getString('handle');
+      if (id != null && h != null && id.isNotEmpty && h.isNotEmpty) {
+        try {
+          final p = await Api.profile(h, userId: id);
+          final u = p['user'];
+          if (u is Map) {
+            me = Map<String, dynamic>.from(u);
+            final ps = p['posts'];
+            myPosts = ps is List ? ps : [];
+          }
+        } catch (_) {
+          // الخادم مش راد: نكمل بالبيانات المحلية
+          me = {
+            'id': id,
+            'handle': h,
+            'name': _sp!.getString('name') ?? '',
+            'bio': _sp!.getString('bio') ?? '',
+            'country': _sp!.getString('country') ?? '',
+            'followers': 0,
+            'following': 0,
+            'posts': 0,
+            'totalLikes': 0,
+          };
+        }
+      }
+    } catch (_) {
+      // تجاهل
+    }
+    ready = true;
+    notifyListeners();
+    if (me != null) refreshFeed();
+  }
+
+  String _newId() {
+    final r = Random();
+    final part = List.generate(8, (_) => r.nextInt(36).toRadixString(36)).join();
+    return DateTime.now().millisecondsSinceEpoch.toRadixString(36) + part;
+  }
+
+  Future<void> login({required String name, required String country, required String bio}) async {
+    final id = _newId();
+    final res = await Api.createUser(id: id, name: name, country: country, bio: bio);
+    final u = res['user'];
+    if (u is! Map) throw ApiError('تعذّر إنشاء الحساب');
+    me = Map<String, dynamic>.from(u);
+    _sp ??= await SharedPreferences.getInstance();
+    await _sp!.setString('uid', (me!['id'] ?? '') as String);
+    await _sp!.setString('handle', (me!['handle'] ?? '') as String);
+    await _sp!.setString('name', name);
+    await _sp!.setString('bio', bio);
+    await _sp!.setString('country', country);
+    notifyListeners();
+    refreshFeed();
+  }
+
+  Future<void> updateProfile({String? name, String? bio, String? country}) async {
+    if (me == null) return;
+    final res = await Api.createUser(id: uid, name: name, bio: bio, country: country);
+    final u = res['user'];
+    if (u is Map) {
+      me = Map<String, dynamic>.from(u);
+      _sp ??= await SharedPreferences.getInstance();
+      if (name != null) await _sp!.setString('name', name);
+      if (bio != null) await _sp!.setString('bio', bio);
+      if (country != null) await _sp!.setString('country', country);
+      notifyListeners();
+    }
+  }
+
+  Future<void> logout() async {
+    _sp ??= await SharedPreferences.getInstance();
+    await _sp!.clear();
+    me = null;
+    posts = [];
+    myPosts = [];
+    notifyListeners();
+  }
+
+  Future<void> setTab(String t) async {
+    if (tab == t) return;
+    tab = t;
+    notifyListeners();
+    await refreshFeed();
+  }
+
+  Future<void> refreshFeed() async {
+    loading = true;
+    error = null;
+    notifyListeners();
+    try {
+      posts = await Api.feed(tab: tab, userId: uid);
+    } catch (e) {
+      error = e.toString();
+      posts = [];
+    }
+    loading = false;
+    notifyListeners();
+  }
+
+  Future<void> refreshProfile() async {
+    if (me == null) return;
+    try {
+      final p = await Api.profile(handle, userId: uid);
+      final u = p['user'];
+      if (u is Map) me = Map<String, dynamic>.from(u);
+      final ps = p['posts'];
+      myPosts = ps is List ? ps : [];
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> toggleLike(Map post) async {
+    final res = await Api.action(post['id'].toString(), 'like', userId: uid);
+    _merge(res);
+  }
+
+  Future<void> toggleSave(Map post) async {
+    final res = await Api.action(post['id'].toString(), 'save', userId: uid);
+    _merge(res);
+  }
+
+  Future<void> share(Map post) async {
+    try {
+      final res = await Api.action(post['id'].toString(), 'share', userId: uid);
+      _merge(res);
+    } catch (_) {}
+  }
+
+  Future<void> view(Map post) async {
+    try {
+      final res = await Api.action(post['id'].toString(), 'view', userId: uid);
+      _merge(res);
+    } catch (_) {}
+  }
+
+  Future<List<dynamic>> comments(Map post) async {
+    final res = await Api.action(post['id'].toString(), 'comments', userId: uid);
+    final p = res['post'];
+    if (p is Map && p['commentList'] is List) return p['commentList'] as List;
+    return [];
+  }
+
+  Future<void> addComment(Map post, String text) async {
+    final res = await Api.action(post['id'].toString(), 'comment', userId: uid, text: text);
+    _merge(res);
+  }
+
+  void _merge(Map<String, dynamic> res) {
+    final p = res['post'];
+    if (p is! Map) return;
+    final updated = Map<String, dynamic>.from(p);
+    for (var i = 0; i < posts.length; i++) {
+      final cur = posts[i];
+      if (cur is Map && cur['id'] == updated['id']) {
+        posts[i] = updated;
+      }
+    }
+    for (var i = 0; i < myPosts.length; i++) {
+      final cur = myPosts[i];
+      if (cur is Map && cur['id'] == updated['id']) {
+        myPosts[i] = updated;
+      }
+    }
+    notifyListeners();
+  }
+
+  void pushPost(Map<String, dynamic> post) {
+    posts = [post, ...posts];
+    myPosts = [post, ...myPosts];
+    notifyListeners();
+  }
+}
