@@ -665,14 +665,17 @@ class MyProfileScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: tok.hair),
                 ),
-                child: Row(
-                  children: [
-                    _stat(videos, 'فيديوهات'),
-                    _sep(),
-                    _stat(likes, 'إعجابات'),
-                    _sep(),
-                    _stat(followers, 'متابعين'),
-                  ],
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(
+                    children: [
+                      _stat(followers, 'متابعين'),
+                      _sep(),
+                      _stat(likes, 'إعجابات'),
+                      _sep(),
+                      _stat(videos, 'فيديوهات'),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -857,14 +860,17 @@ class TalentPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        _stat(talent.followers, 'متابع'),
-                        _sep(),
-                        _stat(talent.likes, 'إعجاب'),
-                        _sep(),
-                        _stat(talent.videos, 'مقطع'),
-                      ],
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        children: [
+                          _stat(talent.videos, 'مقطع'),
+                          _sep(),
+                          _stat(talent.likes, 'إعجاب'),
+                          _sep(),
+                          _stat(talent.followers, 'متابع'),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Padding(

@@ -305,10 +305,10 @@ class _CoverPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final paint = Paint()
-      ..color = tok.gold.withValues(alpha: tok.isDark ? 0.14 : 0.30)
+      ..color = tok.gold.withValues(alpha: tok.isDark ? 0.12 : 0.18)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
-    const step = 34.0;
+    const step = 46.0;
     for (var y = 0.0; y < s.height + step; y += step) {
       for (var x = 0.0; x < s.width + step; x += step) {
         final c = Offset(x + step / 2, y + step / 2);
