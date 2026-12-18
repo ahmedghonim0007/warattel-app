@@ -173,23 +173,29 @@ class _SearchScreenState extends State<SearchScreen> {
               child: _busy
                   ? Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 1.6, color: t.muted)))
                   : !_done
-                      ? Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: EmptyState(
-                            tok: t,
-                            icon: WGlyph.search,
-                            title: 'ابحث عن موهبة أو فيديو',
-                            subtitle: 'اكتب اسم الموهبة أو كلمة من العنوان',
+                      ? Align(
+                          alignment: Alignment.topCenter,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+                            child: EmptyState(
+                              tok: t,
+                              icon: WGlyph.search,
+                              title: 'ابحث عن موهبة أو فيديو',
+                              subtitle: 'اكتب اسم الموهبة أو كلمة من العنوان',
+                            ),
                           ),
                         )
                       : (_users.isEmpty && _posts.isEmpty)
-                          ? Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: EmptyState(
-                                tok: t,
-                                icon: WGlyph.search,
-                                title: 'مفيش نتائج',
-                                subtitle: 'جرّب كلمة تانية',
+                          ? Align(
+                              alignment: Alignment.topCenter,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+                                child: EmptyState(
+                                  tok: t,
+                                  icon: WGlyph.search,
+                                  title: 'مفيش نتائج',
+                                  subtitle: 'جرّب كلمة تانية',
+                                ),
                               ),
                             )
                           : ListView(

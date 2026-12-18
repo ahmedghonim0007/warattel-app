@@ -42,6 +42,10 @@ enum WGlyph {
   gift,
   emoji,
   book,
+  sun,
+  moon,
+  leaf,
+  device,
 }
 
 class WIcon extends StatelessWidget {
@@ -549,6 +553,47 @@ class _WIconPainter extends CustomPainter {
             ..quadraticBezierTo(12, 17.6, 15.2, 14.4),
           line,
         );
+        break;
+      case WGlyph.sun:
+        canvas.drawCircle(const Offset(12, 12), 4.2, line);
+        for (var i = 0; i < 8; i++) {
+          final a = i * math.pi / 4;
+          canvas.drawLine(
+            Offset(12 + 6.6 * math.cos(a), 12 + 6.6 * math.sin(a)),
+            Offset(12 + 9.0 * math.cos(a), 12 + 9.0 * math.sin(a)),
+            line,
+          );
+        }
+        break;
+      case WGlyph.moon:
+        canvas.drawPath(
+          Path()
+            ..addArc(Rect.fromCircle(center: const Offset(12, 12), radius: 8), -1.15, 3.6),
+          line,
+        );
+        canvas.drawPath(
+          Path()
+            ..addArc(Rect.fromCircle(center: const Offset(9.4, 10.2), radius: 7.4), -1.5, 3.4),
+          line,
+        );
+        break;
+      case WGlyph.leaf:
+        canvas.drawPath(
+          Path()
+            ..moveTo(5.6, 18.4)
+            ..quadraticBezierTo(5.6, 6.6, 18.4, 5.6)
+            ..quadraticBezierTo(18.4, 18.4, 5.6, 18.4)
+            ..close(),
+          line,
+        );
+        canvas.drawLine(const Offset(5.6, 18.4), const Offset(15.4, 8.6), line);
+        break;
+      case WGlyph.device:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(const Rect.fromLTWH(7, 3.4, 10, 17.2), const Radius.circular(2.6)),
+          line,
+        );
+        canvas.drawLine(const Offset(10.6, 17.6), const Offset(13.4, 17.6), line);
         break;
       case WGlyph.book:
         canvas.drawPath(

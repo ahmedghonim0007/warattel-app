@@ -12,10 +12,10 @@ extension WThemeLabel on WTheme {
         WTheme.green => 'أخضر ديني',
       };
   WGlyph get icon => switch (this) {
-        WTheme.system => WGlyph.live,
-        WTheme.light => WGlyph.star,
-        WTheme.dark => WGlyph.star,
-        WTheme.green => WGlyph.book,
+        WTheme.system => WGlyph.device,
+        WTheme.light => WGlyph.sun,
+        WTheme.dark => WGlyph.moon,
+        WTheme.green => WGlyph.leaf,
       };
 }
 
