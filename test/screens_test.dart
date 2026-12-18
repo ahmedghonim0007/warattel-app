@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:warattel/api.dart';
 import 'package:warattel/design/tokens.dart';
+import 'package:warattel/screens/more_screens.dart';
 import 'package:warattel/screens/shell.dart';
 import 'package:warattel/screens/upload_screen.dart';
 import 'package:warattel/store.dart';
@@ -263,6 +264,14 @@ void main() {
     );
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/09-profile-light-empty.png'));
   });
+
+  for (final th in [('light', WTheme.light), ('dark', WTheme.dark), ('green', WTheme.green)]) {
+    testWidgets('10 settings ${th.$1}', (tester) async {
+      final app = _app()..theme = th.$2;
+      await _pump(tester, SettingsScreen(app: app));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/10-settings-${th.$1}.png'));
+    });
+  }
 
   testWidgets('06 bar', (tester) async {
     await _pump(

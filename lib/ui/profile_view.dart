@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../api.dart';
 import '../design/tokens.dart';
@@ -138,12 +139,17 @@ class ProfileView extends StatelessWidget {
             }
           }),
           const Spacer(),
-          _circle(Ics.share, () => _copyLink(context)),
-          const SizedBox(width: 8),
           _circle(Ics.dots, () => _menu(context), iconSize: 18),
         ],
       ),
     );
+  }
+
+  Future<void> _shareSheet() async {
+    final url = 'https://ghonim-dml.pages.dev/app?a=warattel&u=$handle';
+    try {
+      await SharePlus.instance.share(ShareParams(text: '$url\n${name.isEmpty ? 'ورتّل' : name} على ورتّل'));
+    } catch (_) {}
   }
 
   Future<void> _copyLink(BuildContext context) async {
@@ -329,15 +335,19 @@ class ProfileView extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: tok.surface2,
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: tok.line2),
+          GestureDetector(
+            onTap: _shareSheet,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: tok.surface2,
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: tok.line2),
+              ),
+              child: Center(child: Wic(Ics.share, size: 17, color: tok.text)),
             ),
-            child: Center(child: Wic(Ics.share, size: 17, color: tok.text)),
           ),
         ],
       ),
