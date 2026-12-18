@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../countries.dart';
 import '../store.dart';
-import '../theme.dart';
+import '../design/bits.dart';
+import '../design/tokens.dart';
 import '../design/icons.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -17,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _name = TextEditingController();
   final _bio = TextEditingController();
   String _country = 'مصر';
+  int _stage = 0;
   bool _busy = false;
   String? _error;
 
@@ -57,67 +59,155 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  InputDecoration _deco(String hint) => InputDecoration(
-        hintText: hint,
-        hintStyle: t(13, color: C.muted),
-        filled: true,
-        fillColor: C.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: C.hair)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: C.gold.withValues(alpha: 0.45))),
-      );
+  Tok get tok => tokFor(widget.app.theme, platform: Theme.of(context).brightness);
 
   @override
   Widget build(BuildContext context) {
+    final t = tok;
     return Scaffold(
-      backgroundColor: C.bg,
+      backgroundColor: t.bg,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 40, 22, 30),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+          child: _stage == 0 ? _intro(t) : _form(t),
+        ),
+      ),
+    );
+  }
+
+  Widget _intro(Tok t) {
+    return Column(
+      children: [
+        const SizedBox(height: 30),
+        SizedBox(
+          height: 150,
+          width: 118,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
-              const Center(child: Wordmark(size: 32)),
-              const SizedBox(height: 8),
-              Center(child: Text('تلاوة · ابتهال · أذان', style: t(12.5, color: C.muted))),
-              const SizedBox(height: 40),
-              Text('اعمل حسابك', style: t(18, w: FontWeight.w600)),
-              const SizedBox(height: 6),
-              Text('الاسم وبلدك ونبذة قصيرة عن موهبتك.', style: t(12.5, color: C.muted, h: 1.6)),
-              const SizedBox(height: 20),
-              TextField(controller: _name, style: t(14.5), textInputAction: TextInputAction.next, decoration: _deco('اسمك')),
-              const SizedBox(height: 10),
-              GestureDetector(
-                onTap: _pickCountry,
-                child: Container(
-                  height: 52,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: C.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: C.hair),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(_country, style: t(14)),
-                      const Spacer(),
-                      Icon(WGlyph.chevronLeft, size: 20, color: C.muted),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(controller: _bio, style: t(14), maxLines: 2, maxLength: 120, decoration: _deco('نبذة قصيرة (اختياري)')),
-              if (_error != null) ...[
-                const SizedBox(height: 6),
-                Text(_error!, style: t(12, color: C.danger)),
-              ],
-              const SizedBox(height: 18),
-              PrimaryButton(label: 'يلا نبدأ', expand: true, loading: _busy, onTap: _busy ? null : _submit),
-              const SizedBox(height: 16),
-              Center(child: Text('مجاني · من غير موسيقى', style: t(11.5, color: C.muted))),
+              Positioned.fill(child: CustomPaint(painter: ArchPainter(t.gold))),
+              WIcon(WGlyph.book, size: 34, color: t.gold, stroke: 1.4),
             ],
           ),
+        ),
+        const SizedBox(height: 14),
+        Wordmark(tok: t, size: 26),
+        const SizedBox(height: 10),
+        Text('منصة فيديوهات المواهب الدينية', textAlign: TextAlign.center, style: wt(11, color: t.muted, h: 1.7)),
+        Text('اكتشف أجمل التلاوات والابتهالات', textAlign: TextAlign.center, style: wt(11, color: t.muted, h: 1.7)),
+        Text('واستمع بمواهب مميزة في عالم الدين', textAlign: TextAlign.center, style: wt(11, color: t.muted, h: 1.7)),
+        const SizedBox(height: 34),
+        WPrimaryButton(
+          label: 'ابدأ',
+          tok: t,
+          color: t.gold,
+          fg: const Color(0xFF141008),
+          height: 42,
+          size: 12.5,
+          onTap: () => setState(() => _stage = 1),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(width: 28, height: 1, color: t.gold.withValues(alpha: 0.4)),
+            const SizedBox(width: 6),
+            WStar(size: 8, color: t.gold, opacity: 0.8),
+            const SizedBox(width: 6),
+            Container(width: 28, height: 1, color: t.gold.withValues(alpha: 0.4)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _form(Tok t) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        Center(child: Wordmark(tok: t, size: 22)),
+        const SizedBox(height: 18),
+        Center(
+          child: Container(
+            width: 62,
+            height: 62,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: t.green,
+              border: Border.all(color: t.gold.withValues(alpha: 0.55), width: 1.4),
+            ),
+            child: WIcon(WGlyph.person, size: 30, color: Colors.white70),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text('عرّفنا بنفسك', textAlign: TextAlign.center, style: wt(13, color: t.text, w: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text('الاسم والبلد بس، وتقدر تعدّلهم بعدين', textAlign: TextAlign.center, style: wt(10, color: t.muted)),
+        const SizedBox(height: 18),
+        _field(t, _name, 'اسمك'),
+        const SizedBox(height: 8),
+        GestureDetector(
+          onTap: _pickCountry,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+            decoration: BoxDecoration(
+              color: t.surface,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: t.hair),
+            ),
+            child: Row(
+              children: [
+                WIcon(WGlyph.chevronLeft, size: 15, color: t.muted),
+                const Spacer(),
+                Text(_country, style: wt(10.5, color: t.text)),
+                const SizedBox(width: 8),
+                WIcon(WGlyph.flag, size: 15, color: t.gold),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        _field(t, _bio, 'نبذة عنك (اختياري)', lines: 3),
+        if (_error != null) ...[
+          const SizedBox(height: 10),
+          Text(_error!, style: wt(10, color: t.danger)),
+        ],
+        const SizedBox(height: 16),
+        WPrimaryButton(
+          label: _busy ? 'لحظة…' : 'يلا نبدأ',
+          tok: t,
+          height: 42,
+          onTap: _busy ? null : _submit,
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: TextButton(
+            onPressed: () => setState(() => _stage = 0),
+            child: Text('رجوع', style: wt(10, color: t.muted)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _field(Tok t, TextEditingController c, String hint, {int lines = 1}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: t.hair),
+      ),
+      child: TextField(
+        controller: c,
+        maxLines: lines,
+        style: wt(10.5, color: t.text),
+        decoration: InputDecoration(
+          isDense: true,
+          border: InputBorder.none,
+          hintText: hint,
+          hintStyle: wt(10.5, color: t.muted),
         ),
       ),
     );
