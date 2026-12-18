@@ -21,6 +21,8 @@ dependencies:
   ffmpeg_kit_flutter_new_audio: ^4.0.0
 
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
   flutter_lints: ^4.0.0
 
 flutter:
