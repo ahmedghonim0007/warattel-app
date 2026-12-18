@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../design/bits.dart';
+import '../design/screens.dart';
+import '../design/tokens.dart';
 import '../store.dart';
-import '../theme.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'more_screens.dart';
 import 'profile_screen.dart';
-import 'saved_screen.dart';
 import 'search_screen.dart';
 import 'upload_screen.dart';
 
@@ -39,90 +40,45 @@ class _ShellState extends State<Shell> {
 
   @override
   Widget build(BuildContext context) {
+    final tok = tokFor(widget.app.theme, platform: Theme.of(context).brightness);
     final pages = [
-      HomeScreen(app: widget.app, onUpload: _openUpload, onExplore: () => _go(1), onSearch: _openSearch, onLive: _openLive),
-      ExploreScreen(app: widget.app),
-      SavedScreen(app: widget.app),
-      ProfileScreen(app: widget.app, onUpload: _openUpload),
+      HomeScreen(
+        app: widget.app,
+        tok: tok,
+        onUpload: _openUpload,
+        onExplore: () => _go(1),
+        onSearch: _openSearch,
+        onLive: _openLive,
+      ),
+      ExploreScreen(app: widget.app, tok: tok),
+      _CompetitionsTab(tok: tok),
+      ProfileScreen(app: widget.app, tok: tok, onUpload: _openUpload),
     ];
     return Scaffold(
-      backgroundColor: C.bg,
-      body: IndexedStack(index: index, children: pages),
-      bottomNavigationBar: _NavBar(index: index, onSelect: _go, onCamera: _openUpload),
+      backgroundColor: tok.bg,
+      body: IndexedStack(index: index > 1 ? index - 1 : index, children: pages),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: WBottomBar(
+          tok: tok,
+          index: index,
+          onTap: (i) => i == 2 ? _openUpload() : _go(i),
+          onMic: _openUpload,
+        ),
+      ),
     );
   }
 }
 
-class _NavBar extends StatelessWidget {
-  final int index;
-  final void Function(int) onSelect;
-  final VoidCallback onCamera;
-  const _NavBar({required this.index, required this.onSelect, required this.onCamera});
+class _CompetitionsTab extends StatelessWidget {
+  final Tok tok;
+  const _CompetitionsTab({required this.tok});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: C.bg,
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 62,
-          child: Column(
-            children: [
-              Container(height: 1, color: C.hair),
-              Expanded(
-                child: Row(
-                  children: [
-                    _item(0, Icons.home_outlined, Icons.home_rounded, 'الرئيسية'),
-                    _item(1, Icons.explore_outlined, Icons.explore_rounded, 'استكشاف'),
-                    _center(),
-                    _item(2, Icons.bookmark_border_rounded, Icons.bookmark_rounded, 'محفوظات'),
-                    _item(3, Icons.person_outline_rounded, Icons.person_rounded, 'ملفي'),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _item(int i, IconData icon, IconData activeIcon, String label) {
-    final active = index == i;
-    return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => onSelect(i),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(active ? activeIcon : icon, size: 21, color: active ? C.text : C.muted),
-            const SizedBox(height: 4),
-            Text(label, style: t(10, color: active ? C.text : C.muted, w: active ? FontWeight.w600 : FontWeight.w400)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _center() {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onCamera,
-        child: Center(
-          child: Container(
-            width: 44,
-            height: 34,
-            decoration: BoxDecoration(
-              color: const Color(0xFF16342B),
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: C.gold.withValues(alpha: 0.35)),
-            ),
-            child: const Icon(Icons.add_rounded, size: 20, color: C.text),
-          ),
-        ),
-      ),
+    return SafeArea(
+      bottom: false,
+      child: CompetitionsScreenUI(tok: tok),
     );
   }
 }

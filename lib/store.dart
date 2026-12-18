@@ -4,10 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'design/tokens.dart';
 
 class AppState extends ChangeNotifier {
   Map<String, dynamic>? me;
   bool ready = false;
+  WTheme theme = WTheme.system;
   String tab = 'foryou';
   List<dynamic> posts = [];
   List<dynamic> myPosts = [];
@@ -22,6 +24,12 @@ class AppState extends ChangeNotifier {
   Future<void> init() async {
     try {
       _sp = await SharedPreferences.getInstance();
+      final savedTheme = _sp!.getString('theme');
+      if (savedTheme != null) {
+        for (final t in WTheme.values) {
+          if (t.name == savedTheme) theme = t;
+        }
+      }
       final id = _sp!.getString('uid');
       final h = _sp!.getString('handle');
       if (id != null && h != null && id.isNotEmpty && h.isNotEmpty) {
@@ -79,6 +87,13 @@ class AppState extends ChangeNotifier {
   }
 
   bool get isPrivate => (me?['private'] ?? false) == true;
+
+  Future<void> setTheme(WTheme t) async {
+    theme = t;
+    notifyListeners();
+    _sp ??= await SharedPreferences.getInstance();
+    await _sp!.setString('theme', t.name);
+  }
 
   Future<void> setPrivate(bool value) async {
     if (me == null) return;

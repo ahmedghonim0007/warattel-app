@@ -8,7 +8,8 @@ import '../widgets/reel_card.dart';
 
 class SearchScreen extends StatefulWidget {
   final AppState app;
-  const SearchScreen({super.key, required this.app});
+  final String initialQuery;
+  const SearchScreen({super.key, required this.app, this.initialQuery = ''});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -25,7 +26,12 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
+    if (widget.initialQuery.isNotEmpty) {
+      _q.text = widget.initialQuery;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
+    }
   }
 
   @override

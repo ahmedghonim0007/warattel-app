@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../api.dart';
+import '../design/bits.dart';
+import '../design/tokens.dart';
 import '../store.dart';
-import '../theme.dart';
-import '../util.dart';
-import '../widgets/reel_card.dart';
 import 'more_screens.dart';
+import 'people_list_page.dart';
 
+/// ملفي — تصميم الموك أب، والعدادات بتفتح قوائم المتابعين والإعجابات.
 class ProfileScreen extends StatefulWidget {
   final AppState app;
   final VoidCallback onUpload;
-  const ProfileScreen({super.key, required this.app, required this.onUpload});
+  final Tok tok;
+  const ProfileScreen({super.key, required this.app, required this.onUpload, this.tok = tokGreen});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -22,184 +25,202 @@ class _ProfileScreenState extends State<ProfileScreen> {
     widget.app.refreshProfile();
   }
 
+  void _openList(PeopleKind kind) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => PeopleListPage(
+        app: widget.app,
+        kind: kind,
+        handle: widget.app.handle,
+        tok: widget.tok,
+      ),
+    ));
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => SettingsScreen(app: widget.app),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final app = widget.app;
-    final me = app.me ?? {};
-    final name = (me['name'] ?? '').toString();
+    final tok = widget.tok;
+    final me = widget.app.me ?? {};
+    final name = (me['name'] ?? '').toString().isEmpty ? 'ورتّل' : (me['name'] ?? '').toString();
     final handle = (me['handle'] ?? '').toString();
-    final bio = (me['bio'] ?? '').toString();
-    final country = (me['country'] ?? '').toString();
-    final posts = app.myPosts;
+    final videos = widget.app.myPosts;
+    final totalLikes = (me['totalLikes'] ?? 0) as num;
+    final followers = (me['followers'] ?? 0) as num;
 
     return Container(
-      color: C.light,
+      color: tok.bg,
       child: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+        child: Column(
           children: [
-            Row(
-              children: [
-                const Spacer(),
-                GestureDetector(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => SettingsScreen(app: app)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: _openSettings,
+                    behavior: HitTestBehavior.opaque,
+                    child: Icon(Icons.settings_outlined, size: 18, color: tok.text),
                   ),
-                  child: const SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: Icon(Icons.settings_outlined, size: 20, color: C.inkSoft),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: C.lightCard,
-                    border: Border.all(color: const Color(0x1A101F1A)),
-                  ),
-                  child: Center(child: Text(firstLetter(name), style: t(30, color: C.ink, w: FontWeight.w600))),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(name, style: t(20, color: C.ink, w: FontWeight.w600)),
-                      const SizedBox(height: 4),
-                      Text(
-                        '@' + handle + (country.isEmpty ? '' : ' · ' + country),
-                        style: t(12, color: C.inkSoft),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (bio.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Text(bio, style: t(13, color: C.inkSoft, h: 1.7)),
-            ],
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                _stat(arCount((me['posts'] ?? 0) as num), 'فيديو'),
-                _dot(),
-                _stat(arCount((me['totalLikes'] ?? 0) as num), 'إعجاب'),
-                _dot(),
-                _stat(arCount((me['followers'] ?? 0) as num), 'متابع'),
-              ],
-            ),
-            const SizedBox(height: 22),
-            GestureDetector(
-              onTap: widget.onUpload,
-              child: Container(
-                height: 50,
-                decoration: BoxDecoration(
-                  color: C.ink,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.add_rounded, size: 18, color: C.light),
-                    const SizedBox(width: 8),
-                    Text('ارفع فيديو', style: t(14, color: C.light, w: FontWeight.w600)),
-                  ],
-                ),
+                  const Spacer(),
+                  Wordmark(tok: tok, size: 18),
+                ],
               ),
             ),
-            const SizedBox(height: 26),
-            Text('فيديوهات', style: t(13, color: C.ink, w: FontWeight.w600)),
-            const SizedBox(height: 12),
-            if (posts.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 26, bottom: 20),
-                child: Column(
-                  children: [
-                    Icon(Icons.videocam_outlined, size: 30, color: C.inkSoft.withValues(alpha: 0.55)),
-                    const SizedBox(height: 14),
-                    Text('لسه مفيش فيديوهات', style: t(15, color: C.ink, w: FontWeight.w500)),
-                    const SizedBox(height: 6),
-                    Text(
-                      'أول فيديو تنزله هيظهر هنا.',
-                      style: t(12, color: C.inkSoft),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+                children: [
+                  Center(
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 62,
+                          height: 62,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: tok.green,
+                            border: Border.all(color: tok.gold.withValues(alpha: 0.6), width: 1.4),
+                          ),
+                          child: const Icon(Icons.person_rounded, size: 34, color: Colors.white70),
+                        ),
+                        const Positioned(
+                          bottom: 0,
+                          left: 0,
+                          child: Verified(size: 15, color: Color(0xFF8FD9B6)),
+                        ),
+                      ],
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(name, textAlign: TextAlign.center, style: wt(13, color: tok.text, w: FontWeight.w700)),
+                  Text('\u200F@$handle', textAlign: TextAlign.center, style: wt(10, color: tok.muted)),
+                  if (widget.app.isPrivate) ...[
+                    const SizedBox(height: 4),
+                    Center(child: WChip(label: 'حساب خاص', tok: tok, tone: ChipTone.gold, icon: Icons.lock_outline_rounded, size: 9)),
                   ],
-                ),
-              )
-            else
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: posts.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 6,
-                  mainAxisSpacing: 6,
-                  childAspectRatio: 0.74,
-                ),
-                itemBuilder: (ctx, i) {
-                  final m = posts[i] is Map ? posts[i] as Map : {};
-                  final status = (m['status'] ?? 'approved').toString();
-                  return GestureDetector(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => Scaffold(
-                        backgroundColor: Colors.black,
-                        body: ReelCard(post: Map<String, dynamic>.from(m), app: app, active: true),
-                      ),
-                    )),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: C.ink,
-                      ),
-                      child: Stack(
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: tok.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: tok.hair),
+                    ),
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
                         children: [
-                          const Center(child: Icon(Icons.play_arrow_rounded, size: 22, color: Colors.white70)),
-                          if (status != 'approved')
-                            Positioned(
-                              top: 6,
-                              right: 6,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
-                                child: Text(status == 'pending' ? 'مراجعة' : 'مرفوض', style: t(8.5, color: Colors.white)),
-                              ),
-                            ),
+                          Expanded(child: _stat(_short(followers), 'متابعين', () => _openList(PeopleKind.followers))),
+                          _sep(),
+                          Expanded(child: _stat(_short(totalLikes), 'إعجابات', () => _openList(PeopleKind.likers))),
+                          _sep(),
+                          Expanded(child: _stat(videos.length.toString(), 'فيديوهات', null)),
                         ],
                       ),
                     ),
-                  );
-                },
+                  ),
+                  const SizedBox(height: 10),
+                  Center(
+                    child: WPrimaryButton(
+                      label: 'ارفع فيديو',
+                      tok: tok,
+                      icon: Icons.video_call_outlined,
+                      onTap: widget.onUpload,
+                      outline: true,
+                      height: 36,
+                      size: 11,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Column(
+                        children: [
+                          Text('الفيديوهات', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+                          const SizedBox(height: 4),
+                          Container(width: 42, height: 2, color: tok.green),
+                        ],
+                      ),
+                      const SizedBox(width: 18),
+                      Text('المعلومات', style: wt(11.5, color: tok.muted)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (videos.isEmpty)
+                    EmptyState(
+                      tok: tok,
+                      icon: Icons.videocam_off_outlined,
+                      title: 'لم تقم برفع أي فيديو بعد',
+                      action: WPrimaryButton(label: 'انشر أول فيديو', tok: tok, height: 34, size: 10.5, onTap: widget.onUpload),
+                    )
+                  else
+                    GridView.count(
+                      crossAxisCount: 3,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisSpacing: 6,
+                      mainAxisSpacing: 6,
+                      childAspectRatio: 0.72,
+                      children: videos.map((p) {
+                        final m = p is Map ? p : const {};
+                        final thumb = (m['thumb'] ?? '').toString();
+                        final likes = (m['likes'] ?? 0) as num;
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(7),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              if (thumb.isNotEmpty)
+                                Image.network(kBase + thumb, fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => PhotoStandIn(tok: tok, seed: 0.4))
+                              else
+                                PhotoStandIn(tok: tok, seed: 0.4),
+                              Positioned(
+                                bottom: 3,
+                                right: 4,
+                                child: Text(_short(likes), style: wt(8, color: Colors.white, w: FontWeight.w700)),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _stat(String v, String label) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        Text(v, style: t(15, color: C.ink, w: FontWeight.w600)),
-        const SizedBox(width: 4),
-        Text(label, style: t(11.5, color: C.inkSoft)),
-      ],
+  Widget _stat(String v, String l, VoidCallback? onTap) {
+    final tok = widget.tok;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        children: [
+          Text(v, style: wt(12, color: tok.text, w: FontWeight.w700)),
+          Text(l, style: wt(9, color: tok.muted)),
+        ],
+      ),
     );
   }
 
-  Widget _dot() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Text('·', style: t(14, color: C.inkSoft.withValues(alpha: 0.6))),
-      );
+  Widget _sep() => Container(width: 1, height: 22, color: widget.tok.hair);
+
+  String _short(Object? v) {
+    final n = v is num ? v : num.tryParse(v?.toString() ?? '') ?? 0;
+    if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
+    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
+    return n.toString();
+  }
 }

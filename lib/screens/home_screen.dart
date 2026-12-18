@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../design/bits.dart';
+import '../design/tokens.dart';
 import '../store.dart';
-import '../theme.dart';
 import '../widgets/reel_card.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -10,6 +11,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onExplore;
   final VoidCallback onSearch;
   final VoidCallback onLive;
+  final Tok tok;
   const HomeScreen({
     super.key,
     required this.app,
@@ -17,41 +19,18 @@ class HomeScreen extends StatelessWidget {
     required this.onExplore,
     required this.onSearch,
     required this.onLive,
+    this.tok = tokGreen,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: C.bg,
+      color: Colors.black,
       child: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 12, 10),
-              child: Row(
-                children: [
-                  const Wordmark(size: 24),
-                  const Spacer(),
-                  _icon(Icons.search_rounded, onSearch),
-                  const SizedBox(width: 4),
-                  _icon(Icons.sensors_rounded, onLive),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Row(
-                children: [
-                  _seg('فيديوهات', 'foryou'),
-                  const SizedBox(width: 8),
-                  _seg('متابعة', 'following'),
-                  const Spacer(),
-                  if (app.posts.isNotEmpty)
-                    Text('${app.posts.length}', style: t(12, color: C.muted)),
-                ],
-              ),
-            ),
+            _header(),
             Expanded(child: _body(context)),
           ],
         ),
@@ -59,47 +38,84 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _icon(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 42,
-        height: 42,
-        child: Icon(icon, size: 21, color: C.text.withValues(alpha: 0.86)),
+  Widget _header() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      child: Row(
+        children: [
+          Wordmark(tok: tok, size: 19),
+          const SizedBox(width: 14),
+          _tab('لك', 'foryou'),
+          const SizedBox(width: 14),
+          _tab('متابعة', 'following'),
+          const Spacer(),
+          _iconLabel(Icons.sensors_rounded, 'مباشر', onLive),
+          const SizedBox(width: 14),
+          _iconLabel(Icons.search_rounded, 'عدسة البحث', onSearch),
+        ],
       ),
     );
   }
 
-  Widget _seg(String label, String key) {
+  Widget _tab(String label, String key) {
     final active = app.tab == key;
     return GestureDetector(
       onTap: () => app.setTab(key),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        decoration: BoxDecoration(
-          color: active ? C.surface2 : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: active ? C.hair : Colors.transparent),
-        ),
-        child: Text(
-          label,
-          style: t(13, color: active ? C.text : C.muted, w: active ? FontWeight.w600 : FontWeight.w400),
-        ),
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: wt(12.5, color: active ? tok.text : tok.muted, w: active ? FontWeight.w700 : FontWeight.w500),
+          ),
+          const SizedBox(height: 3),
+          Container(width: active ? 18 : 0, height: 2, color: tok.gold),
+        ],
+      ),
+    );
+  }
+
+  Widget _iconLabel(IconData icon, String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        children: [
+          Icon(icon, size: 19, color: tok.text),
+          const SizedBox(height: 2),
+          Text(label, style: wt(7.5, color: tok.muted)),
+        ],
       ),
     );
   }
 
   Widget _body(BuildContext context) {
     if (app.loading && app.posts.isEmpty) {
-      return const Center(
-        child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.8, color: C.muted)),
+      return Center(
+        child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.8, color: tok.muted)),
       );
     }
     if (app.posts.isEmpty) {
-      return _Empty(onUpload: onUpload, onExplore: onExplore, following: app.tab == 'following', onRetry: app.refreshFeed);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(18, 40, 18, 60),
+        child: Center(
+          child: EmptyState(
+            tok: tok,
+            icon: Icons.videocam_outlined,
+            title: app.tab == 'following' ? 'مفيش فيديوهات من اللي بتتابعهم' : 'لسه مفيش فيديوهات',
+            subtitle: app.tab == 'following'
+                ? 'تابع المواهب اللي بتحبها وهتلاقي فيديوهاتهم هنا.'
+                : 'كون أول واحد ينزل موهبته على ورتّل.',
+            action: Column(
+              children: [
+                WPrimaryButton(label: 'ارفع فيديو', tok: tok, icon: Icons.videocam_outlined, onTap: onUpload, height: 40, size: 11.5),
+                const SizedBox(height: 8),
+                WPrimaryButton(label: 'استكشف', tok: tok, outline: true, onTap: onExplore, height: 38, size: 11),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     return PageView.builder(
       scrollDirection: Axis.vertical,
@@ -107,62 +123,8 @@ class HomeScreen extends StatelessWidget {
       itemBuilder: (ctx, i) {
         final post = app.posts[i];
         if (post is! Map) return const SizedBox.shrink();
-        return ReelCard(post: Map<String, dynamic>.from(post), app: app, active: true);
+        return ReelCard(post: Map<String, dynamic>.from(post), app: app, active: true, tok: tok);
       },
-    );
-  }
-}
-
-class _Empty extends StatelessWidget {
-  final VoidCallback onUpload;
-  final VoidCallback onExplore;
-  final bool following;
-  final Future<void> Function() onRetry;
-  const _Empty({required this.onUpload, required this.onExplore, required this.following, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(32, 0, 32, 80),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: C.hair),
-              ),
-              child: Icon(Icons.videocam_outlined, size: 30, color: C.muted.withValues(alpha: 0.9)),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              following ? 'مفيش فيديوهات من اللي بتتابعهم' : 'لسه مفيش فيديوهات',
-              textAlign: TextAlign.center,
-              style: t(19, w: FontWeight.w600, h: 1.4),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              following ? 'تابع المواهب اللي بتحبها وهتلاقي فيديوهاتهم هنا.' : 'كون أول واحد ينزل موهبته على ورتّل.',
-              textAlign: TextAlign.center,
-              style: t(13, color: C.muted, h: 1.7),
-            ),
-            const SizedBox(height: 28),
-            PrimaryButton(label: 'ارفع فيديو', icon: Icons.add_rounded, onTap: onUpload),
-            const SizedBox(height: 10),
-            GhostButton(label: 'استكشف', onTap: onExplore),
-            if (following) ...[
-              const SizedBox(height: 14),
-              TextButton(
-                onPressed: () => onRetry(),
-                child: Text('تحديث', style: t(12.5, color: C.muted)),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

@@ -1,150 +1,178 @@
 import 'package:flutter/material.dart';
 
+import '../design/bits.dart';
+import '../design/screens.dart';
+import '../design/tokens.dart';
 import '../store.dart';
-import '../theme.dart';
 
-/// البث المباشر — شاشة بسيطة بتقول إنه قريب.
+/// بث مباشر — تصميم الموك أب (غرفة صوتية).
 class LiveScreen extends StatelessWidget {
   const LiveScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final tok = tokFor(WTheme.green);
     return Scaffold(
-      backgroundColor: C.bg,
-      appBar: AppBar(
-        backgroundColor: C.bg,
-        elevation: 0,
-        title: Text('بث مباشر', style: t(15, w: FontWeight.w600)),
-        iconTheme: const IconThemeData(color: C.text, size: 20),
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(32, 0, 32, 60),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.hair)),
-                child: Icon(Icons.sensors_rounded, size: 28, color: C.muted.withValues(alpha: 0.9)),
-              ),
-              const SizedBox(height: 22),
-              Text('البث المباشر قريب', style: t(18, w: FontWeight.w600)),
-              const SizedBox(height: 8),
-              Text(
-                'هتقدر تبث تلاوتك أو ابتهالك مباشرة وتتفاعل مع الناس وقتها.',
-                textAlign: TextAlign.center,
-                style: t(12.5, color: C.muted, h: 1.7),
-              ),
-              const SizedBox(height: 22),
-              GhostButton(label: 'رجوع', onTap: () => Navigator.of(context).pop()),
-            ],
-          ),
-        ),
-      ),
+      backgroundColor: tok.bg,
+      body: SafeArea(child: LiveScreenUI(tok: tok)),
     );
   }
 }
 
-/// الإعدادات — قايمة بسيطة.
-class SettingsScreen extends StatelessWidget {
+/// الإعدادات — مظهر التطبيق بأربع ثيمات + الخصوصية.
+class SettingsScreen extends StatefulWidget {
   final AppState app;
   const SettingsScreen({super.key, required this.app});
 
   @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _busy = false;
+
+  Future<void> _setPrivate(bool v) async {
+    setState(() => _busy = true);
+    try {
+      await widget.app.setPrivate(v);
+    } catch (_) {}
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final me = app.me ?? {};
+    final app = widget.app;
+    final tok = tokFor(app.theme, platform: Theme.of(context).brightness);
     return Scaffold(
-      backgroundColor: C.bg,
-      appBar: AppBar(
-        backgroundColor: C.bg,
-        elevation: 0,
-        title: Text('الإعدادات', style: t(15, w: FontWeight.w600)),
-        iconTheme: const IconThemeData(color: C.text, size: 20),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-        children: [
-          Surface(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: C.surface2, border: Border.all(color: C.hair)),
-                  child: Center(
-                    child: Text(
-                      (me['name'] ?? 'و').toString().isEmpty ? 'و' : String.fromCharCode((me['name'] ?? 'و').toString().trim().runes.first),
-                      style: t(17, w: FontWeight.w600),
-                    ),
+      backgroundColor: tok.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    behavior: HitTestBehavior.opaque,
+                    child: Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const Spacer(),
+                  Text('الإعدادات', style: wt(13, color: tok.text, w: FontWeight.w700)),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                children: [
+                  Text('مظهر التطبيق', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+                  const SizedBox(height: 8),
+                  Row(
                     children: [
-                      Text((me['name'] ?? '').toString(), style: t(14, w: FontWeight.w600)),
-                      const SizedBox(height: 2),
-                      Text('@' + (me['handle'] ?? '').toString(), style: t(11.5, color: C.muted)),
+                      for (final t in WTheme.values) ...[
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => app.setTheme(t),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                color: t == app.theme ? tok.green : tok.surface,
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(color: t == app.theme ? tok.green : tok.hair),
+                              ),
+                              child: Column(
+                                children: [
+                                  Icon(t.icon, size: 17, color: t == app.theme ? Colors.white : tok.muted),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    t.label,
+                                    textAlign: TextAlign.center,
+                                    style: wt(8.5, color: t == app.theme ? Colors.white : tok.muted, w: FontWeight.w500),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
                     ],
                   ),
-                ),
-                Icon(Icons.chevron_left_rounded, size: 18, color: C.muted.withValues(alpha: 0.8)),
-              ],
+                  const SizedBox(height: 8),
+                  Text(
+                    app.theme == WTheme.system ? 'بيتبع ثيم الجهاز لحد ما تختار بنفسك' : 'ثابت على ${app.theme.label}',
+                    style: wt(9.5, color: tok.muted),
+                  ),
+                  const SizedBox(height: 16),
+                  Text('الخصوصية', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: tok.surface,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(color: tok.hair),
+                    ),
+                    child: Row(
+                      children: [
+                        Switch(
+                          value: app.isPrivate,
+                          onChanged: _busy ? null : _setPrivate,
+                          activeThumbColor: tok.green,
+                        ),
+                        const Spacer(),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text('صفحتي خاصة', style: wt(10.5, color: tok.text, w: FontWeight.w500)),
+                            Text(
+                              'لما حد يفتح صفحتك هتلاقي مكتوب إنها خاصة',
+                              style: wt(8.5, color: tok.muted),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _row(tok, Icons.person_outline_rounded, 'تعديل الملف الشخصي'),
+                  _row(tok, Icons.notifications_none_rounded, 'الإشعارات'),
+                  _row(tok, Icons.info_outline_rounded, 'عن ورتل'),
+                  _row(tok, Icons.help_outline_rounded, 'المساعدة'),
+                  GestureDetector(
+                    onTap: () async {
+                      await app.logout();
+                      if (context.mounted) Navigator.of(context).maybePop();
+                    },
+                    child: _row(tok, Icons.logout_rounded, 'تسجيل الخروج', danger: true),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 18),
-          const SectionLabel('الحساب'),
-          const SizedBox(height: 8),
-          _item(Icons.person_outline_rounded, 'تعديل الملف', 'الاسم والنبذة والبلد'),
-          _item(Icons.notifications_none_rounded, 'الإشعارات', 'الإعجابات والتعليقات والمتابعين'),
-          _item(Icons.lock_outline_rounded, 'الخصوصية', 'مين يقدر يشوف فيديوهاتك'),
-          const SizedBox(height: 18),
-          const SectionLabel('التطبيق'),
-          const SizedBox(height: 8),
-          _item(Icons.info_outline_rounded, 'عن ورتّل', 'الإصدار ١.١.٠'),
-          _item(Icons.help_outline_rounded, 'المساعدة', 'أسئلة شائعة'),
-          const SizedBox(height: 22),
-          GhostButton(
-            label: 'تسجيل الخروج',
-            icon: Icons.logout_rounded,
-            onTap: () async {
-              await app.logout();
-              if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
-            },
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _item(IconData icon, String title, String sub) {
+  Widget _row(Tok tok, IconData icon, String label, {bool danger = false}) {
+    final color = danger ? tok.danger : tok.text;
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      margin: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: C.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: C.hair),
+        color: tok.surface,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: tok.hair),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 19, color: C.muted),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: t(13.5, w: FontWeight.w500)),
-                const SizedBox(height: 2),
-                Text(sub, style: t(11, color: C.muted)),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_left_rounded, size: 18, color: C.muted.withValues(alpha: 0.7)),
+          Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+          const Spacer(),
+          Text(label, style: wt(10.5, color: color, w: FontWeight.w500)),
+          const SizedBox(width: 8),
+          Icon(icon, size: 15, color: danger ? tok.danger : tok.muted),
         ],
       ),
     );

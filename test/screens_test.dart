@@ -4,6 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:warattel/concepts/concept_app.dart';
 import 'package:warattel/design/board.dart';
+import 'package:warattel/design/tokens.dart';
+import 'package:warattel/screens/explore_screen.dart';
+import 'package:warattel/screens/home_screen.dart';
+import 'package:warattel/screens/more_screens.dart';
+import 'package:warattel/screens/profile_screen.dart';
+import 'package:warattel/store.dart';
 import 'package:warattel/concepts/concepts.dart';
 import 'package:warattel/concepts/profile_levels.dart';
 
@@ -169,5 +175,66 @@ void main() {
     await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: PrivateFull())));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/private_full.png'));
+  });
+
+  testWidgets('wired home empty', (tester) async {
+    final app = AppState();
+    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد', 'followers': 0, 'totalLikes': 0};
+    app.posts = [];
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: HomeScreen(app: app, tok: tokGreen, onUpload: () {}, onExplore: () {}, onSearch: () {}, onLive: () {}),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_home_empty.png'));
+  });
+
+  testWidgets('wired profile', (tester) async {
+    final app = AppState();
+    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد ورتل', 'followers': 12, 'totalLikes': 48700, 'posts': 0, 'private': false};
+    app.myPosts = [];
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Directionality(textDirection: TextDirection.rtl, child: ProfileScreen(app: app, onUpload: () {}, tok: tokGreen)),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_profile.png'));
+  });
+
+  testWidgets('wired settings', (tester) async {
+    final app = AppState();
+    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد', 'private': false};
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Directionality(textDirection: TextDirection.rtl, child: SettingsScreen(app: app)),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_settings.png'));
+  });
+
+  testWidgets('wired explore', (tester) async {
+    final app = AppState();
+    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد'};
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Directionality(textDirection: TextDirection.rtl, child: ExploreScreen(app: app, tok: tokGreen)),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_explore.png'));
   });
 }

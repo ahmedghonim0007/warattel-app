@@ -5,6 +5,7 @@ import 'screens/login_screen.dart';
 import 'screens/shell.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'design/tokens.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,10 +30,26 @@ class _WarattelAppState extends State<WarattelApp> {
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: app,
+      builder: (context, _) => _app(),
+    );
+  }
+
+  Widget _app() {
+    final tok = tokFor(app.theme, platform: WidgetsBinding.instance.platformDispatcher.platformBrightness);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'ورتّل',
-      theme: buildTheme(),
+      theme: ThemeData(
+        brightness: tok.isDark ? Brightness.dark : Brightness.light,
+        scaffoldBackgroundColor: tok.bg,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: tok.green,
+          brightness: tok.isDark ? Brightness.dark : Brightness.light,
+        ),
+        useMaterial3: true,
+      ),
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
       localizationsDelegates: const [

@@ -466,6 +466,7 @@ class ActionItem extends StatelessWidget {
   final Tok tok;
   final Color? color;
   final double size;
+  final VoidCallback? onTap;
   const ActionItem({
     super.key,
     required this.icon,
@@ -474,12 +475,16 @@ class ActionItem extends StatelessWidget {
     this.count,
     this.color,
     this.size = 21,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = color ?? tok.text;
-    return Column(
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: size, color: c),
@@ -490,6 +495,7 @@ class ActionItem extends StatelessWidget {
         const SizedBox(height: 1),
         Text(label, style: wt(8.5, color: c.withValues(alpha: 0.8))),
       ],
+      ),
     );
   }
 }
