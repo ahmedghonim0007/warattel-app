@@ -10,6 +10,8 @@ class Concept {
   final Color accent;
   final Color line;
   final bool dark;
+  final Color ctaBg;
+  final Color ctaFg;
   const Concept({
     required this.label,
     required this.bg,
@@ -19,6 +21,8 @@ class Concept {
     required this.accent,
     required this.line,
     required this.dark,
+    this.ctaBg = const Color(0xFF1F7A5C),
+    this.ctaFg = const Color(0xFFFFFFFF),
   });
 }
 
@@ -62,9 +66,11 @@ const conceptWhite = Concept(
   card: Color(0xFFF5F6F7),
   fg: Color(0xFF111315),
   muted: Color(0xFF8A9099),
-  accent: Color(0xFF1F7A5C),
+  accent: Color(0xFFA98545),
   line: Color(0xFFECEEF0),
   dark: false,
+  ctaBg: Color(0xFF111315),
+  ctaFg: Color(0xFFFFFFFF),
 );
 
 const conceptBlack = Concept(
@@ -73,9 +79,11 @@ const conceptBlack = Concept(
   card: Color(0xFF171B1A),
   fg: Color(0xFFEFF1F0),
   muted: Color(0xFF8C948F),
-  accent: Color(0xFF57A98A),
+  accent: Color(0xFFC9A24A),
   line: Color(0xFF222826),
   dark: true,
+  ctaBg: Color(0xFFC9A24A),
+  ctaFg: Color(0xFF16130A),
 );
 
 TextStyle cs(Concept c, double size, {Color? color, FontWeight w = FontWeight.w400, double? h}) => TextStyle(

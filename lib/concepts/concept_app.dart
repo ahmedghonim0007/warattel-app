@@ -346,8 +346,8 @@ class ProfileScreenC extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Container(
             height: 34,
-            decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(10)),
-            child: Center(child: Text('ارفع فيديو', style: cs(c, 11, color: Colors.white, w: FontWeight.w600))),
+            decoration: BoxDecoration(color: c.ctaBg, borderRadius: BorderRadius.circular(10)),
+            child: Center(child: Text('ارفع فيديو', style: cs(c, 11, color: c.ctaFg, w: FontWeight.w600))),
           ),
         ),
         const SizedBox(height: 16),
@@ -446,11 +446,11 @@ class SettingsScreenC extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: active ? c.accent : Colors.transparent,
+        color: active ? c.ctaBg : Colors.transparent,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: active ? c.accent : c.line),
+        border: Border.all(color: active ? c.ctaBg : c.line),
       ),
-      child: Text(label, style: cs(c, 10, color: active ? Colors.white : c.muted, w: FontWeight.w600)),
+      child: Text(label, style: cs(c, 10, color: active ? c.ctaFg : c.muted, w: FontWeight.w600)),
     );
   }
 
@@ -688,8 +688,8 @@ class FirstRunScreenC extends StatelessWidget {
           const SizedBox(height: 22),
           Container(
             height: 36,
-            decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(10)),
-            child: Center(child: Text('يلا نبدأ', style: cs(c, 11.5, color: Colors.white, w: FontWeight.w600))),
+            decoration: BoxDecoration(color: c.ctaBg, borderRadius: BorderRadius.circular(10)),
+            child: Center(child: Text('يلا نبدأ', style: cs(c, 11.5, color: c.ctaFg, w: FontWeight.w600))),
           ),
           const SizedBox(height: 10),
           Center(child: Text('مجاني · من غير موسيقى', style: cs(c, 9, color: c.muted))),
