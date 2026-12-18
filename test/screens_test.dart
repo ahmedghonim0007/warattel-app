@@ -9,6 +9,8 @@ import 'package:warattel/screens/explore_screen.dart';
 import 'package:warattel/screens/home_screen.dart';
 import 'package:warattel/screens/more_screens.dart';
 import 'package:warattel/screens/profile_screen.dart';
+import 'package:warattel/screens/search_screen.dart';
+import 'package:warattel/screens/upload_screen.dart';
 import 'package:warattel/store.dart';
 import 'package:warattel/concepts/concepts.dart';
 import 'package:warattel/concepts/profile_levels.dart';
@@ -236,5 +238,33 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_explore.png'));
+  });
+
+  testWidgets('wired upload pick', (tester) async {
+    final app = AppState();
+    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد'};
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Directionality(textDirection: TextDirection.rtl, child: UploadScreen(app: app)),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_upload_pick.png'));
+  });
+
+  testWidgets('wired search', (tester) async {
+    final app = AppState();
+    app.me = {'id': 'u1', 'handle': 'ahmed', 'name': 'أحمد'};
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Directionality(textDirection: TextDirection.rtl, child: SearchScreen(app: app, tok: tokGreen)),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/wired_search.png'));
   });
 }

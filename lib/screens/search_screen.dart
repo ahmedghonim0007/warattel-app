@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../api.dart';
+import '../design/bits.dart';
+import '../design/tokens.dart';
 import '../store.dart';
-import '../theme.dart';
 import '../util.dart';
 import '../widgets/reel_card.dart';
+import 'person_page.dart';
 
+/// البحث — بنفس لغة التصميم.
 class SearchScreen extends StatefulWidget {
   final AppState app;
   final String initialQuery;
-  const SearchScreen({super.key, required this.app, this.initialQuery = ''});
+  final Tok? tok;
+  const SearchScreen({super.key, required this.app, this.initialQuery = '', this.tok});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -22,6 +26,9 @@ class _SearchScreenState extends State<SearchScreen> {
   List<dynamic> _users = [];
   bool _busy = false;
   bool _done = false;
+  int _filter = 0;
+
+  Tok get tok => widget.tok ?? tokFor(widget.app.theme, platform: Theme.of(context).brightness);
 
   @override
   void initState() {
@@ -44,115 +51,257 @@ class _SearchScreenState extends State<SearchScreen> {
   Future<void> _run() async {
     final q = _q.text.trim();
     if (q.isEmpty) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _done = false;
+    });
     try {
       final res = await Api.search(q, userId: widget.app.uid);
       final p = res['posts'];
       final u = res['users'];
+      if (!mounted) return;
       setState(() {
         _posts = p is List ? p : [];
         _users = u is List ? u : [];
         _done = true;
       });
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) setState(() => _done = true);
+    }
     if (mounted) setState(() => _busy = false);
+  }
+
+  void _openPerson(String handle) {
+    if (handle.isEmpty) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => PersonPageScreen(app: widget.app, handle: handle, tok: tok),
+    ));
+  }
+
+  void _openPost(Map post) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => Scaffold(
+        backgroundColor: Colors.black,
+        body: ReelCard(post: Map<String, dynamic>.from(post), app: widget.app, active: true, tok: tok),
+      ),
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = tok;
+    final showUsers = _filter != 1;
+    final showPosts = _filter != 2;
     return Scaffold(
-      backgroundColor: C.bg,
+      backgroundColor: t.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 18, 8),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
               child: Row(
                 children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_forward_rounded, size: 20, color: C.text),
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    behavior: HitTestBehavior.opaque,
+                    child: Icon(Icons.arrow_forward_rounded, size: 18, color: t.text),
                   ),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: TextField(
-                      controller: _q,
-                      focusNode: _focus,
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: (_) => _run(),
-                      style: t(13.5),
-                      decoration: InputDecoration(
-                        hintText: 'دوّر على موهبة أو فيديو',
-                        hintStyle: t(13, color: C.muted),
-                        filled: true,
-                        fillColor: C.surface,
-                        prefixIcon: const Icon(Icons.search_rounded, size: 19, color: C.muted),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: C.hair)),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: C.gold.withValues(alpha: 0.45))),
+                    child: Container(
+                      height: 34,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: t.surface,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: t.hair),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.search_rounded, size: 15, color: t.muted),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: TextField(
+                              controller: _q,
+                              focusNode: _focus,
+                              textInputAction: TextInputAction.search,
+                              onSubmitted: (_) => _run(),
+                              style: wt(10.5, color: t.text),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                border: InputBorder.none,
+                                hintText: 'ابحث عن موهبة أو فيديو...',
+                                hintStyle: wt(10, color: t.muted),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            Expanded(child: _body()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    GestureDetector(
+                      onTap: () => setState(() => _filter = i),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: i == _filter ? t.green : t.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: i == _filter ? t.green : t.hair),
+                        ),
+                        child: Text(
+                          ['الكل', 'فيديوهات', 'مواهب'][i],
+                          style: wt(9.5, color: i == _filter ? Colors.white : t.muted, w: FontWeight.w500),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: _busy
+                  ? Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 1.6, color: t.muted)))
+                  : !_done
+                      ? Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: EmptyState(
+                            tok: t,
+                            icon: Icons.search_rounded,
+                            title: 'ابحث عن موهبة أو فيديو',
+                            subtitle: 'اكتب اسم الموهبة أو كلمة من العنوان',
+                          ),
+                        )
+                      : (_users.isEmpty && _posts.isEmpty)
+                          ? Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: EmptyState(
+                                tok: t,
+                                icon: Icons.search_off_rounded,
+                                title: 'مفيش نتائج',
+                                subtitle: 'جرّب كلمة تانية',
+                              ),
+                            )
+                          : ListView(
+                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                              children: [
+                                if (showUsers && _users.isNotEmpty) ...[
+                                  Text('المواهب', style: wt(11.5, color: t.text, w: FontWeight.w700)),
+                                  const SizedBox(height: 8),
+                                  ..._users.map((u) {
+                                    final m = u is Map ? u : const {};
+                                    final name = (m['name'] ?? 'موهبة').toString();
+                                    final handle = (m['handle'] ?? '').toString();
+                                    final followers = (m['followers'] ?? 0) as num;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 7),
+                                      child: GestureDetector(
+                                        onTap: () => _openPerson(handle),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: t.surface,
+                                            borderRadius: BorderRadius.circular(9),
+                                            border: Border.all(color: t.hair),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Icon(Icons.chevron_left_rounded, size: 15, color: t.muted),
+                                              const Spacer(),
+                                              Column(
+                                                crossAxisAlignment: CrossAxisAlignment.end,
+                                                children: [
+                                                  Text(name, style: wt(10.5, color: t.text, w: FontWeight.w700)),
+                                                  Text(
+                                                    '\u200F@$handle · ${arCount(followers)} متابع',
+                                                    style: wt(8.5, color: t.muted),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(width: 8),
+                                              IconSquare(icon: Icons.person_rounded, tok: t, size: 30),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                  const SizedBox(height: 8),
+                                ],
+                                if (showPosts && _posts.isNotEmpty) ...[
+                                  Text('الفيديوهات', style: wt(11.5, color: t.text, w: FontWeight.w700)),
+                                  const SizedBox(height: 8),
+                                  ..._posts.map((p) {
+                                    final m = p is Map ? p : const {};
+                                    final title = (m['title'] ?? '').toString();
+                                    final thumb = (m['thumb'] ?? '').toString();
+                                    final likes = (m['likes'] ?? 0) as num;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 7),
+                                      child: GestureDetector(
+                                        onTap: () => _openPost(m),
+                                        child: Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: t.surface,
+                                            borderRadius: BorderRadius.circular(9),
+                                            border: Border.all(color: t.hair),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Icon(Icons.chevron_left_rounded, size: 15, color: t.muted),
+                                              const Spacer(),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                                  children: [
+                                                    Text(
+                                                      title.isEmpty ? 'فيديو' : title,
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: wt(10.5, color: t.text, w: FontWeight.w700),
+                                                    ),
+                                                    Text('${arCount(likes)} إعجاب', style: wt(8.5, color: t.muted)),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              ClipRRect(
+                                                borderRadius: BorderRadius.circular(6),
+                                                child: SizedBox(
+                                                  width: 40,
+                                                  height: 40,
+                                                  child: thumb.isEmpty
+                                                      ? PhotoStandIn(tok: t, seed: 0.4)
+                                                      : Image.network(
+                                                          kBase + thumb,
+                                                          fit: BoxFit.cover,
+                                                          errorBuilder: (_, __, ___) => PhotoStandIn(tok: t, seed: 0.4),
+                                                        ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ],
+                              ],
+                            ),
+            ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _body() {
-    if (_busy) {
-      return const Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 1.6, color: C.muted)));
-    }
-    if (!_done) {
-      return Center(
-        child: Text('اكتب اسم موهبة أو كلمة من عنوان الفيديو', style: t(12.5, color: C.muted)),
-      );
-    }
-    if (_posts.isEmpty && _users.isEmpty) {
-      return Center(child: Text('مفيش نتايج', style: t(13, color: C.muted)));
-    }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
-      children: [
-        ..._users.map((u) {
-          final m = u is Map ? u : {};
-          return ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: C.surface2, border: Border.all(color: C.hair)),
-              child: Center(child: Text(firstLetter((m['name'] ?? 'و').toString()), style: t(14, w: FontWeight.w600))),
-            ),
-            title: Text((m['name'] ?? '').toString(), style: t(13.5, w: FontWeight.w500)),
-            subtitle: Text('@' + (m['handle'] ?? '').toString(), style: t(11.5, color: C.muted)),
-            trailing: Text(arCount((m['followers'] ?? 0) as num), style: t(11, color: C.muted)),
-          );
-        }),
-        ..._posts.map((p) {
-          final m = p is Map ? p : {};
-          return ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: C.surface2, border: Border.all(color: C.hair)),
-              child: const Icon(Icons.play_arrow_rounded, size: 18, color: C.text),
-            ),
-            title: Text((m['title'] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: t(13.5, w: FontWeight.w500)),
-            subtitle: Text(arCount((m['likes'] ?? 0) as num) + ' إعجاب', style: t(11.5, color: C.muted)),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => Scaffold(
-                backgroundColor: Colors.black,
-                body: ReelCard(post: Map<String, dynamic>.from(m), app: widget.app, active: true),
-              ),
-            )),
-          );
-        }),
-      ],
     );
   }
 }
