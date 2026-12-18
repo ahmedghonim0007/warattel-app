@@ -29,6 +29,7 @@ String arCount(num n) {
     final x = (v / 1000);
     return arDigits(_trim(x)) + ' ألف';
   }
+  if (v.round() == 0) return '0';
   return arDigits(v.round().toString());
 }
 

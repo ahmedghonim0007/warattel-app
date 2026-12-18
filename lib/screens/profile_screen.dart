@@ -154,16 +154,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                Container(
+                SizedBox(
                   height: 150,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF0E3B30), Color(0xFF0A2A22)],
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
+                  width: double.infinity,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF0E3B30),
+                      gradient: LinearGradient(
+                        colors: [Color(0xFF12463A), Color(0xFF0A2A22)],
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                      ),
                     ),
+                    child: CustomPaint(painter: _OrnPainter(), size: Size.infinite),
                   ),
-                  child: CustomPaint(painter: _OrnPainter()),
                 ),
                 Positioned(
                   right: 14,
