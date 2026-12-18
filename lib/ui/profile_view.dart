@@ -30,6 +30,8 @@ class ProfileView extends StatelessWidget {
   final String tab; // 'videos' | 'audio' | 'about'
   final ValueChanged<String>? onTab;
   final void Function(String kind)? onStat;
+  final VoidCallback? onSettings;
+  final VoidCallback? onSaved;
 
   const ProfileView({
     super.key,
@@ -54,6 +56,8 @@ class ProfileView extends StatelessWidget {
     this.tab = 'videos',
     this.onTab,
     this.onStat,
+    this.onSettings,
+    this.onSaved,
   });
 
   @override
@@ -139,7 +143,11 @@ class ProfileView extends StatelessWidget {
             }
           }),
           const Spacer(),
-          _circle(Ics.dots, () => _menu(context), iconSize: 18),
+          if (onSettings != null) ...[
+            _circle(Ics.gear, onSettings, iconSize: 19),
+            const SizedBox(width: 8),
+          ],
+          if (onSaved != null) _circle(Ics.bookmark, onSaved, iconSize: 19),
         ],
       ),
     );

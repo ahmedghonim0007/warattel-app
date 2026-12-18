@@ -5,6 +5,7 @@ import '../store.dart';
 import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
 import 'more_screens.dart';
+import 'saved_screen.dart';
 import 'people_list_page.dart';
 
 /// ملفي — نفس تصميم صفحة الموهبة المعتمد.
@@ -53,6 +54,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       posts: widget.app.myPosts,
       isMe: true,
       onEdit: _openSettings,
+      onSettings: _openSettings,
+      onSaved: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => Scaffold(backgroundColor: widget.tok.bg, body: SavedScreen(app: widget.app)),
+      )),
       onBack: _openSettings,
       tab: tab,
       onTab: (k) => setState(() => tab = k),

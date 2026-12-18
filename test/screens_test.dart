@@ -258,6 +258,8 @@ void main() {
           likes: 0,
           posts: const [],
           isMe: true,
+          onSettings: () {},
+          onSaved: () {},
         ),
         bottomNavigationBar: WNav(tok: tokLight, index: 3, onAdd: () {}, onTap: (_) {}),
       ),
