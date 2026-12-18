@@ -120,8 +120,9 @@ TextStyle wt(
       fontWeight: w,
       height: h,
       letterSpacing: spacing,
+      decoration: TextDecoration.none,
     );
 
 /// خط العناوين الزخرفية (أميري) — للشعار وعناوين الأقسام فقط.
 TextStyle wd(double size, {Color? color, FontWeight w = FontWeight.w700}) =>
-    TextStyle(fontFamily: 'Amiri', fontSize: size, color: color, fontWeight: w, height: 1.4);
+    TextStyle(fontFamily: 'Amiri', fontSize: size, color: color, fontWeight: w, height: 1.4, decoration: TextDecoration.none);

@@ -113,9 +113,9 @@ class FeedScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Expanded(child: _caption()),
-                  const SizedBox(width: 6),
                   _actions(),
+                  const SizedBox(width: 4),
+                  Expanded(child: _caption()),
                   const SizedBox(width: 8),
                 ],
               ),
@@ -167,7 +167,7 @@ class FeedScreen extends StatelessWidget {
 
   Widget _caption() {
     return Padding(
-      padding: const EdgeInsets.only(right: 12, bottom: 6),
+      padding: const EdgeInsets.only(right: 4, bottom: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -288,7 +288,10 @@ class FeedScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(progress, style: wt(8.5, color: Colors.white70)),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(progress, style: wt(8.5, color: Colors.white70)),
+          ),
         ],
       ),
     );

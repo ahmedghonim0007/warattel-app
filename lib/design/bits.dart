@@ -425,7 +425,14 @@ class WBottomBar extends StatelessWidget {
           children: List.generate(5, (i) {
             if (i == 2) {
               return Expanded(
-                child: Center(child: MicButton(tok: tok, onTap: onMic, size: 40)),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    MicButton(tok: tok, onTap: onMic, size: 34),
+                    const SizedBox(height: 2),
+                    Text(labels[2], style: wt(9, color: tok.muted)),
+                  ],
+                ),
               );
             }
             final active = index == i;
@@ -569,7 +576,7 @@ class PhotoStandIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = Color.lerp(const Color(0xFF2A3A33), const Color(0xFF12211C), seed)!;
+    final base = Color.lerp(const Color(0xFF55665C), const Color(0xFF1D2C26), seed)!;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
