@@ -204,7 +204,7 @@ class ConceptFeed extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text('0:35 / 1:00', style: cs(c, 10, color: c.muted)),
+              Directionality(textDirection: TextDirection.ltr, child: Text('0:35 / 1:00', style: cs(c, 10, color: c.muted))),
             ],
           ),
           const SizedBox(height: 14),
