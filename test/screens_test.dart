@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:warattel/concepts/concept_app.dart';
+import 'package:warattel/design/board.dart';
 import 'package:warattel/concepts/concepts.dart';
 import 'package:warattel/concepts/profile_levels.dart';
 
@@ -96,5 +97,41 @@ void main() {
   testWidgets('app green theme', (tester) async {
     await _pump(tester, const ConceptApp(c: conceptEmerald));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/app_green.png'));
+  });
+
+  testWidgets('design board 12 screens', (tester) async {
+    tester.view.physicalSize = const Size(1400, 1010);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: ScreensBoard())));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/board.png'));
+  });
+
+  testWidgets('design feed full', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: FeedFull())));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/feed_full.png'));
+  });
+
+  testWidgets('design talent full', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: TalentFull())));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/talent_full.png'));
+  });
+
+  testWidgets('design comments sheet', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: CommentsFull())));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/comments.png'));
   });
 }

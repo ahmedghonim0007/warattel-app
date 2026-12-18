@@ -1,0 +1,1856 @@
+import 'package:flutter/material.dart';
+
+import 'bits.dart';
+import 'tokens.dart';
+
+// ————— بيانات العرض —————
+class Talent {
+  final String name;
+  final String handle;
+  final String bio;
+  final String country;
+  final List<String> chips;
+  final String? prize;
+  final String followers;
+  final String likes;
+  final String videos;
+  const Talent({
+    this.name = 'عبد الرحمن الشافعي',
+    this.handle = '@عبد_الرحمن_الشافعي',
+    this.bio = 'قارئ ومبتهل • إجازة برواية حفص عن عاصم • باحث في المقامات الصوتية الدينية • نسأل الله القبول والإخلاص',
+    this.country = 'مصر',
+    this.chips = const ['تلاوة قرآن', 'ابتهال ومديح'],
+    this.prize = 'الفائز بلقب أصوات النور 2025',
+    this.followers = '540K',
+    this.likes = '4.8M',
+    this.videos = '124',
+  });
+}
+
+class VideoItem {
+  final String title;
+  final String views;
+  final String duration;
+  final String badge;
+  const VideoItem(this.title, this.views, this.duration, this.badge);
+}
+
+const demoVideos = <VideoItem>[
+  VideoItem('تلاوة - سورة الرحمن', '1.2M', '0:58', 'تلاوة - سورة الرحمن'),
+  VideoItem('ابتهال - يا مالك الملك', '850K', '0:58', 'ابتهال - يا مالك الملك'),
+  VideoItem('أذان - الفجر', '640K', '0:58', 'أذان - الفجر'),
+  VideoItem('تلاوة خاشعة', '420K', '0:58', 'تلاوة خاشعة'),
+  VideoItem('ابتهال الفجر', '310K', '0:58', 'ابتهال الفجر'),
+  VideoItem('مسابقة ورتل', '510K', '0:58', 'مسابقة ورتل'),
+];
+
+// ————— ١) الفيديوهات —————
+class FeedScreen extends StatelessWidget {
+  final Tok tok;
+  final String talentName;
+  final String handle;
+  final String quote;
+  final String chip;
+  final String desc;
+  final String tags;
+  final String likes;
+  final String comments;
+  final String saves;
+  final String shares;
+  final String votes;
+  final String progress;
+  final String time;
+  final VoidCallback? onBottom;
+  final int bottomIndex;
+  const FeedScreen({
+    super.key,
+    required this.tok,
+    this.talentName = 'قارئ القرآن',
+    this.handle = '@عبد_الرحمن_الشافعي',
+    this.quote = '﴿ فَإِذَا أَلْزَمْتَهُمْ تُكْذِبَانِ ﴾',
+    this.chip = 'تلاوة قرآن كريم · مقام البيات',
+    this.desc = 'الحمد لله الذي بنعمته تتم الصالحات .. تلاوة من صلاة التهجد',
+    this.tags = '#تلاوة #قرآن #مواهب_ورتل #أصوات_دينية',
+    this.likes = '142K',
+    this.comments = '3.8K',
+    this.saves = '21.4K',
+    this.shares = '12.6K',
+    this.votes = '8.5K',
+    this.progress = '0:34 / 1:00',
+    this.time = '0:34',
+    this.onBottom,
+    this.bottomIndex = 0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const PhotoStandIn(seed: 0.35, icon: Icons.mic_external_on_outlined),
+        // تدرّج لقراءة النص
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: 0.72),
+                Colors.black.withValues(alpha: 0.10),
+                Colors.black.withValues(alpha: 0.55),
+                Colors.black.withValues(alpha: 0.92),
+              ],
+              stops: const [0, 0.28, 0.62, 1],
+            ),
+          ),
+        ),
+        Column(
+          children: [
+            _header(context),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(child: _caption()),
+                  const SizedBox(width: 6),
+                  _actions(),
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ),
+            _progress(),
+            WBottomBar(tok: tok, index: bottomIndex, onTap: onBottom),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+      child: Row(
+        children: [
+          Wordmark(tok: tok, size: 19),
+          const SizedBox(width: 14),
+          Column(
+            children: [
+              Text('لك', style: wt(12.5, color: tok.text, w: FontWeight.w700)),
+              const SizedBox(height: 3),
+              Container(width: 18, height: 2, color: tok.gold),
+            ],
+          ),
+          const SizedBox(width: 14),
+          Text('متابعة', style: wt(12.5, color: tok.muted, w: FontWeight.w500)),
+          const Spacer(),
+          Column(
+            children: [
+              Icon(Icons.sensors_rounded, size: 19, color: tok.text),
+              const SizedBox(height: 2),
+              Text('مباشر', style: wt(7.5, color: tok.muted)),
+            ],
+          ),
+          const SizedBox(width: 14),
+          Column(
+            children: [
+              Icon(Icons.search_rounded, size: 19, color: tok.text),
+              const SizedBox(height: 2),
+              Text('عدسة البحث', style: wt(7.5, color: tok.muted)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _caption() {
+    return Padding(
+      padding: const EdgeInsets.only(right: 12, bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: Text(quote, textAlign: TextAlign.center, style: wd(11.5, color: Colors.white)),
+          ),
+          const SizedBox(height: 8),
+          WChip(label: chip, tok: tok, tone: ChipTone.green, icon: Icons.menu_book_rounded, size: 9.5),
+          const SizedBox(height: 7),
+          Row(
+            children: [
+              Text(handle, style: wt(12, color: Colors.white, w: FontWeight.w700)),
+              const SizedBox(width: 4),
+              const Verified(size: 12, color: Color(0xFF8FD9B6)),
+              const SizedBox(width: 4),
+              Text(talentName, style: wt(9.5, color: Colors.white.withValues(alpha: 0.65))),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Text(desc, style: wt(10.5, color: Colors.white.withValues(alpha: 0.9), h: 1.6)),
+          const SizedBox(height: 4),
+          Text(tags, style: wt(10, color: const Color(0xFF8FD9B6))),
+          const SizedBox(height: 9),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: tok.gold.withValues(alpha: 0.65)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.graphic_eq_rounded, size: 13, color: tok.gold),
+                const SizedBox(width: 5),
+                Text('شارك بصوتك (تحدي التلاوة)', style: wt(10.5, color: tok.gold, w: FontWeight.w700)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actions() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: tok.surface2,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.4),
+              ),
+              child: const Icon(Icons.person_rounded, size: 19, color: Colors.white70),
+            ),
+            Positioned(
+              bottom: -4,
+              left: 6,
+              child: Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(color: tok.green, shape: BoxShape.circle),
+                child: const Icon(Icons.add_rounded, size: 11, color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ActionItem(icon: Icons.favorite_rounded, label: 'إعجاب', count: likes, tok: tok),
+        const SizedBox(height: 10),
+        ActionItem(icon: Icons.mode_comment_rounded, label: 'تعليق', count: comments, tok: tok),
+        const SizedBox(height: 10),
+        ActionItem(icon: Icons.bookmark_rounded, label: 'حفظ', count: saves, tok: tok),
+        const SizedBox(height: 10),
+        ActionItem(icon: Icons.reply_rounded, label: 'مشاركة', count: shares, tok: tok),
+        const SizedBox(height: 10),
+        ActionItem(icon: Icons.star_rounded, label: 'تصويت', count: votes, tok: tok, color: tok.gold),
+        const SizedBox(height: 12),
+        SoundDisc(tok: tok, size: 30),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  Widget _progress() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+      child: Row(
+        children: [
+          Icon(Icons.pause_rounded, size: 13, color: Colors.white70),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Stack(
+              alignment: Alignment.centerRight,
+              children: [
+                Container(height: 2, color: Colors.white.withValues(alpha: 0.25)),
+                FractionallySizedBox(
+                  widthFactor: 0.56,
+                  child: Container(height: 2, color: tok.gold),
+                ),
+                Align(
+                  alignment: const Alignment(-0.12, 0),
+                  child: Container(width: 7, height: 7, decoration: BoxDecoration(color: tok.gold, shape: BoxShape.circle)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(progress, style: wt(8.5, color: Colors.white70)),
+        ],
+      ),
+    );
+  }
+}
+
+// ————— ٢) استكشاف —————
+class ExploreScreen extends StatelessWidget {
+  final Tok tok;
+  final VoidCallback? onBottom;
+  final int bottomIndex;
+  const ExploreScreen({super.key, required this.tok, this.onBottom, this.bottomIndex = 1});
+
+  static const lists = <(String, IconData)>[
+    ('تلاوة قرآن', Icons.menu_book_rounded),
+    ('إنشاد ديني', Icons.music_note_rounded),
+    ('ابتهالات', Icons.nightlight_round),
+    ('أذان', Icons.campaign_rounded),
+    ('مقامات', Icons.graphic_eq_rounded),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _top(),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+            children: [
+              Container(
+                height: 34,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: tok.surface,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: tok.hair),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.search_rounded, size: 15, color: tok.muted),
+                    const SizedBox(width: 6),
+                    Text('ابحث عن موهبة أو فيديو...', style: wt(10, color: tok.muted)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 78,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: tok.green,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const WStar(size: 14, color: Colors.white),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('مواهب', style: wt(11.5, color: Colors.white, w: FontWeight.w700)),
+                              Text('دينية', style: wt(9, color: Colors.white.withValues(alpha: 0.85))),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Container(
+                      height: 78,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: tok.surface2,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: tok.hair),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Icon(Icons.play_arrow_rounded, size: 16, color: tok.text),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('فيديوهات', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+                              Text('دينية', style: wt(9, color: tok.muted)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text('قوائم مقترحة', style: wt(12, color: tok.text, w: FontWeight.w700)),
+              const SizedBox(height: 8),
+              ...lists.map((e) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                      decoration: BoxDecoration(
+                        color: tok.surface,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: tok.hair),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+                          const Spacer(),
+                          Text(e.$1, style: wt(11, color: tok.text, w: FontWeight.w500)),
+                          const SizedBox(width: 8),
+                          IconSquare(icon: e.$2, tok: tok, size: 28),
+                        ],
+                      ),
+                    ),
+                  )),
+            ],
+          ),
+        ),
+        WBottomBar(tok: tok, index: bottomIndex, onTap: onBottom),
+      ],
+    );
+  }
+
+  Widget _top() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+      child: Row(
+        children: [
+          Wordmark(tok: tok, size: 18),
+          const Spacer(),
+          Icon(Icons.notifications_none_rounded, size: 18, color: tok.text),
+        ],
+      ),
+    );
+  }
+}
+
+// ————— ٣) رفع فيديو —————
+class UploadScreenUI extends StatelessWidget {
+  final Tok tok;
+  final TextEditingController? title;
+  final TextEditingController? desc;
+  final TextEditingController? tags;
+  final VoidCallback? onPick;
+  final VoidCallback? onCover;
+  final VoidCallback? onPublish;
+  final String? fileName;
+  const UploadScreenUI({
+    super.key,
+    required this.tok,
+    this.title,
+    this.desc,
+    this.tags,
+    this.onPick,
+    this.onCover,
+    this.onPublish,
+    this.fileName,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+          child: Row(
+            children: [
+              Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+              const Spacer(),
+              Text('رفع فيديو', style: wt(13, color: tok.text, w: FontWeight.w700)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            children: [
+              GestureDetector(
+                onTap: onPick,
+                child: Container(
+                  height: 92,
+                  decoration: BoxDecoration(
+                    color: tok.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: tok.gold.withValues(alpha: 0.5)),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.video_file_outlined, size: 24, color: tok.gold),
+                      const SizedBox(height: 6),
+                      Text(fileName ?? 'اختار فيديو من الجهاز', style: wt(10.5, color: tok.text, w: FontWeight.w500)),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              GestureDetector(
+                onTap: onCover,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+                  decoration: BoxDecoration(
+                    color: tok.surface,
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: tok.hair),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.image_outlined, size: 16, color: tok.muted),
+                      const SizedBox(width: 6),
+                      Text('اختار صورة الغلاف', style: wt(10.5, color: tok.text)),
+                      const Spacer(),
+                      Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              _field('ادخل عنوان الفيديو...', title),
+              const SizedBox(height: 8),
+              _field('ادخل وصفاً مختصراً...', desc, lines: 3),
+              const SizedBox(height: 8),
+              _field('الهاشتاجات', tags),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                children: [
+                  WChip(label: '#قرآن', tok: tok, tone: ChipTone.neutral, size: 9),
+                  WChip(label: '#إنشاد', tok: tok, tone: ChipTone.neutral, size: 9),
+                  WChip(label: '#ورتل', tok: tok, tone: ChipTone.neutral, size: 9),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: tok.gold.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: tok.gold.withValues(alpha: 0.35)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.info_outline_rounded, size: 14, color: tok.gold),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'يجب أن يكون المحتوى مناسباً وموثقاً مع تطبيق قواعد النشر في ورتل.',
+                        style: wt(9.5, color: tok.text.withValues(alpha: 0.9), h: 1.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              WPrimaryButton(label: 'نشر', tok: tok, icon: Icons.send_rounded, onTap: onPublish, height: 40),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _field(String hint, TextEditingController? c, {int lines = 1}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: tok.surface,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: tok.hair),
+      ),
+      child: TextField(
+        controller: c,
+        maxLines: lines,
+        style: wt(10.5, color: tok.text),
+        decoration: InputDecoration(
+          isDense: true,
+          border: InputBorder.none,
+          hintText: hint,
+          hintStyle: wt(10.5, color: tok.muted),
+          contentPadding: EdgeInsets.zero,
+        ),
+      ),
+    );
+  }
+}
+
+// ————— ٤) ملفي —————
+class MyProfileScreen extends StatelessWidget {
+  final Tok tok;
+  final String name;
+  final String handle;
+  final String videos;
+  final String likes;
+  final String followers;
+  final bool hasVideos;
+  final VoidCallback? onUpload;
+  final VoidCallback? onBottom;
+  final int bottomIndex;
+  const MyProfileScreen({
+    super.key,
+    required this.tok,
+    this.name = 'Ahmed_Wartel',
+    this.handle = '@Ahmed_Wartel',
+    this.videos = '12',
+    this.likes = '48.7K',
+    this.followers = '12',
+    this.hasVideos = false,
+    this.onUpload,
+    this.onBottom,
+    this.bottomIndex = 4,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+          child: Row(
+            children: [
+              Icon(Icons.settings_outlined, size: 18, color: tok.text),
+              const Spacer(),
+              Wordmark(tok: tok, size: 18),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+            children: [
+              Center(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 62,
+                      height: 62,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: tok.green,
+                        border: Border.all(color: tok.gold.withValues(alpha: 0.6), width: 1.4),
+                      ),
+                      child: const Icon(Icons.person_rounded, size: 34, color: Colors.white70),
+                    ),
+                    const Positioned(
+                      bottom: 0,
+                      left: 0,
+                      child: Verified(size: 15, color: Color(0xFF8FD9B6)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(name, textAlign: TextAlign.center, style: wt(13, color: tok.text, w: FontWeight.w700)),
+              Text(handle, textAlign: TextAlign.center, style: wt(10, color: tok.muted)),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: tok.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: tok.hair),
+                ),
+                child: Row(
+                  children: [
+                    _stat(videos, 'فيديوهات'),
+                    _sep(),
+                    _stat(likes, 'إعجابات'),
+                    _sep(),
+                    _stat(followers, 'متابعين'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Center(
+                child: WPrimaryButton(
+                  label: 'ارفع فيديو',
+                  tok: tok,
+                  icon: Icons.video_call_outlined,
+                  onTap: onUpload,
+                  outline: true,
+                  height: 36,
+                  size: 11,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Column(
+                    children: [
+                      Text('الفيديوهات', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+                      const SizedBox(height: 4),
+                      Container(width: 42, height: 2, color: tok.green),
+                    ],
+                  ),
+                  const SizedBox(width: 18),
+                  Text('المعلومات', style: wt(11.5, color: tok.muted)),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (!hasVideos)
+                EmptyState(
+                  tok: tok,
+                  icon: Icons.videocam_off_outlined,
+                  title: 'لم تقم برفع أي فيديو بعد',
+                  action: WPrimaryButton(label: 'انشر أول فيديو', tok: tok, height: 34, size: 10.5, onTap: onUpload),
+                )
+              else
+                GridView.count(
+                  crossAxisCount: 3,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisSpacing: 6,
+                  mainAxisSpacing: 6,
+                  childAspectRatio: 0.72,
+                  children: demoVideos
+                      .map((v) => ClipRRect(
+                            borderRadius: BorderRadius.circular(7),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                PhotoStandIn(tok: tok, seed: 0.4),
+                                Positioned(
+                                  bottom: 3,
+                                  right: 4,
+                                  child: Text(v.views, style: wt(8, color: Colors.white, w: FontWeight.w700)),
+                                ),
+                              ],
+                            ),
+                          ))
+                      .toList(),
+                ),
+            ],
+          ),
+        ),
+        WBottomBar(tok: tok, index: bottomIndex, onTap: onBottom),
+      ],
+    );
+  }
+
+  Widget _stat(String v, String l) => Expanded(
+        child: Column(
+          children: [
+            Text(v, style: wt(12, color: tok.text, w: FontWeight.w700)),
+            Text(l, style: wt(9, color: tok.muted)),
+          ],
+        ),
+      );
+
+  Widget _sep() => Container(width: 1, height: 22, color: tok.hair);
+}
+
+// ————— ٥) صفحة الموهبة (فاتح) —————
+class TalentPage extends StatelessWidget {
+  final Tok tok;
+  final Talent talent;
+  final VoidCallback? onBottom;
+  final int bottomIndex;
+  const TalentPage({
+    super.key,
+    required this.tok,
+    this.talent = const Talent(),
+    this.onBottom,
+    this.bottomIndex = 1,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              SizedBox(
+                height: 96,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Container(color: tok.cover),
+                    CoverPattern(tok: tok),
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, tok.bg.withValues(alpha: 0.0)],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      right: 10,
+                      left: 10,
+                      child: Row(
+                        children: [
+                          Icon(Icons.arrow_forward_rounded, size: 17, color: tok.text),
+                          const Spacer(),
+                          Text('صفحة الموهبة', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+                          const Spacer(),
+                          Icon(Icons.ios_share_rounded, size: 16, color: tok.text),
+                          const SizedBox(width: 10),
+                          Icon(Icons.more_horiz_rounded, size: 17, color: tok.text),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Transform.translate(
+                offset: const Offset(0, -28),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 66,
+                      height: 66,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: tok.surface2,
+                        border: Border.all(color: tok.bg, width: 3),
+                      ),
+                      child: const Icon(Icons.person_rounded, size: 36, color: Colors.black26),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('القارئ ${talent.name}', style: wt(13, color: tok.text, w: FontWeight.w700)),
+                        const SizedBox(width: 4),
+                        const Verified(size: 13, color: Color(0xFF17694E)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        WChip(label: talent.chips[0], tok: tok, tone: ChipTone.green, icon: Icons.menu_book_rounded, size: 9.5),
+                        const SizedBox(width: 6),
+                        WChip(label: talent.chips[1], tok: tok, tone: ChipTone.gold, icon: Icons.nightlight_round, size: 9.5),
+                      ],
+                    ),
+                    if (talent.prize != null) ...[
+                      const SizedBox(height: 6),
+                      WChip(label: talent.prize!, tok: tok, tone: ChipTone.gold, icon: Icons.emoji_events_rounded, size: 9),
+                    ],
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(talent.country, style: wt(10, color: tok.muted)),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.flag_rounded, size: 11, color: Color(0xFFC8102E)),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        _stat(talent.followers, 'متابع'),
+                        _sep(),
+                        _stat(talent.likes, 'إعجاب'),
+                        _sep(),
+                        _stat(talent.videos, 'مقطع'),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        talent.bio,
+                        textAlign: TextAlign.center,
+                        style: wt(10, color: tok.muted, h: 1.7),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: WPrimaryButton(
+                              label: 'متابعة',
+                              tok: tok,
+                              color: tok.green,
+                              height: 36,
+                              size: 11,
+                              onTap: () {},
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: WPrimaryButton(
+                              label: 'دعم وتصويت',
+                              tok: tok,
+                              icon: Icons.star_rounded,
+                              outline: true,
+                              height: 36,
+                              size: 10.5,
+                              onTap: () {},
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(9),
+                              border: Border.all(color: tok.hair),
+                            ),
+                            child: Icon(Icons.mail_outline_rounded, size: 15, color: tok.text),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(9),
+                              border: Border.all(color: tok.hair),
+                            ),
+                            child: Icon(Icons.mic_none_rounded, size: 15, color: tok.text),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _tab('تلاوات (28)', true),
+                            _tab('ابتهالات (14)', false),
+                            _tab('أذان (5)', false),
+                            _tab('المسابقات', false),
+                            _tab('المحفوظات', false),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: GridView.count(
+                        crossAxisCount: 3,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisSpacing: 5,
+                        mainAxisSpacing: 5,
+                        childAspectRatio: 0.66,
+                        children: demoVideos
+                            .map((v) => ClipRRect(
+                                  borderRadius: BorderRadius.circular(7),
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      PhotoStandIn(tok: tok, seed: 0.55),
+                                      Positioned(
+                                        top: 3,
+                                        right: 3,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(alpha: 0.5),
+                                            borderRadius: BorderRadius.circular(4),
+                                          ),
+                                          child: Text(v.badge, style: wt(6.5, color: Colors.white)),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        bottom: 3,
+                                        right: 4,
+                                        child: Row(
+                                          children: [
+                                            const Icon(Icons.play_arrow_rounded, size: 9, color: Colors.white),
+                                            Text(v.views, style: wt(7.5, color: Colors.white, w: FontWeight.w700)),
+                                          ],
+                                        ),
+                                      ),
+                                      Positioned(
+                                        bottom: 3,
+                                        left: 4,
+                                        child: Text(v.duration, style: wt(7, color: Colors.white70)),
+                                      ),
+                                    ],
+                                  ),
+                                ))
+                            .toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        WBottomBar(tok: tok, index: bottomIndex, onTap: onBottom),
+      ],
+    );
+  }
+
+  Widget _tab(String label, bool active) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 14),
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: wt(10.5, color: active ? tok.green : tok.muted, w: active ? FontWeight.w700 : FontWeight.w400),
+          ),
+          const SizedBox(height: 4),
+          Container(width: active ? 40 : 0, height: 2, color: tok.green),
+        ],
+      ),
+    );
+  }
+
+  Widget _stat(String v, String l) => Expanded(
+        child: Column(
+          children: [
+            Text(v, style: wt(12, color: tok.text, w: FontWeight.w700)),
+            Text(l, style: wt(9, color: tok.muted)),
+          ],
+        ),
+      );
+
+  Widget _sep() => Container(width: 1, height: 20, color: tok.hair);
+}
+
+// ————— ٦) بحث —————
+class SearchScreenUI extends StatelessWidget {
+  final Tok tok;
+  final int filterIndex;
+  const SearchScreenUI({super.key, required this.tok, this.filterIndex = 0});
+
+  static const results = <(String, String, IconData)>[
+    ('محمد عبد الباسط', 'قارئ قرآن', Icons.menu_book_rounded),
+    ('فرقة الإنشاد الديني', 'إنشاد ديني', Icons.music_note_rounded),
+    ('الشيخ أحمد العجمي', 'تلاوة قرآن', Icons.graphic_eq_rounded),
+    ('موذن الأذان', 'أذان', Icons.campaign_rounded),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+          child: Container(
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: tok.surface,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: tok.hair),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.search_rounded, size: 15, color: tok.muted),
+                const SizedBox(width: 6),
+                Text('ابحث عن موهبة أو فيديو...', style: wt(10, color: tok.muted)),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: i == filterIndex ? tok.green : tok.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: i == filterIndex ? tok.green : tok.hair),
+                  ),
+                  child: Text(
+                    ['الكل', 'فيديوهات', 'مواهب'][i],
+                    style: wt(9.5, color: i == filterIndex ? Colors.white : tok.muted, w: FontWeight.w500),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            children: [
+              Text('النتائج', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+              const SizedBox(height: 8),
+              ...results.map((r) => Padding(
+                    padding: const EdgeInsets.only(bottom: 7),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: tok.surface,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: tok.hair),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+                          const Spacer(),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(r.$1, style: wt(10.5, color: tok.text, w: FontWeight.w700)),
+                              Text(r.$2, style: wt(9, color: tok.muted)),
+                            ],
+                          ),
+                          const SizedBox(width: 8),
+                          IconSquare(icon: r.$3, tok: tok, size: 30),
+                        ],
+                      ),
+                    ),
+                  )),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ————— ٧) بث مباشر —————
+class LiveScreenUI extends StatelessWidget {
+  final Tok tok;
+  const LiveScreenUI({super.key, required this.tok});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: tok.surface2,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: tok.hair),
+                ),
+                child: Text('إبلاغ', style: wt(8.5, color: tok.muted)),
+              ),
+              const Spacer(),
+              Text('الشيخ أحمد', style: wt(10.5, color: tok.text, w: FontWeight.w700)),
+              const SizedBox(width: 6),
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: tok.surface2),
+                child: const Icon(Icons.person_rounded, size: 14, color: Colors.white70),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          width: 66,
+          height: 66,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: tok.surface2,
+            border: Border.all(color: tok.gold.withValues(alpha: 0.5)),
+          ),
+          child: Icon(Icons.mic_rounded, size: 26, color: tok.gold),
+        ),
+        const SizedBox(height: 10),
+        Text('الغرفة الصوتية', style: wt(12.5, color: tok.text, w: FontWeight.w700)),
+        const SizedBox(height: 2),
+        Text('جلسة روحانية', style: wt(10, color: tok.muted)),
+        const SizedBox(height: 14),
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 8, 8),
+                  children: const [
+                    _LiveMsg('ما شاء الله', '❤ 4'),
+                    _LiveMsg('مني، تبارك الله', '❤ 2'),
+                    _LiveMsg('محمد: صوت جميل جداً', '❤ 3'),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: tok.surface2,
+                            border: Border.all(color: tok.hair),
+                          ),
+                          child: const Icon(Icons.person_rounded, size: 15, color: Colors.white70),
+                        ),
+                      ),
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: tok.green),
+                      child: const Icon(Icons.add_rounded, size: 14, color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+            decoration: BoxDecoration(
+              color: tok.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: tok.hair),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.emoji_emotions_outlined, size: 15, color: tok.muted),
+                const SizedBox(width: 8),
+                Text('اكتب تعليقاً...', style: wt(10, color: tok.muted)),
+                const Spacer(),
+                Icon(Icons.card_giftcard_rounded, size: 15, color: tok.gold),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LiveMsg extends StatelessWidget {
+  final String text;
+  final String likes;
+  const _LiveMsg(this.text, this.likes);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Row(
+        children: [
+          Text(likes, style: wt(8.5, color: const Color(0xFFE4695C))),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(text, style: wt(10, color: const Color(0xFFEDEDEA))),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ————— ٨) الإعدادات —————
+class SettingsScreenUI extends StatelessWidget {
+  final Tok tok;
+  final WTheme selected;
+  final void Function(WTheme)? onTheme;
+  const SettingsScreenUI({super.key, required this.tok, this.selected = WTheme.green, this.onTheme});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+          child: Row(
+            children: [
+              Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+              const Spacer(),
+              Text('الإعدادات', style: wt(13, color: tok.text, w: FontWeight.w700)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+            children: [
+              Text('مظهر التطبيق', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (final t in WTheme.values) ...[
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => onTheme?.call(t),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: t == selected ? tok.green : tok.surface,
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(color: t == selected ? tok.green : tok.hair),
+                          ),
+                          child: Column(
+                            children: [
+                              Icon(t.icon, size: 17, color: t == selected ? Colors.white : tok.muted),
+                              const SizedBox(height: 6),
+                              Text(
+                                t.label,
+                                textAlign: TextAlign.center,
+                                style: wt(8.5, color: t == selected ? Colors.white : tok.muted, w: FontWeight.w500),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 16),
+              _row(Icons.person_outline_rounded, 'تعديل الملف الشخصي'),
+              _row(Icons.notifications_none_rounded, 'الإشعارات'),
+              _row(Icons.lock_outline_rounded, 'الخصوصية'),
+              _row(Icons.info_outline_rounded, 'عن ورتل'),
+              _row(Icons.help_outline_rounded, 'المساعدة'),
+              _row(Icons.logout_rounded, 'تسجيل الخروج', danger: true),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _row(IconData icon, String label, {bool danger = false}) {
+    final color = danger ? tok.danger : tok.text;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: tok.surface,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: tok.hair),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+          const Spacer(),
+          Text(label, style: wt(10.5, color: color, w: FontWeight.w500)),
+          const SizedBox(width: 8),
+          Icon(icon, size: 15, color: danger ? tok.danger : tok.muted),
+        ],
+      ),
+    );
+  }
+}
+
+// ————— ٩) الإشعارات —————
+class NotificationsScreenUI extends StatelessWidget {
+  final Tok tok;
+  const NotificationsScreenUI({super.key, required this.tok});
+
+  static const items = <(IconData, String, String, String, bool)>[
+    (Icons.favorite_rounded, 'أعجب بفيديو', 'دقيقة 2', '2 دقيقة', true),
+    (Icons.mode_comment_rounded, 'علق على فيديوك', '5 دقائق', '5 دقائق', true),
+    (Icons.person_add_alt_1_rounded, 'تابع جديد', '10 دقائق', '10 دقائق', true),
+    (Icons.favorite_rounded, 'أعجب بفيديو', 'يوم واحد', 'أمس', false),
+    (Icons.mode_comment_rounded, 'علق على فيديوك', 'منذ يوم واحد', 'منذ يوم', false),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+          child: Row(
+            children: [
+              Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+              const Spacer(),
+              Text('الإشعارات', style: wt(13, color: tok.text, w: FontWeight.w700)),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: i == 0 ? tok.green : tok.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: i == 0 ? tok.green : tok.hair),
+                  ),
+                  child: Text(
+                    ['الكل', 'غير مقروءة', 'مقروءة'][i],
+                    style: wt(9.5, color: i == 0 ? Colors.white : tok.muted, w: FontWeight.w500),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            children: items
+                .map((e) => Padding(
+                      padding: const EdgeInsets.only(bottom: 7),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: tok.surface,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: tok.hair),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(e.$1, size: 14, color: e.$1 == Icons.favorite_rounded ? tok.danger : tok.gold),
+                            const Spacer(),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(e.$2, style: wt(10.5, color: tok.text, w: FontWeight.w500)),
+                                Text(e.$3, style: wt(8.5, color: tok.muted)),
+                              ],
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: e.$5 ? tok.gold : Colors.transparent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ))
+                .toList(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ————— ١٠) المسابقات والمتصدرين —————
+class CompetitionsScreenUI extends StatelessWidget {
+  final Tok tok;
+  const CompetitionsScreenUI({super.key, required this.tok});
+
+  static const leaders = <(String, String, String)>[
+    ('أحمد محمد', '2.4M', '1'),
+    ('يوسف علي', '1.9M', '2'),
+    ('محمد حسن', '1.3M', '3'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+          child: Row(
+            children: [
+              Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+              const Spacer(),
+              Text('المسابقات والمتصدرين', style: wt(13, color: tok.text, w: FontWeight.w700)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: tok.surface,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: tok.gold.withValues(alpha: 0.35)),
+                ),
+                child: Column(
+                  children: [
+                    Icon(Icons.emoji_events_rounded, size: 34, color: tok.gold),
+                    const SizedBox(height: 6),
+                    Text('مسابقة الشهر', style: wt(9.5, color: tok.muted)),
+                    Text('أجمل تلاوة', style: wt(13, color: tok.text, w: FontWeight.w700)),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Text('التقدم', style: wt(9.5, color: tok.muted)),
+                        const Spacer(),
+                        Text('66%', style: wt(10, color: tok.gold, w: FontWeight.w700)),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: LinearProgressIndicator(
+                        value: 0.66,
+                        minHeight: 5,
+                        backgroundColor: tok.hair,
+                        valueColor: AlwaysStoppedAnimation(tok.green),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text('قائمة المتصدرين', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+              const SizedBox(height: 8),
+              ...leaders.map((l) => Padding(
+                    padding: const EdgeInsets.only(bottom: 7),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: tok.surface,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: tok.hair),
+                      ),
+                      child: Row(
+                        children: [
+                          Text(l.$2, style: wt(10, color: tok.gold, w: FontWeight.w700)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(l.$1, style: wt(10.5, color: tok.text, w: FontWeight.w700)),
+                                Text('تلاوة', style: wt(8.5, color: tok.muted)),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(shape: BoxShape.circle, color: tok.surface2),
+                            child: const Icon(Icons.person_rounded, size: 16, color: Colors.white70),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 18,
+                            height: 18,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: l.$3 == '1' ? tok.gold : tok.surface2,
+                            ),
+                            child: Text(
+                              l.$3,
+                              style: wt(9, color: l.$3 == '1' ? Colors.black : tok.muted, w: FontWeight.w700),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ————— ١١) تقارير الإدارة —————
+class AdminReportsScreenUI extends StatelessWidget {
+  final Tok tok;
+  const AdminReportsScreenUI({super.key, required this.tok});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+          child: Row(
+            children: [
+              Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+              const Spacer(),
+              Text('تقارير الإدارة', style: wt(13, color: tok.text, w: FontWeight.w700)),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: i == 0 ? tok.green : tok.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: i == 0 ? tok.green : tok.hair),
+                  ),
+                  child: Text(
+                    ['معلقة', 'مقبولة', 'مرفوضة'][i],
+                    style: wt(9.5, color: i == 0 ? Colors.white : tok.muted, w: FontWeight.w500),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            children: [
+              _card('بلاغ عن محتوى غير مناسب', 'منذ 3 ساعات'),
+              _card('بلاغ عن محتوى غير مناسب', 'منذ 5 ساعات'),
+              _card('بلاغ عن محتوى غير مناسب', 'منذ 5 ساعات'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _card(String text, String time) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: tok.surface,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: tok.hair),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: tok.danger.withValues(alpha: 0.6)),
+                ),
+                child: Icon(Icons.priority_high_rounded, size: 12, color: tok.danger),
+              ),
+              const Spacer(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(text, style: wt(10.5, color: tok.text, w: FontWeight.w500)),
+                  Text(time, style: wt(8.5, color: tok.muted)),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: WPrimaryButton(
+                  label: 'رفض',
+                  tok: tok,
+                  outline: true,
+                  fg: tok.danger,
+                  height: 30,
+                  size: 9.5,
+                  onTap: () {},
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: WPrimaryButton(label: 'قبول', tok: tok, height: 30, size: 9.5, onTap: () {}),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ————— ١٢) أول تشغيل —————
+class FirstRunScreen extends StatelessWidget {
+  final Tok tok;
+  final VoidCallback? onStart;
+  const FirstRunScreen({super.key, required this.tok, this.onStart});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: tok.bg,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: Column(
+        children: [
+          const Spacer(flex: 3),
+          SizedBox(
+            height: 150,
+            width: 118,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(child: CustomPaint(painter: ArchPainter(tok.gold))),
+                Icon(Icons.menu_book_rounded, size: 34, color: tok.gold),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Wordmark(tok: tok, size: 26),
+          const SizedBox(height: 10),
+          Text(
+            'منصة فيديوهات المواهب الدينية',
+            textAlign: TextAlign.center,
+            style: wt(11, color: tok.muted, h: 1.7),
+          ),
+          Text(
+            'اكتشف أجمل التلاوات والابتهالات',
+            textAlign: TextAlign.center,
+            style: wt(11, color: tok.muted, h: 1.7),
+          ),
+          Text(
+            'واستمع بمواهب مميزة في عالم الدين',
+            textAlign: TextAlign.center,
+            style: wt(11, color: tok.muted, h: 1.7),
+          ),
+          const Spacer(flex: 4),
+          WPrimaryButton(
+            label: 'ابدأ',
+            tok: tok,
+            color: tok.gold,
+            fg: const Color(0xFF141008),
+            height: 42,
+            size: 12.5,
+            onTap: onStart,
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _line(),
+              const SizedBox(width: 6),
+              WStar(size: 8, color: tok.gold, opacity: 0.8),
+              const SizedBox(width: 6),
+              _line(),
+            ],
+          ),
+          const SizedBox(height: 14),
+        ],
+      ),
+    );
+  }
+
+  Widget _line() => Container(width: 28, height: 1, color: tok.gold.withValues(alpha: 0.4));
+}
+
+// ————— شيت التعليقات —————
+class CommentsSheetUI extends StatelessWidget {
+  final Tok tok;
+  const CommentsSheetUI({super.key, required this.tok});
+
+  static const comments = <(String, String, String)>[
+    ('مريم', 'ما شاء الله، صوت جميل جداً', 'منذ ساعة'),
+    ('يوسف', 'ربنا يبارك فيك', 'منذ 3 ساعات'),
+    ('سارة', 'تلاوة خاشعة ❤', 'منذ 5 ساعات'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: tok.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border.all(color: tok.hair),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 34,
+            height: 3,
+            decoration: BoxDecoration(color: tok.hair, borderRadius: BorderRadius.circular(2)),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(Icons.close_rounded, size: 15, color: tok.muted),
+              const Spacer(),
+              Text('التعليقات', style: wt(12, color: tok.text, w: FontWeight.w700)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ...comments.map((c) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: tok.surface2),
+                      child: const Icon(Icons.person_rounded, size: 15, color: Colors.white70),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(c.$1, style: wt(10, color: tok.text, w: FontWeight.w700)),
+                              const SizedBox(width: 6),
+                              Text(c.$3, style: wt(8, color: tok.muted)),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(c.$2, style: wt(10, color: tok.text.withValues(alpha: 0.85), h: 1.6)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              )),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: tok.bg,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: tok.hair),
+            ),
+            child: Row(
+              children: [
+                Text('أضف تعليقاً...', style: wt(9.5, color: tok.muted)),
+                const Spacer(),
+                Icon(Icons.send_rounded, size: 14, color: tok.green),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
