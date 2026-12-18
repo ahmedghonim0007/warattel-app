@@ -4,7 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/login_screen.dart';
 import 'screens/shell.dart';
 import 'store.dart';
-import 'theme.dart';
+import 'theme.dart' hide Wordmark;
 import 'design/bits.dart';
 import 'design/icons.dart';
 import 'design/tokens.dart';
