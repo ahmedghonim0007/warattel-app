@@ -6,6 +6,7 @@ import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import '../design/icons.dart';
+import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
 
 /// صفحة أي شخص: بتجيب بياناته من الخادم، ولو حسابه خاص بتظهر بوابة الخصوصية.
@@ -126,7 +127,9 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
         isMe: false,
         following_: _following,
         onFollow: _toggleFollow,
-        onOpenPost: (_) {},
+        onOpenPost: (post) => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => PostViewer(app: widget.app, post: Map<String, dynamic>.from(post), tok: widget.tok),
+        )),
       ),
     );
   }

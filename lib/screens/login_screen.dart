@@ -31,12 +31,13 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _pickCountry() async {
+    final tk = tok;
     final picked = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: C.surface,
+      backgroundColor: tk.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => _CountrySheet(current: _country),
+      builder: (ctx) => _CountrySheet(current: _country, tok: tk),
     );
     if (picked != null) setState(() => _country = picked);
   }
@@ -240,8 +241,9 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 class _CountrySheet extends StatefulWidget {
+  final Tok tok;
   final String current;
-  const _CountrySheet({required this.current});
+  const _CountrySheet({super.key, required this.current, required this.tok});
 
   @override
   State<_CountrySheet> createState() => _CountrySheetState();
@@ -258,6 +260,7 @@ class _CountrySheetState extends State<_CountrySheet> {
 
   @override
   Widget build(BuildContext context) {
+    final tk = widget.tok;
     final q = _q.text.trim();
     final list = q.isEmpty ? kCountries : kCountries.where((c) => c.contains(q)).toList();
     return SizedBox(
@@ -265,7 +268,7 @@ class _CountrySheetState extends State<_CountrySheet> {
       child: Column(
         children: [
           const SizedBox(height: 10),
-          Container(width: 36, height: 3, decoration: BoxDecoration(color: C.hair, borderRadius: BorderRadius.circular(3))),
+          Container(width: 36, height: 3, decoration: BoxDecoration(color: tk.hair, borderRadius: BorderRadius.circular(3))),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
@@ -274,10 +277,10 @@ class _CountrySheetState extends State<_CountrySheet> {
               style: t(13.5),
               decoration: InputDecoration(
                 hintText: 'دوّر على بلدك',
-                hintStyle: t(13, color: C.muted),
-                prefixIcon: WIcon(WGlyph.search, size: 18, color: C.muted),
+                hintStyle: t(13, color: tk.muted),
+                prefixIcon: WIcon(WGlyph.search, size: 18, color: tk.muted),
                 filled: true,
-                fillColor: C.surface2,
+                fillColor: tk.surface2,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               ),
@@ -289,7 +292,7 @@ class _CountrySheetState extends State<_CountrySheet> {
               itemBuilder: (ctx, i) => ListTile(
                 dense: true,
                 title: Text(list[i], style: t(13.5)),
-                trailing: list[i] == widget.current ? WIcon(WGlyph.check, size: 16, color: C.gold) : null,
+                trailing: list[i] == widget.current ? WIcon(WGlyph.check, size: 16, color: tk.gold) : null,
                 onTap: () => Navigator.of(ctx).pop(list[i]),
               ),
             ),

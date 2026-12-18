@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../design/screens.dart' hide ExploreScreen;
 import '../design/tokens.dart';
 import '../store.dart';
 import '../ui/add_sheet.dart';
 import '../ui/feed_screen.dart';
 import '../ui/nav.dart';
-import 'explore_screen.dart';
-import 'more_screens.dart';
 import 'profile_screen.dart';
+import 'notifications_screen.dart';
 import 'search_screen.dart';
 import 'upload_screen.dart';
 
@@ -47,15 +45,13 @@ class _ShellState extends State<Shell> {
     final tok = tokFor(widget.app.theme, platform: Theme.of(context).brightness);
     final pages = [
       ReelsScreen(app: widget.app, tok: tok, onSearch: _openSearch),
-      ExploreScreen(app: widget.app, tok: tok),
-      NotificationsScreenUI(tok: tok),
+      NotificationsScreen(app: widget.app, tok: tok),
       ProfileScreen(app: widget.app, tok: tok, onUpload: () => _openUpload()),
     ];
     final pageIndex = switch (index) {
       0 => 0,
-      1 => 1,
-      3 => 2,
-      _ => 3,
+      2 => 1,
+      _ => 2,
     };
     return Scaffold(
       backgroundColor: tok.bg,

@@ -22,11 +22,11 @@ class AddSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF0D1310),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(top: BorderSide(color: Color(0x17FFFFFF), width: 1)),
-        boxShadow: [BoxShadow(color: Color(0x8C000000), blurRadius: 40, offset: Offset(0, -18))],
+      decoration: BoxDecoration(
+        color: tok.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        border: Border(top: BorderSide(color: tok.line2, width: 1)),
+        boxShadow: const [BoxShadow(color: Color(0x8C000000), blurRadius: 40, offset: Offset(0, -18))],
       ),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
       child: Column(
@@ -35,7 +35,7 @@ class AddSheet extends StatelessWidget {
           Container(
             width: 36,
             height: 4,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(4)),
+            decoration: BoxDecoration(color: tok.dim.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(4)),
           ),
           const SizedBox(height: 14),
           Row(
@@ -48,7 +48,7 @@ class AddSheet extends StatelessWidget {
                 child: Container(
                   width: 28,
                   height: 28,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: tok.surface2, shape: BoxShape.circle),
                   child: Center(child: Wic(Ics.close, size: 14, color: tok.muted, stroke: 2.0)),
                 ),
               ),

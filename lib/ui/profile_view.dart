@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../api.dart';
 import '../design/tokens.dart';
@@ -65,13 +66,17 @@ class ProfileView extends StatelessWidget {
             left: 0,
             right: 0,
             height: 300,
-            child: const DecoratedBox(
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: [0, 0.46, 1],
-                  colors: [Color(0xFF0C1712), Color(0xFF0A100D), Color(0xFF070A09)],
+                  stops: const [0, 0.46, 1],
+                  colors: [
+                    tok.isDark ? const Color(0xFF0C1712) : tok.surface,
+                    tok.bg,
+                    tok.bg,
+                  ],
                 ),
               ),
             ),
@@ -109,7 +114,7 @@ class ProfileView extends StatelessWidget {
                 const SizedBox(height: 18),
                 _tabs(),
                 const SizedBox(height: 4),
-                _grid(),
+                _content(),
               ],
             ),
           ),
@@ -131,10 +136,44 @@ class ProfileView extends StatelessWidget {
             }
           }),
           const Spacer(),
-          _circle(Ics.share, null),
+          _circle(Ics.share, () => _copyLink(context)),
           const SizedBox(width: 8),
-          _circle(Ics.dots, null, iconSize: 18),
+          _circle(Ics.dots, () => _menu(context), iconSize: 18),
         ],
+      ),
+    );
+  }
+
+  Future<void> _copyLink(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: 'https://ghonim-dml.pages.dev/app?a=warattel&u=$handle'));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نسخ رابط الصفحة')));
+  }
+
+  void _menu(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF0D1310),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Wic(Ics.share, size: 18, color: Colors.white),
+              title: Text('نسخ رابط الصفحة', style: wt(13.5, color: Colors.white, w: FontWeight.w500)),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _copyLink(ctx);
+              },
+            ),
+            ListTile(
+              leading: const Wic(Ics.close, size: 18, color: Colors.white54),
+              title: Text('إلغاء', style: wt(13.5, color: Colors.white54)),
+              onTap: () => Navigator.of(ctx).pop(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -146,8 +185,8 @@ class ProfileView extends StatelessWidget {
       child: Container(
         width: 32,
         height: 32,
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), shape: BoxShape.circle),
-        child: Center(child: Wic(ico, size: iconSize, color: Colors.white)),
+        decoration: BoxDecoration(color: tok.surface2, shape: BoxShape.circle),
+        child: Center(child: Wic(ico, size: iconSize, color: tok.text)),
       ),
     );
   }
@@ -205,7 +244,7 @@ class ProfileView extends StatelessWidget {
           Row(children: chips.map((c) => Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: c)).toList()),
           if (bio.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text(bio, style: wt(12.5, color: Colors.white.withValues(alpha: 0.7), h: 1.6)),
+            Text(bio, style: wt(12.5, color: tok.muted, h: 1.6)),
           ],
         ],
       ),
@@ -223,12 +262,12 @@ class ProfileView extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: on ? tok.green.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.05),
+        color: on ? tok.green.withValues(alpha: tok.isDark ? 0.12 : 0.18) : tok.surface2,
         borderRadius: BorderRadius.circular(7),
       ),
       child: Text(
         label,
-        style: wt(11, color: on ? tok.green : tok.muted, w: FontWeight.w500, h: 1.2),
+        style: wt(11, color: on ? (tok.isDark ? tok.green : const Color(0xFF0E8A63)) : tok.muted, w: FontWeight.w500, h: 1.2),
       ),
     );
   }
@@ -283,23 +322,6 @@ class ProfileView extends StatelessWidget {
               ),
             ),
           ),
-          if (!isMe) ...[
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: onMessage,
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                width: 96,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: tok.surface2,
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: tok.line2),
-                ),
-                child: Center(child: Text('رسالة', style: wt(13, color: tok.text, w: FontWeight.w500, h: 1.2))),
-              ),
-            ),
-          ],
           const SizedBox(width: 8),
           Container(
             width: 38,
@@ -329,7 +351,7 @@ class ProfileView extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: wt(12.5, color: on ? Colors.white : tok.dim, w: on ? FontWeight.w600 : FontWeight.w500, h: 1.2),
+                style: wt(12.5, color: on ? tok.text : tok.dim, w: on ? FontWeight.w600 : FontWeight.w500, h: 1.2),
               ),
               const SizedBox(height: 7),
               Container(
@@ -358,14 +380,59 @@ class ProfileView extends StatelessWidget {
 
   double _textWidth(String s) => s.length * 7.0;
 
-  Widget _grid() {
-    final list = posts.whereType<Map>().toList();
-    if (list.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(18, 40, 18, 40),
-        child: Center(child: Text('لسه مفيش فيديوهات', style: wt(12.5, color: tok.dim))),
-      );
+  Widget _content() {
+    switch (tab) {
+      case 'audio':
+        final audio = posts.whereType<Map>().where((p) {
+          final a = (p['audio'] ?? '').toString();
+          return a.contains('أذان') || a.contains('ابتهال') || a.contains('إنشاد');
+        }).toList();
+        if (audio.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(18, 40, 18, 40),
+            child: Center(child: Text('لسه مفيش صوتيات', style: wt(12.5, color: tok.dim))),
+          );
+        }
+        return _gridOf(audio);
+      case 'about':
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 40),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (bio.isNotEmpty) ...[
+                Text('نبذة', style: wt(12, color: tok.muted, w: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Text(bio, style: wt(13, color: tok.text, h: 1.7)),
+                const SizedBox(height: 18),
+              ],
+              _aboutRow('الحساب', '@$handle'),
+              if (country.isNotEmpty) _aboutRow('البلد', country),
+              if (role.isNotEmpty) _aboutRow('النوع', role),
+              _aboutRow('الفيديوهات', arCount(posts.length)),
+            ],
+          ),
+        );
+      default:
+        return _grid();
     }
+  }
+
+  Widget _aboutRow(String k, String v) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tok.hair))),
+      child: Row(
+        children: [
+          Text(k, style: wt(12.5, color: tok.muted)),
+          const Spacer(),
+          Text(v, style: wt(12.5, color: tok.text, w: FontWeight.w500)),
+        ],
+      ),
+    );
+  }
+
+  Widget _gridOf(List<Map> list) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: GridView.builder(
@@ -382,6 +449,17 @@ class ProfileView extends StatelessWidget {
         itemBuilder: (ctx, i) => _tile(list[i]),
       ),
     );
+  }
+
+  Widget _grid() {
+    final list = posts.whereType<Map>().toList();
+    if (list.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(18, 40, 18, 40),
+        child: Center(child: Text('لسه مفيش فيديوهات', style: wt(12.5, color: tok.dim))),
+      );
+    }
+    return _gridOf(list);
   }
 
   Widget _tile(Map post) {

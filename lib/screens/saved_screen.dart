@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api.dart';
+import '../design/tokens.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../util.dart';
@@ -35,9 +36,10 @@ class _SavedScreenState extends State<SavedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tk = tokFor(widget.app.theme, platform: Theme.of(context).brightness);
     final items = _items;
     return Container(
-      color: C.bg,
+      color: tk.bg,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -51,14 +53,14 @@ class _SavedScreenState extends State<SavedScreen> {
                   const Spacer(),
                   GestureDetector(
                     onTap: _load,
-                    child: WIcon(WGlyph.refresh, size: 19, color: C.muted),
+                    child: WIcon(WGlyph.refresh, size: 19, color: tk.muted),
                   ),
                 ],
               ),
             ),
             Expanded(
               child: items == null
-                  ? const Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 1.6, color: C.muted)))
+                  ? Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 1.6, color: tk.muted)))
                   : items.isEmpty
                       ? Center(
                           child: Padding(
@@ -66,14 +68,14 @@ class _SavedScreenState extends State<SavedScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                WIcon(WGlyph.bookmark, size: 34, color: C.muted.withValues(alpha: 0.8)),
+                                WIcon(WGlyph.bookmark, size: 34, color: tk.muted.withValues(alpha: 0.8)),
                                 const SizedBox(height: 16),
                                 Text('مفيش فيديوهات محفوظة', style: t(16, w: FontWeight.w600)),
                                 const SizedBox(height: 6),
                                 Text(
                                   'اضغط علامة الحفظ في أي فيديو عشان تلاقيه هنا.',
                                   textAlign: TextAlign.center,
-                                  style: t(12.5, color: C.muted, h: 1.7),
+                                  style: t(12.5, color: tk.muted, h: 1.7),
                                 ),
                               ],
                             ),
@@ -96,9 +98,9 @@ class _SavedScreenState extends State<SavedScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: C.surface,
+                                  color: tk.surface,
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: C.hair),
+                                  border: Border.all(color: tk.hair),
                                 ),
                                 child: Row(
                                   children: [
@@ -107,10 +109,10 @@ class _SavedScreenState extends State<SavedScreen> {
                                       height: 40,
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(10),
-                                        color: C.surface2,
-                                        border: Border.all(color: C.hair),
+                                        color: tk.surface2,
+                                        border: Border.all(color: tk.hair),
                                       ),
-                                      child: WIcon(WGlyph.play, size: 20, color: C.text, filled: true),
+                                      child: WIcon(WGlyph.play, size: 20, color: tk.text, filled: true),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
@@ -119,11 +121,11 @@ class _SavedScreenState extends State<SavedScreen> {
                                         children: [
                                           Text((m['title'] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: t(13.5, w: FontWeight.w500)),
                                           const SizedBox(height: 2),
-                                          Text('@' + (author['handle'] ?? '').toString(), style: t(11.5, color: C.muted)),
+                                          Text('@' + (author['handle'] ?? '').toString(), style: t(11.5, color: tk.muted)),
                                         ],
                                       ),
                                     ),
-                                    Text(arCount((m['likes'] ?? 0) as num), style: t(11, color: C.muted)),
+                                    Text(arCount((m['likes'] ?? 0) as num), style: t(11, color: tk.muted)),
                                   ],
                                 ),
                               ),

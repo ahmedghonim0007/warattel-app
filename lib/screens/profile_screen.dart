@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../design/tokens.dart';
 import '../store.dart';
+import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
 import 'more_screens.dart';
 import 'people_list_page.dart';
@@ -55,7 +56,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onBack: _openSettings,
       tab: tab,
       onTab: (k) => setState(() => tab = k),
-      onOpenPost: (_) {},
+      onOpenPost: (post) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => PostViewer(app: widget.app, post: Map<String, dynamic>.from(post), tok: widget.tok),
+      )),
     );
   }
 }

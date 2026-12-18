@@ -34,24 +34,23 @@ class WNav extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: solid
             ? null
-            : const LinearGradient(
+            : LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
-                stops: [0.55, 1],
-                colors: [Color(0xFA050807), Color(0xDB050807)],
+                stops: const [0.55, 1],
+                colors: [tok.bg.withValues(alpha: 0.98), tok.bg.withValues(alpha: 0.86)],
               ),
-        color: solid ? const Color(0xFF080C0A) : null,
-        border: const Border(top: BorderSide(color: Color(0x0FFFFFFF), width: 1)),
+        color: solid ? tok.bg : null,
+        border: Border(top: BorderSide(color: tok.hair, width: 1)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _item(0, 'فيديوهات', const _IcoOrAvatar(ico: Ics.reels)),
-          _item(1, 'استكشف', const _IcoOrAvatar(ico: Ics.compass)),
           _add(),
-          _item(3, 'الإشعارات', const _IcoOrAvatar(ico: Ics.bell)),
-          _item(4, 'حسابي', const _IcoOrAvatar(avatar: true)),
+          _item(2, 'الإشعارات', const _IcoOrAvatar(ico: Ics.bell)),
+          _item(3, 'حسابي', const _IcoOrAvatar(avatar: true)),
         ],
       ),
     );

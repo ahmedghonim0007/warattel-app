@@ -96,9 +96,17 @@ class _UploadScreenState extends State<UploadScreen> {
         setState(() => error = 'مفيش كاميرا متاحة على الجهاز');
         return;
       }
-      final path = await Navigator.of(context).push<String>(MaterialPageRoute(
+      final res = await Navigator.of(context).push<Object>(MaterialPageRoute(
         builder: (_) => CameraRecordScreen(camera: cams.first),
       ));
+      String? path;
+      if (res is String) {
+        path = res;
+      } else if (res is Map) {
+        path = res['path']?.toString();
+        final k = res['kind']?.toString();
+        if (k != null && k.isNotEmpty) kind = k;
+      }
       if (path != null) await _prepare(path);
     } catch (_) {
       setState(() => error = 'مش قادر أفتح الكاميرا — اتأكد من الأذونات');
@@ -277,7 +285,7 @@ class _UploadScreenState extends State<UploadScreen> {
             child: Container(
               width: 30,
               height: 30,
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: t.surface2, shape: BoxShape.circle),
               child: Center(child: Wic(Ics.close, size: 14, color: t.muted, stroke: 2.0)),
             ),
           ),
@@ -350,7 +358,7 @@ class _UploadScreenState extends State<UploadScreen> {
                   child: Container(
                     width: 30,
                     height: 30,
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: t.surface2, shape: BoxShape.circle),
                     child: Center(child: Wic(Ics.close, size: 14, color: t.muted, stroke: 2.0)),
                   ),
                 ),
@@ -374,8 +382,6 @@ class _UploadScreenState extends State<UploadScreen> {
               _caption(t),
               const SizedBox(height: 16),
               _kindRow(t),
-              const SizedBox(height: 16),
-              _settings(t),
               if (error != null) ...[
                 const SizedBox(height: 12),
                 Padding(
@@ -390,12 +396,12 @@ class _UploadScreenState extends State<UploadScreen> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.bottomCenter,
               end: Alignment.topCenter,
-              stops: [0.62, 1],
-              colors: [Color(0xFF070A09), Color(0xD9070A09)],
+              stops: const [0.62, 1],
+              colors: [t.bg, t.bg.withValues(alpha: 0.85)],
             ),
           ),
           child: GestureDetector(
@@ -486,15 +492,19 @@ class _UploadScreenState extends State<UploadScreen> {
               Positioned(
                 bottom: 9,
                 right: 9,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(7)),
-                  child: Row(
-                    children: [
-                      const Wic(Ics.gallery, size: 12, color: Colors.white),
-                      const SizedBox(width: 5),
-                      Text('تغيير الغلاف', style: wt(10.5, color: Colors.white, w: FontWeight.w500, h: 1.2)),
-                    ],
+                child: GestureDetector(
+                  onTap: _capture,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(7)),
+                    child: Row(
+                      children: [
+                        const Wic(Ics.gallery, size: 12, color: Colors.white),
+                        const SizedBox(width: 5),
+                        Text('تغيير الغلاف', style: wt(10.5, color: Colors.white, w: FontWeight.w500, h: 1.2)),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -930,6 +940,17 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
   String? _err;
   final List<String> _segments = [];
   String _kind = 'tilawa';
+  bool _torch = false;
+
+  Future<void> _toggleFlash() async {
+    final c = _c;
+    if (c == null) return;
+    try {
+      final next = !_torch;
+      await c.setFlashMode(next ? FlashMode.torch : FlashMode.off);
+      if (mounted) setState(() => _torch = next);
+    } catch (_) {}
+  }
   static const int maxSecs = 300;
 
   @override
@@ -1058,15 +1079,15 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
     if (_finishing) return;
     setState(() => _finishing = true);
     if (_segments.isEmpty) {
-      if (mounted) Navigator.of(context).pop<String>(null);
+      if (mounted) Navigator.of(context).pop<Object>(null);
       return;
     }
     if (_segments.length == 1) {
-      if (mounted) Navigator.of(context).pop<String>(_segments.first);
+      if (mounted) Navigator.of(context).pop<Object>({'path': _segments.first, 'kind': _kind});
       return;
     }
     final merged = await _merge();
-    if (mounted) Navigator.of(context).pop<String>(merged ?? _segments.last);
+    if (mounted) Navigator.of(context).pop<Object>({'path': merged ?? _segments.last, 'kind': _kind});
   }
 
   Future<String?> _merge() async {
@@ -1148,9 +1169,7 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
                   child: _round(32, Ics.close, 15),
                 ),
                 const Spacer(),
-                _round(32, Ics.flash, 16),
-                const SizedBox(width: 9),
-                _round(32, Ics.timer, 16),
+                GestureDetector(onTap: _toggleFlash, behavior: HitTestBehavior.opaque, child: _round(32, Ics.flash, 16, active: _torch)),
               ],
             ),
           ),
@@ -1269,15 +1288,15 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
     );
   }
 
-  Widget _round(double size, Ico ico, double iconSize, {bool filled = false}) {
+  Widget _round(double size, Ico ico, double iconSize, {bool filled = false, bool active = false}) {
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.black.withValues(alpha: filled ? 0.34 : 0.30),
+        color: active ? const Color(0xFF17C08A) : Colors.black.withValues(alpha: filled ? 0.34 : 0.30),
       ),
-      child: Center(child: Wic(ico, size: iconSize, color: Colors.white)),
+      child: Center(child: Wic(ico, size: iconSize, color: active ? const Color(0xFF04150F) : Colors.white)),
     );
   }
 

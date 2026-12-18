@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '../api.dart';
@@ -33,6 +34,7 @@ class _ReelCardState extends State<ReelCard> {
   double _pos = 0;
   double _dur = 1;
   bool _viewed = false;
+  bool _followed = false;
 
   @override
   void initState() {
@@ -84,6 +86,55 @@ class _ReelCardState extends State<ReelCard> {
       c.play();
       setState(() => _paused = false);
     }
+  }
+
+  Future<void> _follow() async {
+    final id = (_author['id'] ?? _author['handle'] ?? '').toString();
+    if (id.isEmpty) return;
+    try {
+      await Api.follow(widget.app.uid, id);
+      if (mounted) setState(() => _followed = true);
+    } catch (_) {}
+  }
+
+  Future<void> _share(Map post) async {
+    final v = (post['video'] ?? '').toString();
+    final url = v.isEmpty ? kBase : (v.startsWith('http') ? v : kBase + v);
+    await Clipboard.setData(ClipboardData(text: url));
+    try {
+      await widget.app.share(post);
+    } catch (_) {}
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نسخ رابط الفيديو')));
+    }
+  }
+
+  void _more(Map post) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF0D1310),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Wic(Ics.share, size: 18, color: Colors.white),
+              title: Text('نسخ رابط الفيديو', style: wt(13.5, color: Colors.white, w: FontWeight.w500)),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _share(post);
+              },
+            ),
+            ListTile(
+              leading: const Wic(Ics.close, size: 18, color: Colors.white54),
+              title: Text('إلغاء', style: wt(13.5, color: Colors.white54)),
+              onTap: () => Navigator.of(ctx).pop(),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Map get _author => (widget.post['author'] is Map) ? widget.post['author'] as Map : {};
@@ -294,7 +345,12 @@ class _ReelCardState extends State<ReelCard> {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Container(
+                GestureDetector(onTap: () {
+                  if (handle.isEmpty) return;
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => PersonPageScreen(app: widget.app, handle: handle, tok: widget.tok),
+                  ));
+                }, child: Container(
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
@@ -304,11 +360,14 @@ class _ReelCardState extends State<ReelCard> {
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: _avatar(),
-                ),
+                )),
+                if (!_followed)
                 Positioned(
                   bottom: -6,
                   left: 11.5,
-                  child: Container(
+                  child: GestureDetector(
+                    onTap: _follow,
+                    child: Container(
                     width: 19,
                     height: 19,
                     decoration: BoxDecoration(
@@ -317,6 +376,7 @@ class _ReelCardState extends State<ReelCard> {
                       boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 6, offset: Offset(0, 2))],
                     ),
                     child: const Center(child: Wic(Ics.plus, size: 12, color: Color(0xFF04150F), stroke: 2.6)),
+                  ),
                   ),
                 ),
               ],
@@ -341,10 +401,10 @@ class _ReelCardState extends State<ReelCard> {
             shadow,
           ),
           const SizedBox(height: 17),
-          _act(Ics.share, arCount((post['shares'] ?? 0) as num), Colors.white, () => widget.app.share(post), shadow),
+          _act(Ics.share, arCount((post['shares'] ?? 0) as num), Colors.white, () => _share(post), shadow),
           const SizedBox(height: 17),
           GestureDetector(
-            onTap: () => _openComments(post),
+            onTap: () => _more(post),
             behavior: HitTestBehavior.opaque,
             child: SizedBox(
               height: 22,

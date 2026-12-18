@@ -12,6 +12,7 @@ import 'package:warattel/screens/shell.dart';
 import 'package:warattel/screens/upload_screen.dart';
 import 'package:warattel/store.dart';
 import 'package:warattel/ui/nav.dart';
+import 'package:warattel/ui/notifications_view.dart';
 import 'package:warattel/ui/profile_view.dart';
 
 const String kImg = '/tmp/wrt/img';
@@ -172,6 +173,73 @@ void main() {
     );
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/05-upload.png'));
   });
+
+  testWidgets('07 notifications', (tester) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final items = [
+      NotifItem(
+        kind: NotifKind.comment,
+        name: 'سارة عبد الله',
+        handle: 'sara.tajweed',
+        avatar: '/av.jpg',
+        text: 'ما شاء الله، مقام البيات ده تحفة',
+        thumb: '/t0.jpg',
+        at: now - 1000 * 60 * 12,
+      ),
+      NotifItem(
+        kind: NotifKind.like,
+        name: 'محمود الشيخ',
+        handle: 'mahmoud.sheikh',
+        avatar: '/av.jpg',
+        thumb: '/t1.jpg',
+        at: now - 1000 * 60 * 60 * 3,
+      ),
+      NotifItem(
+        kind: NotifKind.follow,
+        name: 'يوسف القارئ',
+        handle: 'youssef.qari',
+        avatar: '',
+        at: now - 1000 * 60 * 60 * 26,
+      ),
+    ];
+    await _pump(
+      tester,
+      Scaffold(
+        backgroundColor: tokGreen.bg,
+        body: NotificationsView(tok: tokGreen, items: items),
+        bottomNavigationBar: WNav(tok: tokGreen, index: 2, onAdd: () {}, onTap: (_) {}),
+      ),
+    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/07-notifications.png'));
+  });
+
+  for (final th in [('light', tokLight), ('dark', tokDark), ('green', tokGreen)]) {
+    testWidgets('08 theme ${th.$1}', (tester) async {
+      final app = _app();
+      final tk = th.$2;
+      await _pump(
+        tester,
+        Scaffold(
+          backgroundColor: tk.bg,
+          body: ProfileView(
+            tok: tk,
+            name: 'عبد الرحمن الحسيني',
+            handle: 'abdulrahman.qari',
+            bio: 'تلاوات ومقامات · بيات وصبا · المسجد الأزهر',
+            country: 'القاهرة',
+            avatar: '/av.jpg',
+            followers: 184200,
+            following: 126,
+            likes: 1400000,
+            posts: app.myPosts,
+            isMe: false,
+          ),
+          bottomNavigationBar: WNav(tok: tk, index: 3, onAdd: () {}, onTap: (_) {}, solid: true),
+        ),
+      );
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/08-theme-${th.$1}.png'));
+    });
+  }
 
   testWidgets('06 bar', (tester) async {
     await _pump(
