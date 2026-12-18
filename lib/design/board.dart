@@ -90,7 +90,7 @@ class TalentFull extends StatelessWidget {
   }
 }
 
-/// شيت التعليقات فوق شاشة الفيديوهات.
+/// قائمة التعليقات — صفحة كاملة.
 class CommentsFull extends StatelessWidget {
   const CommentsFull({super.key});
 
@@ -103,12 +103,23 @@ class CommentsFull extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           FeedScreen(tok: tokGreen, bottomIndex: 0),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: CommentsSheetUI(tok: tokGreen),
-          ),
+          CommentsScreenUI(tok: tokGreen),
         ],
       ),
+    );
+  }
+}
+
+/// صفحة شخص من التعليقات.
+class PersonFull extends StatelessWidget {
+  const PersonFull({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 390,
+      height: 844,
+      child: PersonPage(tok: tokLight, bottomIndex: 1),
     );
   }
 }

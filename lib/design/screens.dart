@@ -1775,91 +1775,391 @@ class FirstRunScreen extends StatelessWidget {
   Widget _line() => Container(width: 28, height: 1, color: tok.gold.withValues(alpha: 0.4));
 }
 
-// ————— شيت التعليقات —————
-class CommentsSheetUI extends StatelessWidget {
-  final Tok tok;
-  const CommentsSheetUI({super.key, required this.tok});
+// ————— قائمة التعليقات — صفحة كاملة —————
+class CommentItemData {
+  final String name;
+  final String time;
+  final String text;
+  final String likes;
+  const CommentItemData(this.name, this.time, this.text, this.likes);
+}
 
-  static const comments = <(String, String, String)>[
-    ('مريم', 'ما شاء الله، صوت جميل جداً', 'منذ ساعة'),
-    ('يوسف', 'ربنا يبارك فيك', 'منذ 3 ساعات'),
-    ('سارة', 'تلاوة خاشعة ❤', 'منذ 5 ساعات'),
-  ];
+const demoComments = <CommentItemData>[
+  CommentItemData('مريم', 'منذ ساعة', 'ما شاء الله، صوت جميل جداً', '24'),
+  CommentItemData('يوسف', 'منذ 3 ساعات', 'ربنا يبارك فيك', '18'),
+  CommentItemData('سارة', 'منذ 5 ساعات', 'تلاوة خاشعة ❤', '12'),
+  CommentItemData('عبد الله', 'منذ 7 ساعات', 'اللهم بارك، أبدعت', '9'),
+  CommentItemData('نور', 'منذ 9 ساعات', 'في انتظار المزيد', '6'),
+];
+
+class CommentsScreenUI extends StatelessWidget {
+  final Tok tok;
+  final List<CommentItemData> comments;
+  final int count;
+  final void Function(int)? onPerson;
+  final VoidCallback? onBack;
+  const CommentsScreenUI({
+    super.key,
+    required this.tok,
+    this.comments = demoComments,
+    this.count = 128,
+    this.onPerson,
+    this.onBack,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: tok.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border.all(color: tok.hair),
-      ),
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+      color: tok.bg,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 34,
-            height: 3,
-            decoration: BoxDecoration(color: tok.hair, borderRadius: BorderRadius.circular(2)),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Icon(Icons.close_rounded, size: 15, color: tok.muted),
-              const Spacer(),
-              Text('التعليقات', style: wt(12, color: tok.text, w: FontWeight.w700)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ...comments.map((c) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: tok.surface2),
-                      child: const Icon(Icons.person_rounded, size: 15, color: Colors.white70),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(c.$1, style: wt(10, color: tok.text, w: FontWeight.w700)),
-                              const SizedBox(width: 6),
-                              Text(c.$3, style: wt(8, color: tok.muted)),
-                            ],
-                          ),
-                          const SizedBox(height: 2),
-                          Text(c.$2, style: wt(10, color: tok.text.withValues(alpha: 0.85), h: 1.6)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              )),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              color: tok.bg,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: tok.hair),
-            ),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tok.hair))),
             child: Row(
               children: [
-                Text('أضف تعليقاً...', style: wt(9.5, color: tok.muted)),
+                GestureDetector(
+                  onTap: onBack,
+                  behavior: HitTestBehavior.opaque,
+                  child: Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+                ),
                 const Spacer(),
-                Icon(Icons.send_rounded, size: 14, color: tok.green),
+                Text('التعليقات', style: wt(13, color: tok.text, w: FontWeight.w700)),
+                const SizedBox(width: 5),
+                Text('($count)', style: wt(10, color: tok.muted)),
               ],
+            ),
+          ),
+          Expanded(
+            child: comments.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: EmptyState(
+                      tok: tok,
+                      icon: Icons.mode_comment_outlined,
+                      title: 'لسه مفيش تعليقات',
+                      subtitle: 'كن أول واحد يعلّق على الفيديو',
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                    itemCount: comments.length,
+                    separatorBuilder: (_, __) => Divider(color: tok.hair, height: 18),
+                    itemBuilder: (_, i) {
+                      final c = comments[i];
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onPerson?.call(i),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: tok.surface2,
+                                border: Border.all(color: tok.hair),
+                              ),
+                              child: const Icon(Icons.person_rounded, size: 17, color: Colors.white70),
+                            ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(c.name, style: wt(10.5, color: tok.text, w: FontWeight.w700)),
+                                      const SizedBox(width: 6),
+                                      Text(c.time, style: wt(8.5, color: tok.muted)),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(c.text, style: wt(10.5, color: tok.text.withValues(alpha: 0.85), h: 1.6)),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Column(
+                              children: [
+                                Icon(Icons.favorite_border_rounded, size: 14, color: tok.muted),
+                                const SizedBox(height: 2),
+                                Text(c.likes, style: wt(8.5, color: tok.muted)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+            decoration: BoxDecoration(
+              color: tok.bg,
+              border: Border(top: BorderSide(color: tok.hair)),
+            ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: tok.surface,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: tok.hair),
+              ),
+              child: Row(
+                children: [
+                  Text('أضف تعليقاً...', style: wt(10, color: tok.muted)),
+                  const Spacer(),
+                  Icon(Icons.send_rounded, size: 15, color: tok.green),
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+// ————— صفحة أي شخص — بنفس لغة صفحة الموهبة —————
+class PersonPage extends StatelessWidget {
+  final Tok tok;
+  final String name;
+  final String handle;
+  final String bio;
+  final String country;
+  final String chip;
+  final String followers;
+  final String likes;
+  final String videos;
+  final bool hasVideos;
+  final VoidCallback? onBack;
+  final VoidCallback? onFollow;
+  final void Function(int)? onBottom;
+  final int bottomIndex;
+  const PersonPage({
+    super.key,
+    required this.tok,
+    this.name = 'مريم',
+    this.handle = '@maryam',
+    this.bio = 'مستمتعة بالتلاوات والابتهالات • أسأل الله أن ينفع بما نسمع',
+    this.country = 'مصر',
+    this.chip = 'متابعة تلاوات',
+    this.followers = '1.2K',
+    this.likes = '8.4K',
+    this.videos = '6',
+    this.hasVideos = true,
+    this.onBack,
+    this.onFollow,
+    this.onBottom,
+    this.bottomIndex = 1,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: tok.bg,
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                SizedBox(
+                  height: 88,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Container(color: tok.cover),
+                      CoverPattern(tok: tok),
+                      Positioned(
+                        top: 8,
+                        right: 10,
+                        left: 10,
+                        child: Row(
+                          children: [
+                            GestureDetector(
+                              onTap: onBack,
+                              behavior: HitTestBehavior.opaque,
+                              child: Icon(Icons.arrow_forward_rounded, size: 17, color: tok.text),
+                            ),
+                            const Spacer(),
+                            Text('الصفحة الشخصية', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
+                            const Spacer(),
+                            Icon(Icons.ios_share_rounded, size: 16, color: tok.text),
+                            const SizedBox(width: 10),
+                            Icon(Icons.more_horiz_rounded, size: 17, color: tok.text),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Transform.translate(
+                  offset: const Offset(0, -26),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 62,
+                        height: 62,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: tok.surface2,
+                          border: Border.all(color: tok.bg, width: 3),
+                        ),
+                        child: const Icon(Icons.person_rounded, size: 34, color: Colors.black26),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(name, style: wt(13, color: tok.text, w: FontWeight.w700)),
+                          const SizedBox(width: 4),
+                          Verified(size: 13, color: tok.green),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(handle, style: wt(9.5, color: tok.muted)),
+                      const SizedBox(height: 8),
+                      WChip(label: chip, tok: tok, tone: ChipTone.green, icon: Icons.menu_book_rounded, size: 9.5),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(country, style: wt(10, color: tok.muted)),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.flag_rounded, size: 11, color: Color(0xFFC8102E)),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Row(
+                          children: [
+                            _stat(videos, 'مقطع'),
+                            _sep(),
+                            _stat(likes, 'إعجاب'),
+                            _sep(),
+                            _stat(followers, 'متابع'),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        child: Text(
+                          bio,
+                          textAlign: TextAlign.center,
+                          style: wt(10, color: tok.muted, h: 1.7),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: WPrimaryButton(
+                                label: 'متابعة',
+                                tok: tok,
+                                color: tok.green,
+                                height: 36,
+                                size: 11,
+                                onTap: onFollow,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: WPrimaryButton(
+                                label: 'رسالة',
+                                tok: tok,
+                                icon: Icons.mail_outline_rounded,
+                                outline: true,
+                                height: 36,
+                                size: 10.5,
+                                onTap: () {},
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(color: tok.hair),
+                              ),
+                              child: Icon(Icons.mic_none_rounded, size: 15, color: tok.text),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      if (!hasVideos)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: EmptyState(
+                            tok: tok,
+                            icon: Icons.videocam_off_outlined,
+                            title: 'لسه مفيش فيديوهات',
+                            subtitle: 'المستخدم ده لسه ما نزّلش حاجة',
+                          ),
+                        )
+                      else
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: GridView.count(
+                            crossAxisCount: 3,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            crossAxisSpacing: 5,
+                            mainAxisSpacing: 5,
+                            childAspectRatio: 0.72,
+                            children: demoVideos
+                                .take(3)
+                                .map((v) => ClipRRect(
+                                      borderRadius: BorderRadius.circular(7),
+                                      child: Stack(
+                                        fit: StackFit.expand,
+                                        children: [
+                                          PhotoStandIn(tok: tok, seed: 0.5),
+                                          Positioned(
+                                            bottom: 3,
+                                            right: 4,
+                                            child: Row(
+                                              children: [
+                                                const Icon(Icons.play_arrow_rounded, size: 9, color: Colors.white),
+                                                Text(v.views, style: wt(7.5, color: Colors.white, w: FontWeight.w700)),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ))
+                                .toList(),
+                          ),
+                        ),
+                      const SizedBox(height: 10),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          WBottomBar(tok: tok, index: bottomIndex, onTap: (i) => onBottom?.call(i)),
+        ],
+      ),
+    );
+  }
+
+  Widget _stat(String v, String l) => Expanded(
+        child: Column(
+          children: [
+            Text(v, style: wt(12, color: tok.text, w: FontWeight.w700)),
+            Text(l, style: wt(9, color: tok.muted)),
+          ],
+        ),
+      );
+
+  Widget _sep() => Container(width: 1, height: 20, color: tok.hair);
 }
