@@ -3,10 +3,9 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
-
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 
@@ -30,19 +29,19 @@ class _UploadScreenState extends State<UploadScreen> {
   int durationSec = 0;
   List<int> thumb = [];
   double skin = 0;
-  VideoPlayerController? _vc;
-  final GlobalKey _boundKey = GlobalKey();
-  bool _capturing = false;
   String? error;
 
   final _title = TextEditingController();
   final _desc = TextEditingController();
   final _tags = TextEditingController();
-  String kind = 'tilawa';
 
   String status = '';
   List<String> reasons = [];
   String progress = '';
+
+  VideoPlayerController? _vc;
+  final GlobalKey _boundKey = GlobalKey();
+  bool _capturing = false;
 
   @override
   void dispose() {
@@ -64,8 +63,8 @@ class _UploadScreenState extends State<UploadScreen> {
         builder: (_) => CameraRecordScreen(camera: cams.first),
       ));
       if (path != null) await _prepare(path);
-    } catch (e) {
-      setState(() => error = 'مش قادر أفتح الكاميرا: تأكد من إذن الكاميرا والميكروفون');
+    } catch (_) {
+      setState(() => error = 'مش قادر أفتح الكاميرا — اتأكد من الأذونات');
     }
   }
 
@@ -73,7 +72,7 @@ class _UploadScreenState extends State<UploadScreen> {
     try {
       final f = await ImagePicker().pickVideo(source: ImageSource.gallery);
       if (f != null) await _prepare(f.path);
-    } catch (e) {
+    } catch (_) {
       setState(() => error = 'مش قادر أفتح المعرض');
     }
   }
@@ -81,29 +80,24 @@ class _UploadScreenState extends State<UploadScreen> {
   Future<void> _prepare(String path) async {
     setState(() {
       error = null;
-      progress = 'بنجهّز المقطع…';
+      progress = 'بنجهّز الفيديو…';
     });
     final f = File(path);
     final size = await f.length();
     if (size > 24 * 1024 * 1024) {
       setState(() {
-        error = 'المقطع حجمه أكبر من ٢٤ ميجا. اختار مقطع أقصر أو جودة أقل.';
+        error = 'الفيديو أكبر من ٢٤ ميجا. اختار فيديو أقصر.';
         progress = '';
       });
       return;
     }
     var dur = 0;
     try {
-      final c = VideoPlayerController.file(f);
-      await c.initialize();
-      dur = c.value.duration.inSeconds;
-      await c.dispose();
-    } catch (_) {}
-    try {
       await _vc?.dispose();
-      final vc = VideoPlayerController.file(File(path));
+      final vc = VideoPlayerController.file(f);
       await vc.initialize();
       _vc = vc;
+      dur = vc.value.duration.inSeconds;
     } catch (_) {
       _vc = null;
     }
@@ -124,12 +118,10 @@ class _UploadScreenState extends State<UploadScreen> {
     try {
       final vc = _vc;
       if (vc != null && vc.value.isInitialized) {
-        final target = vc.value.duration.inMilliseconds > 1200
-            ? const Duration(milliseconds: 900)
-            : Duration.zero;
+        final target = vc.value.duration.inMilliseconds > 1200 ? const Duration(milliseconds: 900) : Duration.zero;
         await vc.seekTo(target);
         await vc.pause();
-        await Future.delayed(const Duration(milliseconds: 420));
+        await Future.delayed(const Duration(milliseconds: 400));
       }
       final ctx = _boundKey.currentContext;
       if (ctx == null) return;
@@ -169,7 +161,7 @@ class _UploadScreenState extends State<UploadScreen> {
         title: _title.text.trim(),
         desc: _desc.text.trim(),
         tags: _tags.text.trim(),
-        kind: kind,
+        kind: 'tilawa',
         durationSec: durationSec,
         thumbBytes: thumb,
         audioB64: (audio['b64'] ?? '').toString(),
@@ -198,89 +190,73 @@ class _UploadScreenState extends State<UploadScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: C.bg0,
+      backgroundColor: C.bg,
       appBar: AppBar(
-        backgroundColor: C.bg0,
+        backgroundColor: C.bg,
         elevation: 0,
-        title: Text(
-          step == 'pick' ? 'ارفع موهبتك' : (step == 'meta' ? 'تفاصيل المقطع' : 'فحص المقطع'),
-          style: taj(16, w: FontWeight.w700),
-        ),
-        iconTheme: const IconThemeData(color: C.goldLite),
+        title: Text(step == 'meta' ? 'تفاصيل الفيديو' : (step == 'pick' ? 'ارفع فيديو' : 'فحص الفيديو'), style: t(15, w: FontWeight.w600)),
+        iconTheme: const IconThemeData(color: C.text, size: 20),
       ),
-      body: Container(
-        decoration: const BoxDecoration(gradient: kBgGrad),
-        child: SafeArea(
-          top: false,
-          child: switch (step) {
-            'meta' => _meta(),
-            'checking' => _checking(),
-            'result' => _result(),
-            _ => _pick(),
-          },
-        ),
+      body: SafeArea(
+        top: false,
+        child: switch (step) {
+          'meta' => _meta(),
+          'checking' => _checking(),
+          'result' => _result(),
+          _ => _pick(),
+        },
       ),
     );
   }
 
   Widget _pick() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _card(
-            icon: Icons.videocam_rounded,
-            title: 'سجّل من الكاميرا',
-            sub: 'أقصى مدة ٥ دقائق',
-            onTap: _pickCamera,
-          ),
-          const SizedBox(height: 14),
-          _card(
-            icon: Icons.file_upload_outlined,
-            title: 'اختار من المعرض',
-            sub: 'أي مدة لحد ٢٤ ميجا',
-            onTap: _pickGallery,
-          ),
+          _row(Icons.videocam_outlined, 'سجّل من الكاميرا', 'أقصى مدة ٥ دقائق', _pickCamera),
+          const SizedBox(height: 10),
+          _row(Icons.photo_library_outlined, 'اختار من المعرض', 'أي مدة لحد ٢٤ ميجا', _pickGallery),
           const SizedBox(height: 18),
           Text(
-            'هنفحص المقطع قبل النشر: كلام غير مناسب، موسيقى أو أغاني، ومشاهد غير محتشمة. المقاطع اللي مش واضحة بتروح للمراجعة ومبتنشرش لوحدها.',
-            style: taj(11.5, color: C.muted, h: 1.7),
+            'هنفحص الفيديو قبل النشر: كلام غير مناسب، موسيقى أو أغاني، ومشاهد غير محتشمة. الفيديوهات اللي مش واضحة بتروح للمراجعة.',
+            style: t(11.5, color: C.muted, h: 1.7),
           ),
           if (error != null) ...[
             const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0x33FF6B6B),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0x55FF6B6B)),
-              ),
-              child: Text(error!, style: taj(12, color: const Color(0xFFFFD9D9))),
-            ),
+            Text(error!, style: t(12, color: C.danger)),
           ],
         ],
       ),
     );
   }
 
-  Widget _card({required IconData icon, required String title, required String sub, required VoidCallback onTap}) {
+  Widget _row(IconData icon, String title, String sub, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 18),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: C.gold.withValues(alpha: 0.05),
-          border: Border.all(color: C.gold.withValues(alpha: 0.42), width: 1.2),
+          color: C.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: C.hair),
         ),
-        child: Column(
+        child: Row(
           children: [
-            Icon(icon, size: 30, color: C.goldLite),
-            const SizedBox(height: 10),
-            Text(title, style: taj(15, w: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(sub, style: taj(11.5, color: C.muted)),
+            Icon(icon, size: 22, color: C.text.withValues(alpha: 0.9)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: t(14, w: FontWeight.w500)),
+                  const SizedBox(height: 3),
+                  Text(sub, style: t(11.5, color: C.muted)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_left_rounded, size: 18, color: C.muted.withValues(alpha: 0.7)),
           ],
         ),
       ),
@@ -295,13 +271,13 @@ class _UploadScreenState extends State<UploadScreen> {
         children: [
           if (_vc != null && _vc!.value.isInitialized)
             ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
               child: Stack(
                 children: [
                   RepaintBoundary(
                     key: _boundKey,
                     child: SizedBox(
-                      height: 190,
+                      height: 200,
                       width: double.infinity,
                       child: FittedBox(
                         fit: BoxFit.cover,
@@ -319,51 +295,24 @@ class _UploadScreenState extends State<UploadScreen> {
                     left: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
-                      child: Text(clock(durationSec), style: taj(10.5, color: Colors.white)),
+                      decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
+                      child: Text(clock(durationSec), style: t(10.5, color: Colors.white)),
                     ),
                   ),
                 ],
               ),
             ),
           const SizedBox(height: 16),
-          TextField(
-            controller: _title,
-            maxLength: 80,
-            style: taj(14, color: C.cream),
-            decoration: _deco('عنوان المقطع — مثال: تلاوة سورة الرحمن'),
-          ),
-          const SizedBox(height: 4),
-          TextField(
-            controller: _desc,
-            maxLines: 3,
-            maxLength: 240,
-            style: taj(13.5, color: C.cream),
-            decoration: _deco('وصف قصير (اختياري)'),
-          ),
-          TextField(
-            controller: _tags,
-            style: taj(13.5, color: C.cream),
-            decoration: _deco('هاشتاجات — مثال: تلاوة قرآن رحمن'),
-          ),
-          const SizedBox(height: 14),
-          Text('نوع المقطع', style: taj(12.5, color: C.goldLite, w: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              _kindChip('تلاوة', 'tilawa'),
-              _kindChip('ابتهال', 'ibtihal'),
-              _kindChip('أذان', 'adhan'),
-            ],
-          ),
+          TextField(controller: _title, maxLength: 80, style: t(14), decoration: _deco('العنوان')),
+          TextField(controller: _desc, maxLines: 3, maxLength: 240, style: t(13.5), decoration: _deco('الوصف (اختياري)')),
+          TextField(controller: _tags, style: t(13.5), decoration: _deco('هاشتاجات (اختياري)')),
           if (error != null) ...[
-            const SizedBox(height: 12),
-            Text(error!, style: taj(12, color: const Color(0xFFFFB4B4))),
+            const SizedBox(height: 10),
+            Text(error!, style: t(12, color: C.danger)),
           ],
-          const SizedBox(height: 20),
-          GoldButton(label: 'انشر المقطع', icon: Icons.publish_rounded, expand: true, height: 52, onTap: _publish),
-          const SizedBox(height: 10),
+          const SizedBox(height: 18),
+          PrimaryButton(label: 'انشر', expand: true, onTap: _publish),
+          const SizedBox(height: 8),
           Center(
             child: TextButton(
               onPressed: () => setState(() {
@@ -372,7 +321,7 @@ class _UploadScreenState extends State<UploadScreen> {
                 thumb = [];
                 error = null;
               }),
-              child: Text('اختار مقطع تاني', style: taj(12, color: C.muted)),
+              child: Text('اختار فيديو تاني', style: t(12, color: C.muted)),
             ),
           ),
         ],
@@ -380,40 +329,14 @@ class _UploadScreenState extends State<UploadScreen> {
     );
   }
 
-  Widget _kindChip(String label, String key) {
-    final active = kind == key;
-    return GestureDetector(
-      onTap: () => setState(() => kind = key),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: active ? kGoldGrad : null,
-          color: active ? null : Colors.white.withValues(alpha: 0.05),
-          border: Border.all(color: C.gold.withValues(alpha: active ? 0.9 : 0.3)),
-        ),
-        child: Text(
-          label,
-          style: taj(12.5, color: active ? const Color(0xFF1A1508) : C.goldLite, w: FontWeight.w700),
-        ),
-      ),
-    );
-  }
-
   InputDecoration _deco(String hint) => InputDecoration(
         hintText: hint,
-        hintStyle: taj(12.5, color: C.muted.withValues(alpha: 0.85)),
+        hintStyle: t(12.5, color: C.muted),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.04),
+        fillColor: C.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: C.gold.withValues(alpha: 0.2)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: C.gold.withValues(alpha: 0.65)),
-        ),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: C.hair)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: C.gold.withValues(alpha: 0.45))),
       );
 
   Widget _checking() {
@@ -421,18 +344,11 @@ class _UploadScreenState extends State<UploadScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(
-            width: 54,
-            height: 54,
-            child: CircularProgressIndicator(strokeWidth: 2.5, color: C.gold),
-          ),
-          const SizedBox(height: 22),
-          Text(progress.isEmpty ? 'جاري فحص الفيديو…' : progress, style: amiri(20)),
-          const SizedBox(height: 8),
-          Text(
-            'بنتأكد من الصوت والكلام والمشهد قبل النشر',
-            style: taj(12, color: C.muted),
-          ),
+          const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 1.8, color: C.muted)),
+          const SizedBox(height: 20),
+          Text(progress.isEmpty ? 'جاري فحص الفيديو…' : progress, style: t(14, w: FontWeight.w500)),
+          const SizedBox(height: 6),
+          Text('بنتأكد من الصوت والكلام والمشهد', style: t(12, color: C.muted)),
         ],
       ),
     );
@@ -441,53 +357,37 @@ class _UploadScreenState extends State<UploadScreen> {
   Widget _result() {
     final approved = status == 'approved';
     final pending = status == 'pending';
-    final icon = approved ? Icons.verified_rounded : (pending ? Icons.hourglass_top_rounded : Icons.close_rounded);
-    final color = approved ? C.goldLite : (pending ? const Color(0xFFE9C46A) : const Color(0xFFFF8A8A));
-    final title = approved ? 'تم الفحص بنجاح' : (pending ? 'المقطع في المراجعة' : 'الفيديو عليه مشكلة');
+    final icon = approved ? Icons.check_rounded : (pending ? Icons.schedule_rounded : Icons.close_rounded);
+    final color = approved ? const Color(0xFF7FBF9B) : (pending ? C.goldSoft : C.danger);
+    final title = approved ? 'تم الفحص بنجاح' : (pending ? 'الفيديو في المراجعة' : 'الفيديو عليه مشكلة');
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 40, 22, 30),
+      padding: const EdgeInsets.fromLTRB(24, 40, 24, 30),
       child: Column(
         children: [
           Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color.withValues(alpha: 0.1),
-              border: Border.all(color: color.withValues(alpha: 0.6), width: 1.4),
-            ),
-            child: Icon(icon, size: 42, color: color),
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color.withValues(alpha: 0.5))),
+            child: Icon(icon, size: 32, color: color),
           ),
           const SizedBox(height: 20),
-          Text(title, style: amiri(24), textAlign: TextAlign.center),
+          Text(title, style: t(18, w: FontWeight.w600)),
           const SizedBox(height: 12),
           ...reasons.map((r) => Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text('• ' + r, textAlign: TextAlign.center, style: taj(12.5, color: C.muted, h: 1.6)),
+                child: Text(r, textAlign: TextAlign.center, style: t(12.5, color: C.muted, h: 1.6)),
               )),
-          const SizedBox(height: 24),
-          if (approved)
-            GoldButton(
-              label: 'شوف مقطعي',
-              icon: Icons.play_arrow_rounded,
-              expand: true,
-              onTap: () => Navigator.of(context).pop(),
-            )
-          else
-            GoldButton(
-              label: 'رجوع',
-              expand: true,
-              onTap: () => Navigator.of(context).pop(),
-            ),
+          const SizedBox(height: 22),
+          PrimaryButton(label: approved ? 'تم' : 'رجوع', expand: true, onTap: () => Navigator.of(context).pop()),
           if (!approved) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             TextButton(
               onPressed: () => setState(() {
                 step = 'meta';
                 reasons = [];
                 status = '';
               }),
-              child: Text(pending ? 'تمام، هستنى المراجعة' : 'أعد المحاولة بمقطع تاني', style: taj(12, color: C.muted)),
+              child: Text('جرّب فيديو تاني', style: t(12, color: C.muted)),
             ),
           ],
         ],
@@ -525,7 +425,7 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
     try {
       await c.initialize();
       if (mounted) setState(() => _ready = true);
-    } catch (e) {
+    } catch (_) {
       if (mounted) setState(() => _err = 'مش قادر أشغّل الكاميرا — اتأكد من الأذونات');
     }
   }
@@ -583,58 +483,47 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
           else
             Center(
               child: _err != null
-                  ? Text(_err!, style: taj(13, color: C.cream))
-                  : const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: C.gold)),
+                  ? Text(_err!, style: t(13))
+                  : const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.6, color: C.muted)),
             ),
           SafeArea(
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   child: Row(
                     children: [
                       GestureDetector(
                         onTap: () => Navigator.of(context).pop(),
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black45),
-                          child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
-                        ),
+                        child: const Icon(Icons.close_rounded, color: Colors.white, size: 22),
                       ),
                       const Spacer(),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: Colors.black54,
+                          color: Colors.black45,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: _recording ? const Color(0xFFFF6B6B) : C.gold.withValues(alpha: 0.5)),
+                          border: Border.all(color: _recording ? const Color(0xFFFF6B6B) : Colors.white24),
                         ),
-                        child: Text(
-                          '${clock(_secs)} / ${clock(maxSecs)}',
-                          style: taj(12.5, color: Colors.white, w: FontWeight.w700),
-                        ),
+                        child: Text('${clock(_secs)} / ${clock(maxSecs)}', style: t(12, w: FontWeight.w600)),
                       ),
                     ],
                   ),
                 ),
                 const Spacer(),
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 26),
+                  padding: const EdgeInsets.only(bottom: 30),
                   child: GestureDetector(
                     onTap: _toggle,
                     child: Container(
-                      width: 74,
-                      height: 74,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 3),
-                      ),
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2.5)),
                       child: Center(
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 180),
-                          width: _recording ? 28 : 60,
-                          height: _recording ? 28 : 60,
+                          width: _recording ? 26 : 54,
+                          height: _recording ? 26 : 54,
                           decoration: BoxDecoration(
                             color: _recording ? const Color(0xFFFF4D4D) : Colors.white,
                             borderRadius: BorderRadius.circular(_recording ? 6 : 40),

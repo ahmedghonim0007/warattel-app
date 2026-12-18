@@ -8,119 +8,98 @@ class HomeScreen extends StatelessWidget {
   final AppState app;
   final VoidCallback onUpload;
   final VoidCallback onExplore;
-  const HomeScreen({super.key, required this.app, required this.onUpload, required this.onExplore});
+  final VoidCallback onSearch;
+  final VoidCallback onLive;
+  const HomeScreen({
+    super.key,
+    required this.app,
+    required this.onUpload,
+    required this.onExplore,
+    required this.onSearch,
+    required this.onLive,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(gradient: kBgGrad),
+      color: C.bg,
       child: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            _Header(app: app, onExplore: onExplore),
-            Expanded(child: _Body(app: app, onUpload: onUpload, onExplore: onExplore)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 12, 10),
+              child: Row(
+                children: [
+                  const Wordmark(size: 24),
+                  const Spacer(),
+                  _icon(Icons.search_rounded, onSearch),
+                  const SizedBox(width: 4),
+                  _icon(Icons.sensors_rounded, onLive),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Row(
+                children: [
+                  _seg('فيديوهات', 'foryou'),
+                  const SizedBox(width: 8),
+                  _seg('متابعة', 'following'),
+                  const Spacer(),
+                  if (app.posts.isNotEmpty)
+                    Text('${app.posts.length}', style: t(12, color: C.muted)),
+                ],
+              ),
+            ),
+            Expanded(child: _body(context)),
           ],
         ),
       ),
     );
   }
-}
 
-class _Header extends StatelessWidget {
-  final AppState app;
-  final VoidCallback onExplore;
-  const _Header({required this.app, required this.onExplore});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              const Emblem(size: 30),
-              const SizedBox(width: 8),
-              const GoldText('ورتّل', size: 27),
-              const Spacer(),
-              _tab('لك', 'foryou'),
-              const SizedBox(width: 18),
-              _tab('متابعة', 'following'),
-              const Spacer(),
-              _iconBtn(Icons.sensors_rounded, 'مباشر', () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('البث المباشر قريباً على ورتّل'), duration: Duration(seconds: 2)),
-                );
-              }),
-              const SizedBox(width: 4),
-              _iconBtn(Icons.search_rounded, 'بحث', onExplore),
-            ],
-          ),
-          const SizedBox(height: 10),
-          const Ornament(),
-        ],
-      ),
-    );
-  }
-
-  Widget _tab(String label, String key) {
-    final active = app.tab == key;
-    return GestureDetector(
-      onTap: () => app.setTab(key),
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 200),
-            style: taj(14.5, color: active ? C.goldLite : C.muted.withValues(alpha: 0.8), w: active ? FontWeight.w700 : FontWeight.w500),
-            child: Text(label),
-          ),
-          const SizedBox(height: 5),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 240),
-            height: 2.5,
-            width: active ? 22 : 0,
-            decoration: BoxDecoration(gradient: kGoldGrad, borderRadius: BorderRadius.circular(3)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _iconBtn(IconData icon, String label, VoidCallback onTap) {
+  Widget _icon(IconData icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 20, color: C.goldLite.withValues(alpha: 0.92)),
-            const SizedBox(height: 2),
-            Text(label, style: taj(8.5, color: C.muted.withValues(alpha: 0.9))),
-          ],
+      child: SizedBox(
+        width: 42,
+        height: 42,
+        child: Icon(icon, size: 21, color: C.text.withValues(alpha: 0.86)),
+      ),
+    );
+  }
+
+  Widget _seg(String label, String key) {
+    final active = app.tab == key;
+    return GestureDetector(
+      onTap: () => app.setTab(key),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: active ? C.surface2 : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: active ? C.hair : Colors.transparent),
+        ),
+        child: Text(
+          label,
+          style: t(13, color: active ? C.text : C.muted, w: active ? FontWeight.w600 : FontWeight.w400),
         ),
       ),
     );
   }
-}
 
-class _Body extends StatelessWidget {
-  final AppState app;
-  final VoidCallback onUpload;
-  final VoidCallback onExplore;
-  const _Body({required this.app, required this.onUpload, required this.onExplore});
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _body(BuildContext context) {
     if (app.loading && app.posts.isEmpty) {
-      return const Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: C.gold)));
+      return const Center(
+        child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.8, color: C.muted)),
+      );
     }
     if (app.posts.isEmpty) {
-      return _EmptyReels(tab: app.tab, onUpload: onUpload, onExplore: onExplore, error: app.error, onRetry: app.refreshFeed);
+      return _Empty(onUpload: onUpload, onExplore: onExplore, following: app.tab == 'following', onRetry: app.refreshFeed);
     }
     return PageView.builder(
       scrollDirection: Axis.vertical,
@@ -134,72 +113,51 @@ class _Body extends StatelessWidget {
   }
 }
 
-class _EmptyReels extends StatelessWidget {
-  final String tab;
+class _Empty extends StatelessWidget {
   final VoidCallback onUpload;
   final VoidCallback onExplore;
-  final String? error;
+  final bool following;
   final Future<void> Function() onRetry;
-  const _EmptyReels({
-    required this.tab,
-    required this.onUpload,
-    required this.onExplore,
-    required this.error,
-    required this.onRetry,
-  });
+  const _Empty({required this.onUpload, required this.onExplore, required this.following, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(28, 10, 28, 90),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(32, 0, 32, 80),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 118,
-              height: 118,
+              width: 76,
+              height: 76,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const RadialGradient(colors: [Color(0xFF14483A), Color(0xFF08201A)]),
-                border: Border.all(color: C.gold.withValues(alpha: 0.35), width: 1.2),
-                boxShadow: [BoxShadow(color: C.gold.withValues(alpha: 0.12), blurRadius: 30, spreadRadius: 6)],
+                border: Border.all(color: C.hair),
               ),
-              child: Center(
-                child: Container(
-                  width: 78,
-                  height: 78,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: C.gold.withValues(alpha: 0.55), width: 1),
-                  ),
-                  child: const Icon(Icons.videocam_outlined, size: 34, color: C.goldLite),
-                ),
-              ),
+              child: Icon(Icons.videocam_outlined, size: 30, color: C.muted.withValues(alpha: 0.9)),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 24),
             Text(
-              tab == 'following' ? 'مفيش مقاطع من اللي بتتابعهم' : 'لسه مفيش مقاطع',
-              style: amiri(27, color: C.cream),
+              following ? 'مفيش فيديوهات من اللي بتتابعهم' : 'لسه مفيش فيديوهات',
               textAlign: TextAlign.center,
+              style: t(19, w: FontWeight.w600, h: 1.4),
             ),
+            const SizedBox(height: 8),
+            Text(
+              following ? 'تابع المواهب اللي بتحبها وهتلاقي فيديوهاتهم هنا.' : 'كون أول واحد ينزل موهبته على ورتّل.',
+              textAlign: TextAlign.center,
+              style: t(13, color: C.muted, h: 1.7),
+            ),
+            const SizedBox(height: 28),
+            PrimaryButton(label: 'ارفع فيديو', icon: Icons.add_rounded, onTap: onUpload),
             const SizedBox(height: 10),
-            Text(
-              tab == 'following'
-                  ? 'تابع المواهب اللي بتحبها وهتلاقي مقاطعهم هنا.'
-                  : 'كون أول واحد ينزل موهبته — تلاوة، ابتهال، أو أذان.',
-              style: taj(13.5, color: C.muted, h: 1.7),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 26),
-            GoldButton(label: 'ارفع موهبتك', icon: Icons.upload_rounded, height: 52, onTap: onUpload),
-            const SizedBox(height: 12),
-            GhostButton(label: 'استكشف ورتّل', icon: Icons.explore_outlined, onTap: onExplore),
-            if (error != null) ...[
-              const SizedBox(height: 22),
+            GhostButton(label: 'استكشف', onTap: onExplore),
+            if (following) ...[
+              const SizedBox(height: 14),
               TextButton(
                 onPressed: () => onRetry(),
-                child: Text('مفيش اتصال — اضغط للمحاولة تاني', style: taj(12.5, color: C.goldLite)),
+                child: Text('تحديث', style: t(12.5, color: C.muted)),
               ),
             ],
           ],

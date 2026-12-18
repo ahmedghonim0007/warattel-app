@@ -4,8 +4,10 @@ import '../store.dart';
 import '../theme.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
+import 'more_screens.dart';
 import 'profile_screen.dart';
 import 'saved_screen.dart';
+import 'search_screen.dart';
 import 'upload_screen.dart';
 
 class Shell extends StatefulWidget {
@@ -22,29 +24,31 @@ class _ShellState extends State<Shell> {
   void _go(int i) => setState(() => index = i);
 
   Future<void> _openUpload() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => UploadScreen(app: widget.app)),
-    );
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => UploadScreen(app: widget.app)));
     widget.app.refreshFeed();
     widget.app.refreshProfile();
+  }
+
+  void _openSearch() {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SearchScreen(app: widget.app)));
+  }
+
+  void _openLive() {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LiveScreen()));
   }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(app: widget.app, onUpload: _openUpload, onExplore: () => _go(1)),
+      HomeScreen(app: widget.app, onUpload: _openUpload, onExplore: () => _go(1), onSearch: _openSearch, onLive: _openLive),
       ExploreScreen(app: widget.app),
       SavedScreen(app: widget.app),
       ProfileScreen(app: widget.app, onUpload: _openUpload),
     ];
     return Scaffold(
-      extendBody: true,
+      backgroundColor: C.bg,
       body: IndexedStack(index: index, children: pages),
-      bottomNavigationBar: _NavBar(
-        index: index,
-        onSelect: _go,
-        onCamera: _openUpload,
-      ),
+      bottomNavigationBar: _NavBar(index: index, onSelect: _go, onCamera: _openUpload),
     );
   }
 }
@@ -58,22 +62,25 @@ class _NavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF061A14),
-        border: Border(top: BorderSide(color: C.gold.withValues(alpha: 0.22), width: 1)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 20, offset: const Offset(0, -6))],
-      ),
+      color: C.bg,
       child: SafeArea(
         top: false,
         child: SizedBox(
           height: 62,
-          child: Row(
+          child: Column(
             children: [
-              _item(0, Icons.home_outlined, Icons.home_rounded, 'الرئيسية'),
-              _item(1, Icons.explore_outlined, Icons.explore_rounded, 'استكشاف'),
-              _camera(),
-              _item(2, Icons.bookmark_border_rounded, Icons.bookmark_rounded, 'محفوظات'),
-              _item(3, Icons.person_outline_rounded, Icons.person_rounded, 'ملفي'),
+              Container(height: 1, color: C.hair),
+              Expanded(
+                child: Row(
+                  children: [
+                    _item(0, Icons.home_outlined, Icons.home_rounded, 'الرئيسية'),
+                    _item(1, Icons.explore_outlined, Icons.explore_rounded, 'استكشاف'),
+                    _center(),
+                    _item(2, Icons.bookmark_border_rounded, Icons.bookmark_rounded, 'محفوظات'),
+                    _item(3, Icons.person_outline_rounded, Icons.person_rounded, 'ملفي'),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -90,40 +97,29 @@ class _NavBar extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              height: 3,
-              width: active ? 20 : 0,
-              decoration: BoxDecoration(gradient: kGoldGrad, borderRadius: BorderRadius.circular(3)),
-            ),
-            const SizedBox(height: 7),
-            Icon(active ? activeIcon : icon, size: 21, color: active ? C.goldLite : C.muted.withValues(alpha: 0.85)),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: taj(10, color: active ? C.goldLite : C.muted.withValues(alpha: 0.85), w: active ? FontWeight.w700 : FontWeight.w400),
-            ),
+            Icon(active ? activeIcon : icon, size: 21, color: active ? C.text : C.muted),
+            const SizedBox(height: 4),
+            Text(label, style: t(10, color: active ? C.text : C.muted, w: active ? FontWeight.w600 : FontWeight.w400)),
           ],
         ),
       ),
     );
   }
 
-  Widget _camera() {
+  Widget _center() {
     return Expanded(
       child: GestureDetector(
         onTap: onCamera,
         child: Center(
           child: Container(
-            width: 50,
-            height: 50,
+            width: 44,
+            height: 34,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(colors: [Color(0xFF1B5C49), Color(0xFF0B3226)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-              border: Border.all(color: C.gold.withValues(alpha: 0.85), width: 1.6),
-              boxShadow: [BoxShadow(color: C.gold.withValues(alpha: 0.32), blurRadius: 16, spreadRadius: 1)],
+              color: const Color(0xFF16342B),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: C.gold.withValues(alpha: 0.35)),
             ),
-            child: const Icon(Icons.videocam_rounded, color: C.goldLite, size: 24),
+            child: const Icon(Icons.add_rounded, size: 20, color: C.text),
           ),
         ),
       ),

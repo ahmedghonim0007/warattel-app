@@ -62,30 +62,21 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: kBgGrad),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Emblem(size: 66),
-              const SizedBox(height: 18),
-              const GoldText('ورتّل', size: 46),
-              const SizedBox(height: 10),
-              Text('مواهب صوتية في نور القرآن', style: taj(13, color: C.muted, w: FontWeight.w500)),
-              const SizedBox(height: 26),
-              SizedBox(
-                width: 120,
-                child: Ornament(color: C.gold),
-              ),
-              const SizedBox(height: 26),
-              const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2, color: C.gold),
-              ),
-            ],
-          ),
+      backgroundColor: C.bg,
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Wordmark(size: 34),
+            const SizedBox(height: 10),
+            Text('تلاوة · ابتهال · أذان', style: t(12, color: C.muted)),
+            const SizedBox(height: 26),
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 1.6, color: C.muted),
+            ),
+          ],
         ),
       ),
     );

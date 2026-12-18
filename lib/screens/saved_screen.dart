@@ -16,7 +16,6 @@ class SavedScreen extends StatefulWidget {
 
 class _SavedScreenState extends State<SavedScreen> {
   List<dynamic>? _items;
-  String? _err;
 
   @override
   void initState() {
@@ -25,17 +24,11 @@ class _SavedScreenState extends State<SavedScreen> {
   }
 
   Future<void> _load() async {
-    setState(() => _err = null);
     try {
       final list = await Api.saved(userId: widget.app.uid);
       if (mounted) setState(() => _items = list);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _items = [];
-          _err = e.toString();
-        });
-      }
+    } catch (_) {
+      if (mounted) setState(() => _items = []);
     }
   }
 
@@ -43,62 +36,54 @@ class _SavedScreenState extends State<SavedScreen> {
   Widget build(BuildContext context) {
     final items = _items;
     return Container(
-      decoration: const BoxDecoration(gradient: kBgGrad),
+      color: C.bg,
       child: SafeArea(
         bottom: false,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
               child: Row(
                 children: [
-                  const GoldText('المحفوظات', size: 24),
+                  Text('المحفوظات', style: t(22, w: FontWeight.w600)),
                   const Spacer(),
                   GestureDetector(
                     onTap: _load,
-                    child: Icon(Icons.refresh_rounded, size: 20, color: C.gold.withValues(alpha: 0.85)),
+                    child: Icon(Icons.refresh_rounded, size: 19, color: C.muted),
                   ),
                 ],
               ),
             ),
             Expanded(
               child: items == null
-                  ? const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: C.gold)))
+                  ? const Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 1.6, color: C.muted)))
                   : items.isEmpty
                       ? Center(
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(30, 0, 30, 80),
+                            padding: const EdgeInsets.fromLTRB(32, 0, 32, 90),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Container(
-                                  width: 96,
-                                  height: 96,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: const RadialGradient(colors: [Color(0xFF14483A), Color(0xFF08201A)]),
-                                    border: Border.all(color: C.gold.withValues(alpha: 0.3)),
-                                  ),
-                                  child: const Icon(Icons.bookmark_border_rounded, size: 34, color: C.goldLite),
-                                ),
-                                const SizedBox(height: 18),
-                                Text('مفيش مقاطع محفوظة', style: amiri(22)),
-                                const SizedBox(height: 8),
+                                Icon(Icons.bookmark_border_rounded, size: 34, color: C.muted.withValues(alpha: 0.8)),
+                                const SizedBox(height: 16),
+                                Text('مفيش فيديوهات محفوظة', style: t(16, w: FontWeight.w600)),
+                                const SizedBox(height: 6),
                                 Text(
-                                  _err ?? 'اضغط على علامة الحفظ في أي مقطع عشان تلاقيه هنا.',
+                                  'اضغط علامة الحفظ في أي فيديو عشان تلاقيه هنا.',
                                   textAlign: TextAlign.center,
-                                  style: taj(12.5, color: C.muted, h: 1.7),
+                                  style: t(12.5, color: C.muted, h: 1.7),
                                 ),
                               ],
                             ),
                           ),
                         )
-                      : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(18, 0, 18, 96),
                           itemCount: items.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 8),
                           itemBuilder: (ctx, i) {
-                            final p = items[i];
-                            final m = p is Map ? p : {};
+                            final m = items[i] is Map ? items[i] as Map : {};
                             final author = m['author'] is Map ? m['author'] as Map : {};
                             return GestureDetector(
                               onTap: () => Navigator.of(context).push(MaterialPageRoute(
@@ -108,37 +93,36 @@ class _SavedScreenState extends State<SavedScreen> {
                                 ),
                               )),
                               child: Container(
-                                margin: const EdgeInsets.only(bottom: 10),
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.04),
+                                  color: C.surface,
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: C.gold.withValues(alpha: 0.16)),
+                                  border: Border.all(color: C.hair),
                                 ),
                                 child: Row(
                                   children: [
                                     Container(
-                                      width: 54,
-                                      height: 54,
+                                      width: 40,
+                                      height: 40,
                                       decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12),
-                                        gradient: const LinearGradient(colors: [Color(0xFF1B5C49), Color(0xFF0B3226)]),
-                                        border: Border.all(color: C.gold.withValues(alpha: 0.3)),
+                                        borderRadius: BorderRadius.circular(10),
+                                        color: C.surface2,
+                                        border: Border.all(color: C.hair),
                                       ),
-                                      child: const Icon(Icons.play_arrow_rounded, color: C.goldLite),
+                                      child: const Icon(Icons.play_arrow_rounded, size: 20, color: C.text),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text((m['title'] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: taj(13, w: FontWeight.w700)),
-                                          const SizedBox(height: 3),
-                                          Text('@' + (author['handle'] ?? '').toString(), style: taj(11, color: C.muted)),
+                                          Text((m['title'] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: t(13.5, w: FontWeight.w500)),
+                                          const SizedBox(height: 2),
+                                          Text('@' + (author['handle'] ?? '').toString(), style: t(11.5, color: C.muted)),
                                         ],
                                       ),
                                     ),
-                                    Text(arCount((m['likes'] ?? 0) as num), style: taj(11, color: C.goldLite)),
+                                    Text(arCount((m['likes'] ?? 0) as num), style: t(11, color: C.muted)),
                                   ],
                                 ),
                               ),
