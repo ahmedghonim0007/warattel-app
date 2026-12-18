@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'icons.dart';
 
 /// ثيمات ورتل الأربعة — من نفس طقم واحد.
 enum WTheme { system, light, dark, green }
@@ -10,11 +11,11 @@ extension WThemeLabel on WTheme {
         WTheme.dark => 'غامق',
         WTheme.green => 'أخضر ديني',
       };
-  IconData get icon => switch (this) {
-        WTheme.system => Icons.circle_outlined,
-        WTheme.light => Icons.wb_sunny_outlined,
-        WTheme.dark => Icons.dark_mode_outlined,
-        WTheme.green => Icons.eco_outlined,
+  WGlyph get icon => switch (this) {
+        WTheme.system => WGlyph.live,
+        WTheme.light => WGlyph.star,
+        WTheme.dark => WGlyph.star,
+        WTheme.green => WGlyph.book,
       };
 }
 

@@ -6,6 +6,7 @@ import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import 'person_page.dart';
+import 'design/icons.dart';
 
 String firstLetterOf(String s) => s.trim().isEmpty ? 'و' : String.fromCharCode(s.trim().runes.first);
 
@@ -84,7 +85,7 @@ class _CommentsPageState extends State<CommentsPage> {
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
                     behavior: HitTestBehavior.opaque,
-                    child: Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+                    child: WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
                   ),
                   const Spacer(),
                   Text('التعليقات', style: wt(13, color: tok.text, w: FontWeight.w700)),
@@ -101,7 +102,7 @@ class _CommentsPageState extends State<CommentsPage> {
                           padding: const EdgeInsets.all(16),
                           child: EmptyState(
                             tok: tok,
-                            icon: Icons.mode_comment_outlined,
+                            icon: WGlyph.comment,
                             title: 'لسه مفيش تعليقات',
                             subtitle: 'كن أول واحد يعلّق على الفيديو',
                           ),
@@ -186,7 +187,7 @@ class _CommentsPageState extends State<CommentsPage> {
                         color: tok.green,
                         borderRadius: BorderRadius.circular(19),
                       ),
-                      child: const Icon(Icons.send_rounded, size: 16, color: Colors.white),
+                      child: WIcon(WGlyph.send, size: 16, color: Colors.white),
                     ),
                   ),
                 ],

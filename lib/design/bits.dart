@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'tokens.dart';
+import 'icons.dart';
 
 /// نجمة ثمانية (خاتم) — الزخرفة الأساسية في التطبيق.
 class WStar extends StatelessWidget {
@@ -122,7 +123,7 @@ class Verified extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Icon(Icons.verified_rounded, size: size, color: color);
+    return WIcon(WGlyph.verified, size: size, color: color, filled: true);
   }
 }
 
@@ -131,7 +132,7 @@ enum ChipTone { green, gold, neutral, danger }
 class WChip extends StatelessWidget {
   final String label;
   final ChipTone tone;
-  final IconData? icon;
+  final WGlyph? icon;
   final Tok tok;
   final double size;
   const WChip({
@@ -162,7 +163,7 @@ class WChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: size * 1.15, color: fg),
+            WIcon(icon, size: size * 1.15, color: fg),
             SizedBox(width: size * 0.35),
           ],
           Text(label, style: wt(size, color: fg, w: FontWeight.w500)),
@@ -174,7 +175,7 @@ class WChip extends StatelessWidget {
 
 class WPrimaryButton extends StatelessWidget {
   final String label;
-  final IconData? icon;
+  final WGlyph? icon;
   final VoidCallback? onTap;
   final Tok tok;
   final Color? color;
@@ -215,7 +216,7 @@ class WPrimaryButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: size * 1.35, color: fgc),
+              WIcon(icon, size: size * 1.35, color: fgc),
               const SizedBox(width: 6),
             ],
             Text(label, style: wt(size, color: fgc, w: FontWeight.w700)),
@@ -228,7 +229,7 @@ class WPrimaryButton extends StatelessWidget {
 
 /// مربع أيقونة مدوّر — صفوف القوائم.
 class IconSquare extends StatelessWidget {
-  final IconData icon;
+  final WGlyph icon;
   final Tok tok;
   final double size;
   final Color? bg;
@@ -252,7 +253,7 @@ class IconSquare extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.28),
         border: Border.all(color: tok.hair),
       ),
-      child: Icon(icon, size: size * 0.52, color: fg ?? tok.gold),
+      child: WIcon(icon, size: size * 0.52, color: fg ?? tok.gold),
     );
   }
 }
@@ -390,7 +391,7 @@ class MicButton extends StatelessWidget {
             BoxShadow(color: tok.green.withValues(alpha: 0.35), blurRadius: 14, spreadRadius: 1),
           ],
         ),
-        child: Icon(Icons.mic_rounded, size: size * 0.46, color: Colors.white),
+        child: WIcon(WGlyph.mic, size: size * 0.46, color: Colors.white),
       ),
     );
   }
@@ -405,11 +406,11 @@ class WBottomBar extends StatelessWidget {
 
   static const labels = ['الرئيسية', 'استكشاف', 'سجل', 'المسابقات', 'الملف الشخصي'];
   static const icons = [
-    Icons.home_rounded,
-    Icons.explore_rounded,
-    Icons.mic_rounded,
-    Icons.emoji_events_rounded,
-    Icons.person_rounded,
+    WGlyph.home,
+    WGlyph.compass,
+    WGlyph.mic,
+    WGlyph.trophy,
+    WGlyph.person,
   ];
 
   @override
@@ -460,7 +461,7 @@ class WBottomBar extends StatelessWidget {
 
 /// عمود الأزرار الجانبي في شاشة الفيديوهات.
 class ActionItem extends StatelessWidget {
-  final IconData icon;
+  final WGlyph icon;
   final String label;
   final String? count;
   final Tok tok;
@@ -487,7 +488,7 @@ class ActionItem extends StatelessWidget {
       child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: size, color: c),
+        WIcon(icon, size: size, color: c),
         if (count != null) ...[
           const SizedBox(height: 2),
           Text(count!, style: wt(9, color: c, w: FontWeight.w700)),
@@ -516,7 +517,7 @@ class SoundDisc extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: tok.gold.withValues(alpha: 0.5)),
       ),
-      child: Icon(Icons.music_note_rounded, size: size * 0.45, color: tok.gold),
+      child: WIcon(WGlyph.music, size: size * 0.45, color: tok.gold),
     );
   }
 }
@@ -524,7 +525,7 @@ class SoundDisc extends StatelessWidget {
 /// حالة فاضية داخل إطار زخرفي.
 class EmptyState extends StatelessWidget {
   final Tok tok;
-  final IconData icon;
+  final WGlyph icon;
   final String title;
   final String? subtitle;
   final Widget? action;
@@ -555,7 +556,7 @@ class EmptyState extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: tok.gold.withValues(alpha: 0.45)),
             ),
-            child: Icon(icon, size: 24, color: tok.gold.withValues(alpha: 0.9)),
+            child: WIcon(icon, size: 24, color: tok.gold.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: 14),
           Text(title, textAlign: TextAlign.center, style: wt(12.5, color: tok.text, w: FontWeight.w700)),
@@ -577,8 +578,8 @@ class EmptyState extends StatelessWidget {
 class PhotoStandIn extends StatelessWidget {
   final Tok tok;
   final double seed;
-  final IconData icon;
-  const PhotoStandIn({super.key, required this.tok, this.seed = 0.5, this.icon = Icons.play_arrow_rounded});
+  final WGlyph icon;
+  const PhotoStandIn({super.key, required this.tok, this.seed = 0.5, this.icon = WGlyph.play});
 
   @override
   Widget build(BuildContext context) {
@@ -592,7 +593,7 @@ class PhotoStandIn extends StatelessWidget {
         ),
       ),
       child: Center(
-        child: Icon(icon, size: 26, color: Colors.white.withValues(alpha: 0.28)),
+        child: WIcon(icon, size: 26, color: Colors.white.withValues(alpha: 0.28)),
       ),
     );
   }

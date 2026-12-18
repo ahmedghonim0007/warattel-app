@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'concepts.dart';
 import 'ornaments.dart';
+import 'design/icons.dart';
 
 /// أخضر غامق + ذهب — للعرض في اختيار مستوى الزخرفة.
 const conceptEmerald = Concept(
@@ -96,7 +97,7 @@ class ProfileVariant extends StatelessWidget {
                 children: [
                   Text('ملفي', style: cs(c, 15, w: FontWeight.w700)),
                   const Spacer(),
-                  Icon(Icons.settings_outlined, size: 17, color: c.muted),
+                  WIcon(WGlyph.gear, size: 17, color: c.muted),
                 ],
               ),
             ),
@@ -141,7 +142,7 @@ class ProfileVariant extends StatelessWidget {
       width: 58,
       height: 58,
       decoration: BoxDecoration(shape: BoxShape.circle, color: c.card, border: Border.all(color: c.accent.withValues(alpha: 0.45))),
-      child: Icon(Icons.person_outline_rounded, size: 26, color: c.muted),
+      child: WIcon(WGlyph.person, size: 26, color: c.muted),
     );
     if (level == 1) {
       return Container(
@@ -264,7 +265,7 @@ class ProfileVariant extends StatelessWidget {
     final inner = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.videocam_outlined, size: 20, color: c.muted),
+        WIcon(WGlyph.camera, size: 20, color: c.muted),
         const SizedBox(height: 8),
         Text('لسه مفيش فيديوهات', style: cs(c, 9.5, color: c.muted)),
       ],

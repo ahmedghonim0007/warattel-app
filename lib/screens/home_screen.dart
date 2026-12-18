@@ -4,6 +4,7 @@ import '../design/bits.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import '../widgets/reel_card.dart';
+import 'design/icons.dart';
 
 class HomeScreen extends StatelessWidget {
   final AppState app;
@@ -49,9 +50,9 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(width: 14),
           _tab('متابعة', 'following'),
           const Spacer(),
-          _iconLabel(Icons.sensors_rounded, 'مباشر', onLive),
+          _iconLabel(WGlyph.live, 'مباشر', onLive),
           const SizedBox(width: 14),
-          _iconLabel(Icons.search_rounded, 'عدسة البحث', onSearch),
+          _iconLabel(WGlyph.search, 'عدسة البحث', onSearch),
         ],
       ),
     );
@@ -75,13 +76,13 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _iconLabel(IconData icon, String label, VoidCallback onTap) {
+  Widget _iconLabel(WGlyph icon, String label, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Column(
         children: [
-          Icon(icon, size: 19, color: tok.text),
+          WIcon(icon, size: 19, color: tok.text),
           const SizedBox(height: 2),
           Text(label, style: wt(7.5, color: tok.muted)),
         ],
@@ -101,14 +102,14 @@ class HomeScreen extends StatelessWidget {
         child: Center(
           child: EmptyState(
             tok: tok,
-            icon: Icons.videocam_outlined,
+            icon: WGlyph.camera,
             title: app.tab == 'following' ? 'مفيش فيديوهات من اللي بتتابعهم' : 'لسه مفيش فيديوهات',
             subtitle: app.tab == 'following'
                 ? 'تابع المواهب اللي بتحبها وهتلاقي فيديوهاتهم هنا.'
                 : 'كون أول واحد ينزل موهبته على ورتّل.',
             action: Column(
               children: [
-                WPrimaryButton(label: 'ارفع فيديو', tok: tok, icon: Icons.videocam_outlined, onTap: onUpload, height: 40, size: 11.5),
+                WPrimaryButton(label: 'ارفع فيديو', tok: tok, icon: WGlyph.camera, onTap: onUpload, height: 40, size: 11.5),
                 const SizedBox(height: 8),
                 WPrimaryButton(label: 'استكشف', tok: tok, outline: true, onTap: onExplore, height: 38, size: 11),
               ],

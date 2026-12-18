@@ -10,6 +10,7 @@ import '../store.dart';
 import '../util.dart';
 import '../screens/comments_page.dart';
 import '../screens/person_page.dart';
+import 'design/icons.dart';
 
 String firstLetter(String s) => s.trim().isEmpty ? 'و' : String.fromCharCode(s.trim().runes.first);
 
@@ -136,7 +137,7 @@ class _ReelCardState extends State<ReelCard> {
             ),
             if (_paused && _ready)
               Center(
-                child: Icon(Icons.play_arrow_rounded, size: 56, color: Colors.white.withValues(alpha: 0.9)),
+                child: WIcon(WGlyph.play, size: 56, color: Colors.white.withValues(alpha: 0.9), filled: true),
               ),
             Positioned(
               left: 0,
@@ -158,7 +159,7 @@ class _ReelCardState extends State<ReelCard> {
                             label: kindLabel.isEmpty ? 'فيديو' : kindLabel,
                             tok: tok,
                             tone: ChipTone.green,
-                            icon: Icons.menu_book_rounded,
+                            icon: WGlyph.book,
                             size: 9.5,
                           ),
                           const SizedBox(height: 7),
@@ -225,7 +226,7 @@ class _ReelCardState extends State<ReelCard> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.graphic_eq_rounded, size: 13, color: tok.gold),
+                                WIcon(WGlyph.music, size: 13, color: tok.gold),
                                 const SizedBox(width: 5),
                                 Text(
                                   'شارك بصوتك (تحدي التلاوة)',
@@ -255,7 +256,7 @@ class _ReelCardState extends State<ReelCard> {
     final cur = (_pos / 1000).round();
     return Row(
       children: [
-        Icon(_paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 13, color: Colors.white70),
+        Icon(_paused ? WGlyph.play : WGlyph.pause, size: 13, color: Colors.white70),
         const SizedBox(width: 8),
         Expanded(
           child: LayoutBuilder(
@@ -333,7 +334,7 @@ class _ReelCardState extends State<ReelCard> {
                     width: 14,
                     height: 14,
                     decoration: BoxDecoration(color: tok.green, shape: BoxShape.circle),
-                    child: const Icon(Icons.add_rounded, size: 11, color: Colors.white),
+                    child: WIcon(WGlyph.plus, size: 11, color: Colors.white),
                   ),
                 ),
               ],
@@ -341,7 +342,7 @@ class _ReelCardState extends State<ReelCard> {
           ),
           const SizedBox(height: 12),
           ActionItem(
-            icon: liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+            icon: liked ? WGlyph.heart : WGlyph.heart,
             label: 'إعجاب',
             count: arCount((post['likes'] ?? 0) as num),
             tok: tok,
@@ -350,7 +351,7 @@ class _ReelCardState extends State<ReelCard> {
           ),
           const SizedBox(height: 10),
           ActionItem(
-            icon: Icons.mode_comment_outlined,
+            icon: WGlyph.comment,
             label: 'تعليق',
             count: arCount((post['comments'] ?? 0) as num),
             tok: tok,
@@ -358,7 +359,7 @@ class _ReelCardState extends State<ReelCard> {
           ),
           const SizedBox(height: 10),
           ActionItem(
-            icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            icon: saved ? WGlyph.bookmark : WGlyph.bookmark,
             label: 'حفظ',
             count: arCount((post['saves'] ?? post['savedCount'] ?? 0) as num),
             tok: tok,
@@ -367,7 +368,7 @@ class _ReelCardState extends State<ReelCard> {
           ),
           const SizedBox(height: 10),
           ActionItem(
-            icon: Icons.reply_rounded,
+            icon: WGlyph.share,
             label: 'مشاركة',
             count: arCount((post['shares'] ?? 0) as num),
             tok: tok,
@@ -375,7 +376,7 @@ class _ReelCardState extends State<ReelCard> {
           ),
           const SizedBox(height: 10),
           ActionItem(
-            icon: Icons.star_rounded,
+            icon: WGlyph.star,
             label: 'تصويت',
             count: '',
             tok: tok,

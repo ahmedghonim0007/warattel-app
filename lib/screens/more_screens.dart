@@ -4,6 +4,7 @@ import '../design/bits.dart';
 import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
+import 'design/icons.dart';
 
 /// بث مباشر — تصميم الموك أب (غرفة صوتية).
 class LiveScreen extends StatelessWidget {
@@ -55,7 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
                     behavior: HitTestBehavior.opaque,
-                    child: Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+                    child: WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
                   ),
                   const Spacer(),
                   Text('الإعدادات', style: wt(13, color: tok.text, w: FontWeight.w700)),
@@ -83,7 +84,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                               child: Column(
                                 children: [
-                                  Icon(t.icon, size: 17, color: t == app.theme ? Colors.white : tok.muted),
+                                  WIcon(t.icon, size: 17, color: t == app.theme ? Colors.white : tok.muted),
                                   const SizedBox(height: 6),
                                   Text(
                                     t.label,
@@ -136,16 +137,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _row(tok, Icons.person_outline_rounded, 'تعديل الملف الشخصي'),
-                  _row(tok, Icons.notifications_none_rounded, 'الإشعارات'),
-                  _row(tok, Icons.info_outline_rounded, 'عن ورتل'),
-                  _row(tok, Icons.help_outline_rounded, 'المساعدة'),
+                  _row(tok, WGlyph.person, 'تعديل الملف الشخصي'),
+                  _row(tok, WGlyph.bell, 'الإشعارات'),
+                  _row(tok, WGlyph.info, 'عن ورتل'),
+                  _row(tok, WGlyph.help, 'المساعدة'),
                   GestureDetector(
                     onTap: () async {
                       await app.logout();
                       if (context.mounted) Navigator.of(context).maybePop();
                     },
-                    child: _row(tok, Icons.logout_rounded, 'تسجيل الخروج', danger: true),
+                    child: _row(tok, WGlyph.logout, 'تسجيل الخروج', danger: true),
                   ),
                 ],
               ),
@@ -156,7 +157,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _row(Tok tok, IconData icon, String label, {bool danger = false}) {
+  Widget _row(Tok tok, WGlyph icon, String label, {bool danger = false}) {
     final color = danger ? tok.danger : tok.text;
     return Container(
       margin: const EdgeInsets.only(bottom: 7),
@@ -168,11 +169,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+          WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
           const Spacer(),
           Text(label, style: wt(10.5, color: color, w: FontWeight.w500)),
           const SizedBox(width: 8),
-          Icon(icon, size: 15, color: danger ? tok.danger : tok.muted),
+          WIcon(icon, size: 15, color: danger ? tok.danger : tok.muted),
         ],
       ),
     );

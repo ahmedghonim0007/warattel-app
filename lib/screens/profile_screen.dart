@@ -6,6 +6,7 @@ import '../design/tokens.dart';
 import '../store.dart';
 import 'more_screens.dart';
 import 'people_list_page.dart';
+import 'design/icons.dart';
 
 /// ملفي — تصميم الموك أب، والعدادات بتفتح قوائم المتابعين والإعجابات.
 class ProfileScreen extends StatefulWidget {
@@ -65,7 +66,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   GestureDetector(
                     onTap: _openSettings,
                     behavior: HitTestBehavior.opaque,
-                    child: Icon(Icons.settings_outlined, size: 18, color: tok.text),
+                    child: WIcon(WGlyph.gear, size: 18, color: tok.text),
                   ),
                   const Spacer(),
                   Wordmark(tok: tok, size: 18),
@@ -88,7 +89,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             color: tok.green,
                             border: Border.all(color: tok.gold.withValues(alpha: 0.6), width: 1.4),
                           ),
-                          child: const Icon(Icons.person_rounded, size: 34, color: Colors.white70),
+                          child: WIcon(WGlyph.person, size: 34, color: Colors.white70),
                         ),
                         const Positioned(
                           bottom: 0,
@@ -103,7 +104,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text('\u200F@$handle', textAlign: TextAlign.center, style: wt(10, color: tok.muted)),
                   if (widget.app.isPrivate) ...[
                     const SizedBox(height: 4),
-                    Center(child: WChip(label: 'حساب خاص', tok: tok, tone: ChipTone.gold, icon: Icons.lock_outline_rounded, size: 9)),
+                    Center(child: WChip(label: 'حساب خاص', tok: tok, tone: ChipTone.gold, icon: WGlyph.lock, size: 9)),
                   ],
                   const SizedBox(height: 12),
                   Container(
@@ -131,7 +132,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: WPrimaryButton(
                       label: 'ارفع فيديو',
                       tok: tok,
-                      icon: Icons.video_call_outlined,
+                      icon: WGlyph.camera,
                       onTap: widget.onUpload,
                       outline: true,
                       height: 36,
@@ -156,7 +157,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   if (videos.isEmpty)
                     EmptyState(
                       tok: tok,
-                      icon: Icons.videocam_off_outlined,
+                      icon: WGlyph.camera,
                       title: 'لم تقم برفع أي فيديو بعد',
                       action: WPrimaryButton(label: 'انشر أول فيديو', tok: tok, height: 34, size: 10.5, onTap: widget.onUpload),
                     )

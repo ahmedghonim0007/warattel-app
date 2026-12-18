@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'bits.dart';
 import 'tokens.dart';
+import 'icons.dart';
 
 // ————— بيانات العرض —————
 class Talent {
@@ -87,7 +88,7 @@ class FeedScreen extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        PhotoStandIn(tok: tok, seed: 0.35, icon: Icons.mic_external_on_outlined),
+        PhotoStandIn(tok: tok, seed: 0.35, icon: WGlyph.mic),
         // تدرّج لقراءة النص
         DecoratedBox(
           decoration: BoxDecoration(
@@ -147,7 +148,7 @@ class FeedScreen extends StatelessWidget {
           const Spacer(),
           Column(
             children: [
-              Icon(Icons.sensors_rounded, size: 19, color: tok.text),
+              WIcon(WGlyph.live, size: 19, color: tok.text),
               const SizedBox(height: 2),
               Text('مباشر', style: wt(7.5, color: tok.muted)),
             ],
@@ -155,7 +156,7 @@ class FeedScreen extends StatelessWidget {
           const SizedBox(width: 14),
           Column(
             children: [
-              Icon(Icons.search_rounded, size: 19, color: tok.text),
+              WIcon(WGlyph.search, size: 19, color: tok.text),
               const SizedBox(height: 2),
               Text('عدسة البحث', style: wt(7.5, color: tok.muted)),
             ],
@@ -181,7 +182,7 @@ class FeedScreen extends StatelessWidget {
             child: Text(quote, textAlign: TextAlign.center, style: wd(11.5, color: Colors.white)),
           ),
           const SizedBox(height: 8),
-          WChip(label: chip, tok: tok, tone: ChipTone.green, icon: Icons.menu_book_rounded, size: 9.5),
+          WChip(label: chip, tok: tok, tone: ChipTone.green, icon: WGlyph.book, size: 9.5),
           const SizedBox(height: 7),
           Row(
             children: [
@@ -207,7 +208,7 @@ class FeedScreen extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.graphic_eq_rounded, size: 13, color: tok.gold),
+                WIcon(WGlyph.music, size: 13, color: tok.gold),
                 const SizedBox(width: 5),
                 Text('شارك بصوتك (تحدي التلاوة)', style: wt(10.5, color: tok.gold, w: FontWeight.w700)),
               ],
@@ -233,7 +234,7 @@ class FeedScreen extends StatelessWidget {
                 color: tok.surface2,
                 border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.4),
               ),
-              child: const Icon(Icons.person_rounded, size: 19, color: Colors.white70),
+              child: WIcon(WGlyph.person, size: 19, color: Colors.white70),
             ),
             Positioned(
               bottom: -4,
@@ -242,21 +243,21 @@ class FeedScreen extends StatelessWidget {
                 width: 14,
                 height: 14,
                 decoration: BoxDecoration(color: tok.green, shape: BoxShape.circle),
-                child: const Icon(Icons.add_rounded, size: 11, color: Colors.white),
+                child: WIcon(WGlyph.plus, size: 11, color: Colors.white),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        ActionItem(icon: Icons.favorite_rounded, label: 'إعجاب', count: likes, tok: tok),
+        ActionItem(icon: WGlyph.heart, label: 'إعجاب', count: likes, tok: tok),
         const SizedBox(height: 10),
-        ActionItem(icon: Icons.mode_comment_rounded, label: 'تعليق', count: comments, tok: tok),
+        ActionItem(icon: WGlyph.comment, label: 'تعليق', count: comments, tok: tok),
         const SizedBox(height: 10),
-        ActionItem(icon: Icons.bookmark_rounded, label: 'حفظ', count: saves, tok: tok),
+        ActionItem(icon: WGlyph.bookmark, label: 'حفظ', count: saves, tok: tok),
         const SizedBox(height: 10),
-        ActionItem(icon: Icons.reply_rounded, label: 'مشاركة', count: shares, tok: tok),
+        ActionItem(icon: WGlyph.share, label: 'مشاركة', count: shares, tok: tok),
         const SizedBox(height: 10),
-        ActionItem(icon: Icons.star_rounded, label: 'تصويت', count: votes, tok: tok, color: tok.gold),
+        ActionItem(icon: WGlyph.star, label: 'تصويت', count: votes, tok: tok, color: tok.gold),
         const SizedBox(height: 12),
         SoundDisc(tok: tok, size: 30),
         const SizedBox(height: 8),
@@ -269,7 +270,7 @@ class FeedScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
       child: Row(
         children: [
-          Icon(Icons.pause_rounded, size: 13, color: Colors.white70),
+          WIcon(WGlyph.pause, size: 13, color: Colors.white70),
           const SizedBox(width: 8),
           Expanded(
             child: Stack(
@@ -305,12 +306,12 @@ class ExploreScreen extends StatelessWidget {
   final int bottomIndex;
   const ExploreScreen({super.key, required this.tok, this.onBottom, this.bottomIndex = 1});
 
-  static const lists = <(String, IconData)>[
-    ('تلاوة قرآن', Icons.menu_book_rounded),
-    ('إنشاد ديني', Icons.music_note_rounded),
-    ('ابتهالات', Icons.nightlight_round),
-    ('أذان', Icons.campaign_rounded),
-    ('مقامات', Icons.graphic_eq_rounded),
+  static const lists = <(String, WGlyph)>[
+    ('تلاوة قرآن', WGlyph.book),
+    ('إنشاد ديني', WGlyph.music),
+    ('ابتهالات', WGlyph.star),
+    ('أذان', WGlyph.bell),
+    ('مقامات', WGlyph.music),
   ];
 
   @override
@@ -332,7 +333,7 @@ class ExploreScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.search_rounded, size: 15, color: tok.muted),
+                    WIcon(WGlyph.search, size: 15, color: tok.muted),
                     const SizedBox(width: 6),
                     Text('ابحث عن موهبة أو فيديو...', style: wt(10, color: tok.muted)),
                   ],
@@ -379,7 +380,7 @@ class ExploreScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Icon(Icons.play_arrow_rounded, size: 16, color: tok.text),
+                          WIcon(WGlyph.play, size: 16, color: tok.text, filled: true),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -407,7 +408,7 @@ class ExploreScreen extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+                          WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
                           const Spacer(),
                           Text(e.$1, style: wt(11, color: tok.text, w: FontWeight.w500)),
                           const SizedBox(width: 8),
@@ -431,7 +432,7 @@ class ExploreScreen extends StatelessWidget {
         children: [
           Wordmark(tok: tok, size: 18),
           const Spacer(),
-          Icon(Icons.notifications_none_rounded, size: 18, color: tok.text),
+          WIcon(WGlyph.bell, size: 18, color: tok.text),
         ],
       ),
     );
@@ -468,7 +469,7 @@ class UploadScreenUI extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
           child: Row(
             children: [
-              Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+              WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
               const Spacer(),
               Text('رفع فيديو', style: wt(13, color: tok.text, w: FontWeight.w700)),
             ],
@@ -490,7 +491,7 @@ class UploadScreenUI extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.video_file_outlined, size: 24, color: tok.gold),
+                      WIcon(WGlyph.videoFile, size: 24, color: tok.gold),
                       const SizedBox(height: 6),
                       Text(fileName ?? 'اختار فيديو من الجهاز', style: wt(10.5, color: tok.text, w: FontWeight.w500)),
                     ],
@@ -509,11 +510,11 @@ class UploadScreenUI extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.image_outlined, size: 16, color: tok.muted),
+                      WIcon(WGlyph.image, size: 16, color: tok.muted),
                       const SizedBox(width: 6),
                       Text('اختار صورة الغلاف', style: wt(10.5, color: tok.text)),
                       const Spacer(),
-                      Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+                      WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
                     ],
                   ),
                 ),
@@ -544,7 +545,7 @@ class UploadScreenUI extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline_rounded, size: 14, color: tok.gold),
+                    WIcon(WGlyph.info, size: 14, color: tok.gold),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -556,7 +557,7 @@ class UploadScreenUI extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              WPrimaryButton(label: 'نشر', tok: tok, icon: Icons.send_rounded, onTap: onPublish, height: 40),
+              WPrimaryButton(label: 'نشر', tok: tok, icon: WGlyph.send, onTap: onPublish, height: 40),
             ],
           ),
         ),
@@ -622,7 +623,7 @@ class MyProfileScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
           child: Row(
             children: [
-              Icon(Icons.settings_outlined, size: 18, color: tok.text),
+              WIcon(WGlyph.gear, size: 18, color: tok.text),
               const Spacer(),
               Wordmark(tok: tok, size: 18),
             ],
@@ -644,7 +645,7 @@ class MyProfileScreen extends StatelessWidget {
                         color: tok.green,
                         border: Border.all(color: tok.gold.withValues(alpha: 0.6), width: 1.4),
                       ),
-                      child: const Icon(Icons.person_rounded, size: 34, color: Colors.white70),
+                      child: WIcon(WGlyph.person, size: 34, color: Colors.white70),
                     ),
                     const Positioned(
                       bottom: 0,
@@ -683,7 +684,7 @@ class MyProfileScreen extends StatelessWidget {
                 child: WPrimaryButton(
                   label: 'ارفع فيديو',
                   tok: tok,
-                  icon: Icons.video_call_outlined,
+                  icon: WGlyph.camera,
                   onTap: onUpload,
                   outline: true,
                   height: 36,
@@ -708,7 +709,7 @@ class MyProfileScreen extends StatelessWidget {
               if (!hasVideos)
                 EmptyState(
                   tok: tok,
-                  icon: Icons.videocam_off_outlined,
+                  icon: WGlyph.camera,
                   title: 'لم تقم برفع أي فيديو بعد',
                   action: WPrimaryButton(label: 'انشر أول فيديو', tok: tok, height: 34, size: 10.5, onTap: onUpload),
                 )
@@ -801,13 +802,13 @@ class TalentPage extends StatelessWidget {
                       left: 10,
                       child: Row(
                         children: [
-                          Icon(Icons.arrow_forward_rounded, size: 17, color: tok.text),
+                          WIcon(WGlyph.chevronLeft, size: 17, color: tok.text, mirror: true),
                           const Spacer(),
                           Text('صفحة الموهبة', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
                           const Spacer(),
-                          Icon(Icons.ios_share_rounded, size: 16, color: tok.text),
+                          WIcon(WGlyph.share, size: 16, color: tok.text),
                           const SizedBox(width: 10),
-                          Icon(Icons.more_horiz_rounded, size: 17, color: tok.text),
+                          Icon(WGlyph.grid, size: 17, color: tok.text),
                         ],
                       ),
                     ),
@@ -826,7 +827,7 @@ class TalentPage extends StatelessWidget {
                         color: tok.surface2,
                         border: Border.all(color: tok.bg, width: 3),
                       ),
-                      child: const Icon(Icons.person_rounded, size: 36, color: Colors.black26),
+                      child: WIcon(WGlyph.person, size: 36, color: Colors.black26),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -841,14 +842,14 @@ class TalentPage extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        WChip(label: talent.chips[0], tok: tok, tone: ChipTone.green, icon: Icons.menu_book_rounded, size: 9.5),
+                        WChip(label: talent.chips[0], tok: tok, tone: ChipTone.green, icon: WGlyph.book, size: 9.5),
                         const SizedBox(width: 6),
-                        WChip(label: talent.chips[1], tok: tok, tone: ChipTone.gold, icon: Icons.nightlight_round, size: 9.5),
+                        WChip(label: talent.chips[1], tok: tok, tone: ChipTone.gold, icon: WGlyph.star, size: 9.5),
                       ],
                     ),
                     if (talent.prize != null) ...[
                       const SizedBox(height: 6),
-                      WChip(label: talent.prize!, tok: tok, tone: ChipTone.gold, icon: Icons.emoji_events_rounded, size: 9),
+                      WChip(label: talent.prize!, tok: tok, tone: ChipTone.gold, icon: WGlyph.trophy, size: 9),
                     ],
                     const SizedBox(height: 6),
                     Row(
@@ -856,7 +857,7 @@ class TalentPage extends StatelessWidget {
                       children: [
                         Text(talent.country, style: wt(10, color: tok.muted)),
                         const SizedBox(width: 4),
-                        const Icon(Icons.flag_rounded, size: 11, color: Color(0xFFC8102E)),
+                        WIcon(WGlyph.flag, size: 11, color: Color(0xFFC8102E)),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -901,7 +902,7 @@ class TalentPage extends StatelessWidget {
                             child: WPrimaryButton(
                               label: 'دعم وتصويت',
                               tok: tok,
-                              icon: Icons.star_rounded,
+                              icon: WGlyph.star,
                               outline: true,
                               height: 36,
                               size: 10.5,
@@ -916,7 +917,7 @@ class TalentPage extends StatelessWidget {
                               borderRadius: BorderRadius.circular(9),
                               border: Border.all(color: tok.hair),
                             ),
-                            child: Icon(Icons.mail_outline_rounded, size: 15, color: tok.text),
+                            child: Icon(WGlyph.send, size: 15, color: tok.text),
                           ),
                           const SizedBox(width: 6),
                           Container(
@@ -926,7 +927,7 @@ class TalentPage extends StatelessWidget {
                               borderRadius: BorderRadius.circular(9),
                               border: Border.all(color: tok.hair),
                             ),
-                            child: Icon(Icons.mic_none_rounded, size: 15, color: tok.text),
+                            child: WIcon(WGlyph.mic, size: 15, color: tok.text),
                           ),
                         ],
                       ),
@@ -981,7 +982,7 @@ class TalentPage extends StatelessWidget {
                                         right: 4,
                                         child: Row(
                                           children: [
-                                            const Icon(Icons.play_arrow_rounded, size: 9, color: Colors.white),
+                                            WIcon(WGlyph.play, size: 9, color: Colors.white, filled: true),
                                             Text(v.views, style: wt(7.5, color: Colors.white, w: FontWeight.w700)),
                                           ],
                                         ),
@@ -1043,11 +1044,11 @@ class SearchScreenUI extends StatelessWidget {
   final int filterIndex;
   const SearchScreenUI({super.key, required this.tok, this.filterIndex = 0});
 
-  static const results = <(String, String, IconData)>[
-    ('محمد عبد الباسط', 'قارئ قرآن', Icons.menu_book_rounded),
-    ('فرقة الإنشاد الديني', 'إنشاد ديني', Icons.music_note_rounded),
-    ('الشيخ أحمد العجمي', 'تلاوة قرآن', Icons.graphic_eq_rounded),
-    ('موذن الأذان', 'أذان', Icons.campaign_rounded),
+  static const results = <(String, String, WGlyph)>[
+    ('محمد عبد الباسط', 'قارئ قرآن', WGlyph.book),
+    ('فرقة الإنشاد الديني', 'إنشاد ديني', WGlyph.music),
+    ('الشيخ أحمد العجمي', 'تلاوة قرآن', WGlyph.music),
+    ('موذن الأذان', 'أذان', WGlyph.bell),
   ];
 
   @override
@@ -1066,7 +1067,7 @@ class SearchScreenUI extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.search_rounded, size: 15, color: tok.muted),
+                WIcon(WGlyph.search, size: 15, color: tok.muted),
                 const SizedBox(width: 6),
                 Text('ابحث عن موهبة أو فيديو...', style: wt(10, color: tok.muted)),
               ],
@@ -1113,7 +1114,7 @@ class SearchScreenUI extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+                          WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
                           const Spacer(),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
@@ -1165,7 +1166,7 @@ class LiveScreenUI extends StatelessWidget {
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: tok.surface2),
-                child: const Icon(Icons.person_rounded, size: 14, color: Colors.white70),
+                child: WIcon(WGlyph.person, size: 14, color: Colors.white70),
               ),
             ],
           ),
@@ -1179,7 +1180,7 @@ class LiveScreenUI extends StatelessWidget {
             color: tok.surface2,
             border: Border.all(color: tok.gold.withValues(alpha: 0.5)),
           ),
-          child: Icon(Icons.mic_rounded, size: 26, color: tok.gold),
+          child: WIcon(WGlyph.mic, size: 26, color: tok.gold),
         ),
         const SizedBox(height: 10),
         Text('الغرفة الصوتية', style: wt(12.5, color: tok.text, w: FontWeight.w700)),
@@ -1215,14 +1216,14 @@ class LiveScreenUI extends StatelessWidget {
                             color: tok.surface2,
                             border: Border.all(color: tok.hair),
                           ),
-                          child: const Icon(Icons.person_rounded, size: 15, color: Colors.white70),
+                          child: WIcon(WGlyph.person, size: 15, color: Colors.white70),
                         ),
                       ),
                     Container(
                       width: 26,
                       height: 26,
                       decoration: BoxDecoration(shape: BoxShape.circle, color: tok.green),
-                      child: const Icon(Icons.add_rounded, size: 14, color: Colors.white),
+                      child: WIcon(WGlyph.plus, size: 14, color: Colors.white),
                     ),
                   ],
                 ),
@@ -1241,11 +1242,11 @@ class LiveScreenUI extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.emoji_emotions_outlined, size: 15, color: tok.muted),
+                WIcon(WGlyph.emoji, size: 15, color: tok.muted),
                 const SizedBox(width: 8),
                 Text('اكتب تعليقاً...', style: wt(10, color: tok.muted)),
                 const Spacer(),
-                Icon(Icons.card_giftcard_rounded, size: 15, color: tok.gold),
+                WIcon(WGlyph.gift, size: 15, color: tok.gold),
               ],
             ),
           ),
@@ -1292,7 +1293,7 @@ class SettingsScreenUI extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
           child: Row(
             children: [
-              Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+              WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
               const Spacer(),
               Text('الإعدادات', style: wt(13, color: tok.text, w: FontWeight.w700)),
             ],
@@ -1319,7 +1320,7 @@ class SettingsScreenUI extends StatelessWidget {
                           ),
                           child: Column(
                             children: [
-                              Icon(t.icon, size: 17, color: t == selected ? Colors.white : tok.muted),
+                              WIcon(t.icon, size: 17, color: t == selected ? Colors.white : tok.muted),
                               const SizedBox(height: 6),
                               Text(
                                 t.label,
@@ -1336,12 +1337,12 @@ class SettingsScreenUI extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              _row(Icons.person_outline_rounded, 'تعديل الملف الشخصي'),
-              _row(Icons.notifications_none_rounded, 'الإشعارات'),
-              _row(Icons.lock_outline_rounded, 'الخصوصية'),
-              _row(Icons.info_outline_rounded, 'عن ورتل'),
-              _row(Icons.help_outline_rounded, 'المساعدة'),
-              _row(Icons.logout_rounded, 'تسجيل الخروج', danger: true),
+              _row(WGlyph.person, 'تعديل الملف الشخصي'),
+              _row(WGlyph.bell, 'الإشعارات'),
+              _row(WGlyph.lock, 'الخصوصية'),
+              _row(WGlyph.info, 'عن ورتل'),
+              _row(WGlyph.help, 'المساعدة'),
+              _row(WGlyph.logout, 'تسجيل الخروج', danger: true),
             ],
           ),
         ),
@@ -1349,7 +1350,7 @@ class SettingsScreenUI extends StatelessWidget {
     );
   }
 
-  Widget _row(IconData icon, String label, {bool danger = false}) {
+  Widget _row(WGlyph icon, String label, {bool danger = false}) {
     final color = danger ? tok.danger : tok.text;
     return Container(
       margin: const EdgeInsets.only(bottom: 7),
@@ -1361,11 +1362,11 @@ class SettingsScreenUI extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+          WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
           const Spacer(),
           Text(label, style: wt(10.5, color: color, w: FontWeight.w500)),
           const SizedBox(width: 8),
-          Icon(icon, size: 15, color: danger ? tok.danger : tok.muted),
+          WIcon(icon, size: 15, color: danger ? tok.danger : tok.muted),
         ],
       ),
     );
@@ -1377,12 +1378,12 @@ class NotificationsScreenUI extends StatelessWidget {
   final Tok tok;
   const NotificationsScreenUI({super.key, required this.tok});
 
-  static const items = <(IconData, String, String, String, bool)>[
-    (Icons.favorite_rounded, 'أعجب بفيديو', 'دقيقة 2', '2 دقيقة', true),
-    (Icons.mode_comment_rounded, 'علق على فيديوك', '5 دقائق', '5 دقائق', true),
-    (Icons.person_add_alt_1_rounded, 'تابع جديد', '10 دقائق', '10 دقائق', true),
-    (Icons.favorite_rounded, 'أعجب بفيديو', 'يوم واحد', 'أمس', false),
-    (Icons.mode_comment_rounded, 'علق على فيديوك', 'منذ يوم واحد', 'منذ يوم', false),
+  static const items = <(WGlyph, String, String, String, bool)>[
+    (WGlyph.heart, 'أعجب بفيديو', 'دقيقة 2', '2 دقيقة', true),
+    (WGlyph.comment, 'علق على فيديوك', '5 دقائق', '5 دقائق', true),
+    (WGlyph.person, 'تابع جديد', '10 دقائق', '10 دقائق', true),
+    (WGlyph.heart, 'أعجب بفيديو', 'يوم واحد', 'أمس', false),
+    (WGlyph.comment, 'علق على فيديوك', 'منذ يوم واحد', 'منذ يوم', false),
   ];
 
   @override
@@ -1393,7 +1394,7 @@ class NotificationsScreenUI extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
           child: Row(
             children: [
-              Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+              WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
               const Spacer(),
               Text('الإشعارات', style: wt(13, color: tok.text, w: FontWeight.w700)),
             ],
@@ -1437,7 +1438,7 @@ class NotificationsScreenUI extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            Icon(e.$1, size: 14, color: e.$1 == Icons.favorite_rounded ? tok.danger : tok.gold),
+                            WIcon(e.$1, size: 14, color: e.$1 == WGlyph.heart ? tok.danger : tok.gold),
                             const Spacer(),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
@@ -1486,7 +1487,7 @@ class CompetitionsScreenUI extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
           child: Row(
             children: [
-              Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+              WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
               const Spacer(),
               Text('المسابقات والمتصدرين', style: wt(13, color: tok.text, w: FontWeight.w700)),
             ],
@@ -1505,7 +1506,7 @@ class CompetitionsScreenUI extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    Icon(Icons.emoji_events_rounded, size: 34, color: tok.gold),
+                    WIcon(WGlyph.trophy, size: 34, color: tok.gold),
                     const SizedBox(height: 6),
                     Text('مسابقة الشهر', style: wt(9.5, color: tok.muted)),
                     Text('أجمل تلاوة', style: wt(13, color: tok.text, w: FontWeight.w700)),
@@ -1560,7 +1561,7 @@ class CompetitionsScreenUI extends StatelessWidget {
                             width: 28,
                             height: 28,
                             decoration: BoxDecoration(shape: BoxShape.circle, color: tok.surface2),
-                            child: const Icon(Icons.person_rounded, size: 16, color: Colors.white70),
+                            child: WIcon(WGlyph.person, size: 16, color: Colors.white70),
                           ),
                           const SizedBox(width: 8),
                           Container(
@@ -1601,7 +1602,7 @@ class AdminReportsScreenUI extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
           child: Row(
             children: [
-              Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+              WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
               const Spacer(),
               Text('تقارير الإدارة', style: wt(13, color: tok.text, w: FontWeight.w700)),
             ],
@@ -1664,7 +1665,7 @@ class AdminReportsScreenUI extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: tok.danger.withValues(alpha: 0.6)),
                 ),
-                child: Icon(Icons.priority_high_rounded, size: 12, color: tok.danger),
+                child: WIcon(WGlyph.warning, size: 12, color: tok.danger),
               ),
               const Spacer(),
               Column(
@@ -1723,7 +1724,7 @@ class FirstRunScreen extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 Positioned.fill(child: CustomPaint(painter: ArchPainter(tok.gold))),
-                Icon(Icons.menu_book_rounded, size: 34, color: tok.gold),
+                WIcon(WGlyph.book, size: 34, color: tok.gold),
               ],
             ),
           ),
@@ -1821,7 +1822,7 @@ class CommentsScreenUI extends StatelessWidget {
                 GestureDetector(
                   onTap: onBack,
                   behavior: HitTestBehavior.opaque,
-                  child: Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+                  child: WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
                 ),
                 const Spacer(),
                 Text('التعليقات', style: wt(13, color: tok.text, w: FontWeight.w700)),
@@ -1836,7 +1837,7 @@ class CommentsScreenUI extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: EmptyState(
                       tok: tok,
-                      icon: Icons.mode_comment_outlined,
+                      icon: WGlyph.comment,
                       title: 'لسه مفيش تعليقات',
                       subtitle: 'كن أول واحد يعلّق على الفيديو',
                     ),
@@ -1861,7 +1862,7 @@ class CommentsScreenUI extends StatelessWidget {
                                 color: tok.surface2,
                                 border: Border.all(color: tok.hair),
                               ),
-                              child: const Icon(Icons.person_rounded, size: 17, color: Colors.white70),
+                              child: WIcon(WGlyph.person, size: 17, color: Colors.white70),
                             ),
                             const SizedBox(width: 9),
                             Expanded(
@@ -1883,7 +1884,7 @@ class CommentsScreenUI extends StatelessWidget {
                             const SizedBox(width: 8),
                             Column(
                               children: [
-                                Icon(Icons.favorite_border_rounded, size: 14, color: tok.muted),
+                                WIcon(WGlyph.heart, size: 14, color: tok.muted),
                                 const SizedBox(height: 2),
                                 Text(c.likes, style: wt(8.5, color: tok.muted)),
                               ],
@@ -1911,7 +1912,7 @@ class CommentsScreenUI extends StatelessWidget {
                 children: [
                   Text('أضف تعليقاً...', style: wt(10, color: tok.muted)),
                   const Spacer(),
-                  Icon(Icons.send_rounded, size: 15, color: tok.green),
+                  WIcon(WGlyph.send, size: 15, color: tok.green),
                 ],
               ),
             ),
@@ -1982,14 +1983,14 @@ class PersonPage extends StatelessWidget {
                             GestureDetector(
                               onTap: onBack,
                               behavior: HitTestBehavior.opaque,
-                              child: Icon(Icons.arrow_forward_rounded, size: 17, color: tok.text),
+                              child: WIcon(WGlyph.chevronLeft, size: 17, color: tok.text, mirror: true),
                             ),
                             const Spacer(),
                             Text('الصفحة الشخصية', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
                             const Spacer(),
-                            Icon(Icons.ios_share_rounded, size: 16, color: tok.text),
+                            WIcon(WGlyph.share, size: 16, color: tok.text),
                             const SizedBox(width: 10),
-                            Icon(Icons.more_horiz_rounded, size: 17, color: tok.text),
+                            Icon(WGlyph.grid, size: 17, color: tok.text),
                           ],
                         ),
                       ),
@@ -2008,7 +2009,7 @@ class PersonPage extends StatelessWidget {
                           color: tok.surface2,
                           border: Border.all(color: tok.bg, width: 3),
                         ),
-                        child: const Icon(Icons.person_rounded, size: 34, color: Colors.black26),
+                        child: WIcon(WGlyph.person, size: 34, color: Colors.black26),
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -2022,14 +2023,14 @@ class PersonPage extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text('\u200F$handle', style: wt(9.5, color: tok.muted)),
                       const SizedBox(height: 8),
-                      WChip(label: chip, tok: tok, tone: ChipTone.green, icon: Icons.menu_book_rounded, size: 9.5),
+                      WChip(label: chip, tok: tok, tone: ChipTone.green, icon: WGlyph.book, size: 9.5),
                       const SizedBox(height: 6),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(country, style: wt(10, color: tok.muted)),
                           const SizedBox(width: 4),
-                          const Icon(Icons.flag_rounded, size: 11, color: Color(0xFFC8102E)),
+                          WIcon(WGlyph.flag, size: 11, color: Color(0xFFC8102E)),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -2074,7 +2075,7 @@ class PersonPage extends StatelessWidget {
                               child: WPrimaryButton(
                                 label: 'رسالة',
                                 tok: tok,
-                                icon: Icons.mail_outline_rounded,
+                                icon: WGlyph.send,
                                 outline: true,
                                 height: 36,
                                 size: 10.5,
@@ -2089,7 +2090,7 @@ class PersonPage extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(9),
                                 border: Border.all(color: tok.hair),
                               ),
-                              child: Icon(Icons.mic_none_rounded, size: 15, color: tok.text),
+                              child: WIcon(WGlyph.mic, size: 15, color: tok.text),
                             ),
                           ],
                         ),
@@ -2100,7 +2101,7 @@ class PersonPage extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: EmptyState(
                             tok: tok,
-                            icon: Icons.videocam_off_outlined,
+                            icon: WGlyph.camera,
                             title: 'لسه مفيش فيديوهات',
                             subtitle: 'المستخدم ده لسه ما نزّلش حاجة',
                           ),
@@ -2133,7 +2134,7 @@ class PersonPage extends StatelessWidget {
                                             right: 4,
                                             child: Row(
                                               children: [
-                                                const Icon(Icons.play_arrow_rounded, size: 9, color: Colors.white),
+                                                WIcon(WGlyph.play, size: 9, color: Colors.white, filled: true),
                                                 Text(v.views, style: wt(7.5, color: Colors.white, w: FontWeight.w700)),
                                               ],
                                             ),
@@ -2216,7 +2217,7 @@ class PeopleListScreen extends StatelessWidget {
                 GestureDetector(
                   onTap: onBack,
                   behavior: HitTestBehavior.opaque,
-                  child: Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+                  child: WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
                 ),
                 const Spacer(),
                 Text(title, style: wt(13, color: tok.text, w: FontWeight.w700)),
@@ -2238,7 +2239,7 @@ class PeopleListScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.search_rounded, size: 15, color: tok.muted),
+                    WIcon(WGlyph.search, size: 15, color: tok.muted),
                     const SizedBox(width: 6),
                     Text('ابحث بالاسم', style: wt(10, color: tok.muted)),
                   ],
@@ -2251,7 +2252,7 @@ class PeopleListScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: EmptyState(
                       tok: tok,
-                      icon: Icons.people_outline_rounded,
+                      icon: WGlyph.person,
                       title: emptyTitle,
                       subtitle: emptySubtitle.isEmpty ? null : emptySubtitle,
                     ),
@@ -2267,7 +2268,7 @@ class PeopleListScreen extends StatelessWidget {
                         onTap: () => onPerson?.call(i),
                         child: Row(
                           children: [
-                            Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+                            WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
                             const Spacer(),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
@@ -2285,7 +2286,7 @@ class PeopleListScreen extends StatelessWidget {
                                 color: tok.surface2,
                                 border: Border.all(color: tok.hair),
                               ),
-                              child: const Icon(Icons.person_rounded, size: 18, color: Colors.white70),
+                              child: WIcon(WGlyph.person, size: 18, color: Colors.white70),
                             ),
                           ],
                         ),
@@ -2328,7 +2329,7 @@ class PrivateGate extends StatelessWidget {
                 GestureDetector(
                   onTap: onBack,
                   behavior: HitTestBehavior.opaque,
-                  child: Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+                  child: WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
                 ),
                 const Spacer(),
                 Text('الصفحة الشخصية', style: wt(11.5, color: tok.text, w: FontWeight.w700)),
@@ -2349,7 +2350,7 @@ class PrivateGate extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: tok.gold.withValues(alpha: 0.5)),
                       ),
-                      child: Icon(Icons.lock_outline_rounded, size: 24, color: tok.gold),
+                      child: WIcon(WGlyph.lock, size: 24, color: tok.gold),
                     ),
                     const SizedBox(height: 14),
                     Text('هذه الصفحة خاصة', style: wt(13, color: tok.text, w: FontWeight.w700)),

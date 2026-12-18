@@ -7,6 +7,7 @@ import '../store.dart';
 import '../util.dart';
 import '../widgets/reel_card.dart';
 import 'person_page.dart';
+import 'design/icons.dart';
 
 /// البحث — بنفس لغة التصميم.
 class SearchScreen extends StatefulWidget {
@@ -104,7 +105,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
                     behavior: HitTestBehavior.opaque,
-                    child: Icon(Icons.arrow_forward_rounded, size: 18, color: t.text),
+                    child: WIcon(WGlyph.chevronLeft, size: 18, color: t.text, mirror: true),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -118,7 +119,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.search_rounded, size: 15, color: t.muted),
+                          WIcon(WGlyph.search, size: 15, color: t.muted),
                           const SizedBox(width: 6),
                           Expanded(
                             child: TextField(
@@ -176,7 +177,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           padding: const EdgeInsets.all(16),
                           child: EmptyState(
                             tok: t,
-                            icon: Icons.search_rounded,
+                            icon: WGlyph.search,
                             title: 'ابحث عن موهبة أو فيديو',
                             subtitle: 'اكتب اسم الموهبة أو كلمة من العنوان',
                           ),
@@ -186,7 +187,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               padding: const EdgeInsets.all(16),
                               child: EmptyState(
                                 tok: t,
-                                icon: Icons.search_off_rounded,
+                                icon: WGlyph.search,
                                 title: 'مفيش نتائج',
                                 subtitle: 'جرّب كلمة تانية',
                               ),
@@ -215,7 +216,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                           ),
                                           child: Row(
                                             children: [
-                                              Icon(Icons.chevron_left_rounded, size: 15, color: t.muted),
+                                              WIcon(WGlyph.chevronLeft, size: 15, color: t.muted),
                                               const Spacer(),
                                               Column(
                                                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -228,7 +229,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                                 ],
                                               ),
                                               const SizedBox(width: 8),
-                                              IconSquare(icon: Icons.person_rounded, tok: t, size: 30),
+                                              IconSquare(icon: WGlyph.person, tok: t, size: 30),
                                             ],
                                           ),
                                         ),
@@ -258,7 +259,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                           ),
                                           child: Row(
                                             children: [
-                                              Icon(Icons.chevron_left_rounded, size: 15, color: t.muted),
+                                              WIcon(WGlyph.chevronLeft, size: 15, color: t.muted),
                                               const Spacer(),
                                               Expanded(
                                                 child: Column(

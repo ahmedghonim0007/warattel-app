@@ -19,6 +19,7 @@ import '../media.dart';
 import '../theme.dart';
 import '../store.dart';
 import '../util.dart';
+import 'design/icons.dart';
 
 class UploadScreen extends StatefulWidget {
   final AppState app;
@@ -230,7 +231,7 @@ class _UploadScreenState extends State<UploadScreen> {
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
                     behavior: HitTestBehavior.opaque,
-                    child: Icon(Icons.arrow_forward_rounded, size: 18, color: t.text),
+                    child: WIcon(WGlyph.chevronLeft, size: 18, color: t.text, mirror: true),
                   ),
                   const Spacer(),
                   Text(
@@ -272,7 +273,7 @@ class _UploadScreenState extends State<UploadScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.video_file_outlined, size: 24, color: t.gold),
+                WIcon(WGlyph.videoFile, size: 24, color: t.gold),
                 const SizedBox(height: 6),
                 Text('اختار فيديو من الجهاز', style: wt(10.5, color: t.text, w: FontWeight.w500)),
                 const SizedBox(height: 2),
@@ -293,13 +294,13 @@ class _UploadScreenState extends State<UploadScreen> {
             ),
             child: Row(
               children: [
-                Icon(Icons.videocam_outlined, size: 16, color: t.gold),
+                WIcon(WGlyph.camera, size: 16, color: t.gold),
                 const SizedBox(width: 6),
                 Text('سجّل من الكاميرا', style: wt(10.5, color: t.text)),
                 const Spacer(),
                 Text('أقصى مدة ٥ دقائق', style: wt(8.5, color: t.muted)),
                 const SizedBox(width: 4),
-                Icon(Icons.chevron_left_rounded, size: 15, color: t.muted),
+                WIcon(WGlyph.chevronLeft, size: 15, color: t.muted),
               ],
             ),
           ),
@@ -315,7 +316,7 @@ class _UploadScreenState extends State<UploadScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline_rounded, size: 14, color: t.gold),
+              WIcon(WGlyph.info, size: 14, color: t.gold),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -381,7 +382,7 @@ class _UploadScreenState extends State<UploadScreen> {
                           color: Colors.black.withValues(alpha: 0.45),
                           border: Border.all(color: Colors.white70),
                         ),
-                        child: const Icon(Icons.play_arrow_rounded, size: 26, color: Colors.white),
+                        child: WIcon(WGlyph.play, size: 26, color: Colors.white, filled: true),
                       ),
                     ),
                   ),
@@ -433,7 +434,7 @@ class _UploadScreenState extends State<UploadScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline_rounded, size: 14, color: t.gold),
+              WIcon(WGlyph.info, size: 14, color: t.gold),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -449,7 +450,7 @@ class _UploadScreenState extends State<UploadScreen> {
           Text(error!, style: wt(10, color: t.danger)),
         ],
         const SizedBox(height: 14),
-        WPrimaryButton(label: 'نشر', tok: t, icon: Icons.send_rounded, onTap: _publish, height: 40),
+        WPrimaryButton(label: 'نشر', tok: t, icon: WGlyph.send, onTap: _publish, height: 40),
         const SizedBox(height: 6),
         Center(
           child: TextButton(
@@ -514,7 +515,7 @@ class _UploadScreenState extends State<UploadScreen> {
   Widget _result(Tok t) {
     final approved = status == 'approved';
     final pending = status == 'pending';
-    final icon = approved ? Icons.check_rounded : (pending ? Icons.schedule_rounded : Icons.close_rounded);
+    final icon = approved ? WGlyph.check : (pending ? WGlyph.clock : WGlyph.close);
     final color = approved ? t.green : (pending ? t.gold : t.danger);
     final title = approved ? 'تم الفحص بنجاح' : (pending ? 'الفيديو في المراجعة' : 'الفيديو عليه مشكلة');
     return ListView(
@@ -525,7 +526,7 @@ class _UploadScreenState extends State<UploadScreen> {
             width: 64,
             height: 64,
             decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color.withValues(alpha: 0.55))),
-            child: Icon(icon, size: 28, color: color),
+            child: WIcon(icon, size: 28, color: color),
           ),
         ),
         const SizedBox(height: 16),
@@ -608,7 +609,7 @@ class _PreviewPageState extends State<_PreviewPage> {
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
                     behavior: HitTestBehavior.opaque,
-                    child: const Icon(Icons.close_rounded, size: 20, color: Colors.white),
+                    child: WIcon(WGlyph.close, size: 20, color: Colors.white),
                   ),
                   const Spacer(),
                   Text('معاينة المقطع', style: wt(12, color: Colors.white, w: FontWeight.w700)),
@@ -653,7 +654,7 @@ class _PreviewPageState extends State<_PreviewPage> {
                             }
                           }),
                           child: Icon(
-                            v.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                            v.isPlaying ? WGlyph.pause : WGlyph.play,
                             size: 22,
                             color: Colors.white,
                           ),
@@ -899,7 +900,7 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
                     children: [
                       GestureDetector(
                         onTap: () => Navigator.of(context).pop(),
-                        child: const Icon(Icons.close_rounded, color: Colors.white, size: 22),
+                        child: WIcon(WGlyph.close, color: Colors.white, size: 22),
                       ),
                       const Spacer(),
                       Container(
@@ -938,7 +939,7 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
                             color: Colors.black45,
                             border: Border.all(color: Colors.white24),
                           ),
-                          child: const Icon(Icons.cameraswitch_rounded, color: Colors.white, size: 22),
+                          child: WIcon(WGlyph.refresh, color: Colors.white, size: 22),
                         ),
                       ),
                       const SizedBox(width: 26),

@@ -5,6 +5,7 @@ import '../design/bits.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import 'person_page.dart';
+import 'design/icons.dart';
 
 enum PeopleKind { followers, likers }
 
@@ -96,7 +97,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
                     behavior: HitTestBehavior.opaque,
-                    child: Icon(Icons.arrow_forward_rounded, size: 18, color: tok.text),
+                    child: WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
                   ),
                   const Spacer(),
                   Text(isFollowers ? 'المتابعين' : 'الإعجابات', style: wt(13, color: tok.text, w: FontWeight.w700)),
@@ -118,7 +119,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.search_rounded, size: 15, color: tok.muted),
+                      WIcon(WGlyph.search, size: 15, color: tok.muted),
                       const SizedBox(width: 6),
                       Expanded(
                         child: TextField(
@@ -145,7 +146,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
                           padding: const EdgeInsets.all(16),
                           child: EmptyState(
                             tok: tok,
-                            icon: isFollowers ? Icons.people_outline_rounded : Icons.favorite_border_rounded,
+                            icon: isFollowers ? WGlyph.person : WGlyph.heart,
                             title: _error != null
                                 ? 'مش قادرين نجيب القائمة'
                                 : (isFollowers ? 'لسه مفيش متابعين' : 'لسه مفيش إعجابات'),
@@ -171,7 +172,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
                               },
                               child: Row(
                                 children: [
-                                  Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+                                  WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
                                   const Spacer(),
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -189,7 +190,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
                                       color: tok.surface2,
                                       border: Border.all(color: tok.hair),
                                     ),
-                                    child: const Icon(Icons.person_rounded, size: 18, color: Colors.white70),
+                                    child: WIcon(WGlyph.person, size: 18, color: Colors.white70),
                                   ),
                                 ],
                               ),

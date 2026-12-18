@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'concepts.dart';
 import 'ornaments.dart';
+import 'design/icons.dart';
 
 /// كل شاشات التطبيق على نفس الاتجاه البصري — للعرض والاختيار.
 class ConceptApp extends StatelessWidget {
@@ -108,7 +109,7 @@ Widget _field(Concept c, String hint) {
     decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: c.line)),
     child: Row(
       children: [
-        Icon(Icons.search_rounded, size: 15, color: c.muted),
+        WIcon(WGlyph.search, size: 15, color: c.muted),
         const SizedBox(width: 6),
         Text(hint, style: cs(c, 10.5, color: c.muted)),
       ],
@@ -129,9 +130,9 @@ class FeedScreen extends StatelessWidget {
     return Column(
       children: [
         _h(c, 'فيديوهات', trailing: Row(children: [
-          Icon(Icons.search_rounded, size: 17, color: c.fg),
+          WIcon(WGlyph.search, size: 17, color: c.fg),
           const SizedBox(width: 10),
-          Icon(Icons.sensors_rounded, size: 17, color: c.fg),
+          WIcon(WGlyph.live, size: 17, color: c.fg),
         ])),
         OrnBand(c: c),
         const SizedBox(height: 8),
@@ -149,7 +150,7 @@ class FeedScreen extends StatelessWidget {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(shape: BoxShape.circle, color: c.dark ? const Color(0x22FFFFFF) : const Color(0x11000000)),
-                        child: Icon(Icons.play_arrow_rounded, size: 24, color: c.fg.withValues(alpha: 0.7)),
+                        child: WIcon(WGlyph.play, size: 24, color: c.fg.withValues(alpha: 0.7), filled: true),
                       ),
                     ),
                     Positioned(
@@ -157,13 +158,13 @@ class FeedScreen extends StatelessWidget {
                       bottom: 40,
                       child: Column(
                         children: [
-                          Icon(Icons.favorite_border_rounded, size: 18, color: c.fg.withValues(alpha: 0.85)),
+                          WIcon(WGlyph.heart, size: 18, color: c.fg.withValues(alpha: 0.85)),
                           const SizedBox(height: 10),
-                          Icon(Icons.mode_comment_outlined, size: 18, color: c.fg.withValues(alpha: 0.85)),
+                          WIcon(WGlyph.comment, size: 18, color: c.fg.withValues(alpha: 0.85)),
                           const SizedBox(height: 10),
-                          Icon(Icons.bookmark_border_rounded, size: 18, color: c.fg.withValues(alpha: 0.85)),
+                          WIcon(WGlyph.bookmark, size: 18, color: c.fg.withValues(alpha: 0.85)),
                           const SizedBox(height: 10),
-                          Icon(Icons.reply_rounded, size: 18, color: c.fg.withValues(alpha: 0.85)),
+                          WIcon(WGlyph.share, size: 18, color: c.fg.withValues(alpha: 0.85)),
                         ],
                       ),
                     ),
@@ -290,7 +291,7 @@ class UploadScreenC extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _h(c, 'ارفع فيديو', trailing: Icon(Icons.close_rounded, size: 17, color: c.muted)),
+        _h(c, 'ارفع فيديو', trailing: WIcon(WGlyph.close, size: 17, color: c.muted)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Column(
@@ -329,7 +330,7 @@ class UploadScreenC extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.chevron_left_rounded, size: 15, color: c.muted),
+          WIcon(WGlyph.chevronLeft, size: 15, color: c.muted),
         ],
       ),
     );
@@ -344,7 +345,7 @@ class ProfileScreenC extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _h(c, 'ملفي', trailing: Icon(Icons.settings_outlined, size: 17, color: c.muted)),
+        _h(c, 'ملفي', trailing: WIcon(WGlyph.gear, size: 17, color: c.muted)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: OrnFrame(
@@ -356,7 +357,7 @@ class ProfileScreenC extends StatelessWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: c.card, border: Border.all(color: c.line)),
-                  child: Icon(Icons.person_outline_rounded, size: 21, color: c.muted),
+                  child: WIcon(WGlyph.person, size: 21, color: c.muted),
                 ),
                 const SizedBox(width: 10),
                 Column(
@@ -426,7 +427,7 @@ class SearchScreenC extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _h(c, 'بحث', trailing: Icon(Icons.close_rounded, size: 17, color: c.muted)),
+        _h(c, 'بحث', trailing: WIcon(WGlyph.close, size: 17, color: c.muted)),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: _field(c, 'اكتب كلمة')),
         const SizedBox(height: 12),
         Padding(
@@ -462,7 +463,7 @@ class LiveScreenC extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _h(c, 'بث مباشر', trailing: Icon(Icons.close_rounded, size: 17, color: c.muted)),
+        _h(c, 'بث مباشر', trailing: WIcon(WGlyph.close, size: 17, color: c.muted)),
         Expanded(
           child: Center(
             child: Column(
@@ -472,7 +473,7 @@ class LiveScreenC extends StatelessWidget {
                   width: 54,
                   height: 54,
                   decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.line)),
-                  child: Icon(Icons.sensors_rounded, size: 22, color: c.muted),
+                  child: WIcon(WGlyph.live, size: 22, color: c.muted),
                 ),
                 const SizedBox(height: 14),
                 Text('البث المباشر قريب', style: cs(c, 12.5, w: FontWeight.w600)),
@@ -515,7 +516,7 @@ class SettingsScreenC extends StatelessWidget {
     ];
     return Column(
       children: [
-        _h(c, 'الإعدادات', trailing: Icon(Icons.close_rounded, size: 17, color: c.muted)),
+        _h(c, 'الإعدادات', trailing: WIcon(WGlyph.close, size: 17, color: c.muted)),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
           child: Container(
@@ -562,7 +563,7 @@ class SettingsScreenC extends StatelessWidget {
                           const SizedBox(width: 10),
                           Text(it.$2, style: cs(c, 11.5)),
                           const Spacer(),
-                          Icon(Icons.chevron_left_rounded, size: 15, color: c.muted),
+                          WIcon(WGlyph.chevronLeft, size: 15, color: c.muted),
                         ],
                       ),
                     ))
@@ -681,7 +682,7 @@ class AdminScreenC extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _h(c, 'تقارير الإدارة', trailing: Icon(Icons.filter_list_rounded, size: 16, color: c.muted)),
+        _h(c, 'تقارير الإدارة', trailing: WIcon(WGlyph.grid, size: 16, color: c.muted)),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -759,7 +760,7 @@ class CommentsScreenC extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _h(c, 'التعليقات', trailing: Icon(Icons.close_rounded, size: 17, color: c.muted)),
+        _h(c, 'التعليقات', trailing: WIcon(WGlyph.close, size: 17, color: c.muted)),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -786,7 +787,7 @@ class CommentsScreenC extends StatelessWidget {
               children: [
                 Text('اكتب تعليق…', style: cs(c, 10, color: c.muted)),
                 const Spacer(),
-                Icon(Icons.send_rounded, size: 14, color: c.accent),
+                WIcon(WGlyph.send, size: 14, color: c.accent),
               ],
             ),
           ),

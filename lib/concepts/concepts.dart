@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'design/icons.dart';
 
 /// ثلاثة اتجاهات تصميم مقترحة لشاشة الفيديوهات + شاشة قايمة، للعرض فقط.
 class Concept {
@@ -164,9 +165,9 @@ class ConceptFeed extends StatelessWidget {
             children: [
               Text('فيديوهات', style: cs(c, 20, w: FontWeight.w700)),
               const Spacer(),
-              Icon(Icons.search_rounded, size: 20, color: c.fg),
+              WIcon(WGlyph.search, size: 20, color: c.fg),
               const SizedBox(width: 14),
-              Icon(Icons.sensors_rounded, size: 20, color: c.fg),
+              WIcon(WGlyph.live, size: 20, color: c.fg),
             ],
           ),
           const SizedBox(height: 16),
@@ -183,7 +184,7 @@ class ConceptFeed extends StatelessWidget {
                         width: 56,
                         height: 56,
                         decoration: BoxDecoration(shape: BoxShape.circle, color: c.dark ? const Color(0x22FFFFFF) : const Color(0x11000000)),
-                        child: Icon(Icons.play_arrow_rounded, size: 30, color: c.fg.withValues(alpha: 0.75)),
+                        child: WIcon(WGlyph.play, size: 30, color: c.fg.withValues(alpha: 0.75), filled: true),
                       ),
                     ),
                     Positioned(
@@ -210,7 +211,7 @@ class ConceptFeed extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: c.card, border: Border.all(color: c.line)),
-                child: Icon(Icons.person_outline_rounded, size: 18, color: c.muted),
+                child: WIcon(WGlyph.person, size: 18, color: c.muted),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -253,7 +254,7 @@ class ConceptFeed extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.add_rounded, size: 22, color: Colors.white),
+                child: WIcon(WGlyph.plus, size: 22, color: Colors.white),
               ),
               _nav(Icons.bookmark_border_rounded, 'محفوظات', false),
               _nav(Icons.person_outline_rounded, 'ملفي', false),
@@ -314,7 +315,7 @@ class ConceptList extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.search_rounded, size: 18, color: c.muted),
+                WIcon(WGlyph.search, size: 18, color: c.muted),
                 const SizedBox(width: 8),
                 Text('دوّر على موهبة أو فيديو', style: cs(c, 12, color: c.muted)),
               ],

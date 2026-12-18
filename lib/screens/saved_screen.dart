@@ -5,6 +5,7 @@ import '../store.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/reel_card.dart';
+import 'design/icons.dart';
 
 class SavedScreen extends StatefulWidget {
   final AppState app;
@@ -50,7 +51,7 @@ class _SavedScreenState extends State<SavedScreen> {
                   const Spacer(),
                   GestureDetector(
                     onTap: _load,
-                    child: Icon(Icons.refresh_rounded, size: 19, color: C.muted),
+                    child: WIcon(WGlyph.refresh, size: 19, color: C.muted),
                   ),
                 ],
               ),
@@ -65,7 +66,7 @@ class _SavedScreenState extends State<SavedScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.bookmark_border_rounded, size: 34, color: C.muted.withValues(alpha: 0.8)),
+                                WIcon(WGlyph.bookmark, size: 34, color: C.muted.withValues(alpha: 0.8)),
                                 const SizedBox(height: 16),
                                 Text('مفيش فيديوهات محفوظة', style: t(16, w: FontWeight.w600)),
                                 const SizedBox(height: 6),
@@ -109,7 +110,7 @@ class _SavedScreenState extends State<SavedScreen> {
                                         color: C.surface2,
                                         border: Border.all(color: C.hair),
                                       ),
-                                      child: const Icon(Icons.play_arrow_rounded, size: 20, color: C.text),
+                                      child: WIcon(WGlyph.play, size: 20, color: C.text, filled: true),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../countries.dart';
 import '../store.dart';
 import '../theme.dart';
+import 'design/icons.dart';
 
 class LoginScreen extends StatefulWidget {
   final AppState app;
@@ -100,7 +101,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Text(_country, style: t(14)),
                       const Spacer(),
-                      Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: C.muted),
+                      Icon(WGlyph.chevronLeft, size: 20, color: C.muted),
                     ],
                   ),
                 ),
@@ -159,7 +160,7 @@ class _CountrySheetState extends State<_CountrySheet> {
               decoration: InputDecoration(
                 hintText: 'دوّر على بلدك',
                 hintStyle: t(13, color: C.muted),
-                prefixIcon: const Icon(Icons.search_rounded, size: 18, color: C.muted),
+                prefixIcon: WIcon(WGlyph.search, size: 18, color: C.muted),
                 filled: true,
                 fillColor: C.surface2,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -173,7 +174,7 @@ class _CountrySheetState extends State<_CountrySheet> {
               itemBuilder: (ctx, i) => ListTile(
                 dense: true,
                 title: Text(list[i], style: t(13.5)),
-                trailing: list[i] == widget.current ? const Icon(Icons.check_rounded, size: 16, color: C.gold) : null,
+                trailing: list[i] == widget.current ? WIcon(WGlyph.check, size: 16, color: C.gold) : null,
                 onTap: () => Navigator.of(ctx).pop(list[i]),
               ),
             ),

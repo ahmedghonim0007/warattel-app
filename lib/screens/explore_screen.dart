@@ -5,6 +5,7 @@ import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import 'search_screen.dart';
+import 'design/icons.dart';
 
 /// استكشاف — تصميم الموك أب: مربعين كبيرين وقوائم مقترحة.
 class ExploreScreen extends StatelessWidget {
@@ -12,12 +13,12 @@ class ExploreScreen extends StatelessWidget {
   final Tok tok;
   const ExploreScreen({super.key, required this.app, this.tok = tokGreen});
 
-  static const _lists = <(String, IconData)>[
-    ('تلاوة قرآن', Icons.menu_book_rounded),
-    ('إنشاد ديني', Icons.music_note_rounded),
-    ('ابتهالات', Icons.nightlight_round),
-    ('أذان', Icons.campaign_rounded),
-    ('مقامات', Icons.graphic_eq_rounded),
+  static const _lists = <(String, WGlyph)>[
+    ('تلاوة قرآن', WGlyph.book),
+    ('إنشاد ديني', WGlyph.music),
+    ('ابتهالات', WGlyph.star),
+    ('أذان', WGlyph.bell),
+    ('مقامات', WGlyph.music),
   ];
 
   void _search(BuildContext context, String q) {
@@ -38,7 +39,7 @@ class ExploreScreen extends StatelessWidget {
                 children: [
                   Wordmark(tok: tok, size: 18),
                   const Spacer(),
-                  Icon(Icons.notifications_none_rounded, size: 18, color: tok.text),
+                  WIcon(WGlyph.bell, size: 18, color: tok.text),
                 ],
               ),
             ),
@@ -58,7 +59,7 @@ class ExploreScreen extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.search_rounded, size: 15, color: tok.muted),
+                          WIcon(WGlyph.search, size: 15, color: tok.muted),
                           const SizedBox(width: 6),
                           Text('ابحث عن موهبة أو فيديو...', style: wt(10, color: tok.muted)),
                         ],
@@ -108,7 +109,7 @@ class ExploreScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Icon(Icons.play_arrow_rounded, size: 16, color: tok.text),
+                                WIcon(WGlyph.play, size: 16, color: tok.text, filled: true),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -139,7 +140,7 @@ class ExploreScreen extends StatelessWidget {
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.chevron_left_rounded, size: 15, color: tok.muted),
+                                WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
                                 const Spacer(),
                                 Text(e.$1, style: wt(11, color: tok.text, w: FontWeight.w500)),
                                 const SizedBox(width: 8),

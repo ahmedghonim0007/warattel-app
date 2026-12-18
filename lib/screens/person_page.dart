@@ -5,6 +5,7 @@ import '../design/bits.dart';
 import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
+import 'design/icons.dart';
 
 /// صفحة أي شخص: بتجيب بياناته من الخادم، ولو حسابه خاص بتظهر بوابة الخصوصية.
 class PersonPageScreen extends StatefulWidget {
@@ -83,7 +84,7 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
             padding: const EdgeInsets.all(16),
             child: EmptyState(
               tok: tok,
-              icon: Icons.person_off_outlined,
+              icon: WGlyph.person,
               title: 'مش قادرين نفتح الصفحة',
               subtitle: _error ?? '',
               action: WPrimaryButton(label: 'حاول تاني', tok: tok, height: 34, size: 10.5, onTap: _load),
