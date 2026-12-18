@@ -326,7 +326,7 @@ class ArabesqueBandPainter extends CustomPainter {
       ..color = color;
     final h = size.height;
     const step = 26.0;
-    for (double x = 0; x < size.width + step; x += step) {
+    for (double x = -step; x < size.width + step; x += step) {
       final r = Rect.fromLTWH(x, h * 0.15, step, h * 0.7);
       canvas.drawArc(r, math.pi, math.pi, false, p);
       canvas.drawArc(r.shift(Offset(step / 2, 0)), 0, math.pi, false, p);

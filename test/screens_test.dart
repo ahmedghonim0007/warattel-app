@@ -88,7 +88,7 @@ void main() {
     tester.view.physicalSize = const Size(2200, 1520);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: Directionality(textDirection: TextDirection.rtl, child: ProfileLevelsBoard())));
+    await tester.pumpWidget(const MaterialApp(debugShowCheckedModeBanner: false, home: Directionality(textDirection: TextDirection.rtl, child: ProfileLevelsBoard())));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/profile_levels.png'));
   });
