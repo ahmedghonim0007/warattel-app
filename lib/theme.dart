@@ -128,7 +128,7 @@ class PrimaryButton extends StatelessWidget {
             if (loading)
               const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 1.6, color: C.goldSoft))
             else if (icon != null)
-              WIcon(icon, size: 18, color: C.goldSoft),
+              WIcon(icon!, size: 18, color: C.goldSoft),
             if (loading || icon != null) const SizedBox(width: 8),
             Text(label, style: t(14.5, color: C.text, w: FontWeight.w600)),
           ],
@@ -160,7 +160,7 @@ class GhostButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              WIcon(icon, size: 17, color: C.muted),
+              WIcon(icon!, size: 17, color: C.muted),
               const SizedBox(width: 7),
             ],
             Text(label, style: t(13.5, color: C.muted, w: FontWeight.w500)),
