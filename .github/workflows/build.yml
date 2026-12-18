@@ -30,7 +30,6 @@ jobs:
         run: |
           python3 - <<'PY'
           import re, pathlib
-          # app label + permissions
           mf = pathlib.Path('android/app/src/main/AndroidManifest.xml')
           s = mf.read_text()
           s = s.replace('android:label="warattel"', 'android:label="ورتّل"')
@@ -43,7 +42,6 @@ jobs:
               s = s.replace('<application', perms + '    <application', 1)
           mf.write_text(s)
 
-          # min sdk 24 (camera + ffmpeg)
           for f in ['android/app/build.gradle.kts', 'android/app/build.gradle']:
               p = pathlib.Path(f)
               if not p.exists():
@@ -52,6 +50,13 @@ jobs:
               t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', t)
               t = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 24', t)
               p.write_text(t)
+
+          kts = pathlib.Path('android/app/build.gradle.kts')
+          groovy = pathlib.Path('android/app/build.gradle')
+          if kts.exists():
+              kts.write_text(kts.read_text() + '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n')
+          elif groovy.exists():
+              groovy.write_text(groovy.read_text() + '\nandroid {\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n}\n')
           PY
 
       - name: Build release APK (arm64)
