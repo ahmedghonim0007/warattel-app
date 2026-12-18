@@ -441,6 +441,19 @@ class SettingsScreenC extends StatelessWidget {
   final Concept c;
   const SettingsScreenC({super.key, required this.c});
 
+
+  Widget _themeOpt(Concept c, String label, bool active) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: active ? c.accent : Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: active ? c.accent : c.line),
+      ),
+      child: Text(label, style: cs(c, 10, color: active ? Colors.white : c.muted, w: FontWeight.w600)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = [
@@ -453,6 +466,33 @@ class SettingsScreenC extends StatelessWidget {
     return Column(
       children: [
         _h(c, 'الإعدادات', trailing: Icon(Icons.close_rounded, size: 17, color: c.muted)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+          child: Container(
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(11), border: Border.all(color: c.line)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.brightness_6_outlined, size: 16, color: c.muted),
+                    const SizedBox(width: 10),
+                    Text('مظهر التطبيق', style: cs(c, 11.5, w: FontWeight.w600)),
+                  ],
+                ),
+                const SizedBox(height: 9),
+                Row(
+                  children: [
+                    _themeOpt(c, 'فاتح', !c.dark),
+                    const SizedBox(width: 6),
+                    _themeOpt(c, 'غامق', c.dark),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 14),

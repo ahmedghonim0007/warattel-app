@@ -72,4 +72,14 @@ void main() {
     await _pump(tester, const ConceptApp(c: conceptGrey));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/all_3.png'));
   });
+
+  testWidgets('app white theme', (tester) async {
+    await _pump(tester, const ConceptApp(c: conceptWhite));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/app_white.png'));
+  });
+
+  testWidgets('app black theme', (tester) async {
+    await _pump(tester, const ConceptApp(c: conceptBlack));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/app_black.png'));
+  });
 }

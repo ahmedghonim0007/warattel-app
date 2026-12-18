@@ -55,6 +55,29 @@ const conceptGrey = Concept(
   dark: false,
 );
 
+
+const conceptWhite = Concept(
+  label: 'الثيم الأبيض',
+  bg: Color(0xFFFFFFFF),
+  card: Color(0xFFF5F6F7),
+  fg: Color(0xFF111315),
+  muted: Color(0xFF8A9099),
+  accent: Color(0xFF1F7A5C),
+  line: Color(0xFFECEEF0),
+  dark: false,
+);
+
+const conceptBlack = Concept(
+  label: 'الثيم الأسود',
+  bg: Color(0xFF0C0F0E),
+  card: Color(0xFF171B1A),
+  fg: Color(0xFFEFF1F0),
+  muted: Color(0xFF8C948F),
+  accent: Color(0xFF57A98A),
+  line: Color(0xFF222826),
+  dark: true,
+);
+
 TextStyle cs(Concept c, double size, {Color? color, FontWeight w = FontWeight.w400, double? h}) => TextStyle(
       fontFamily: 'Tajawal',
       fontSize: size,
