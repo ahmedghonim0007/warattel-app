@@ -1,0 +1,17 @@
+name: Signing fingerprint
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keystore SHA-1
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > /tmp/ks.jks
+          keytool -list -v -keystore /tmp/ks.jks -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep -E 'SHA1|SHA-1|Owner|Alias'

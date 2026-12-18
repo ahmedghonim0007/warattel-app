@@ -15,6 +15,7 @@ import 'package:warattel/store.dart';
 import 'package:warattel/ui/nav.dart';
 import 'package:warattel/ui/notifications_view.dart';
 import 'package:warattel/ui/profile_view.dart';
+import 'package:warattel/ui/talents_screen.dart';
 
 const String kImg = '/tmp/wrt/img';
 late Uint8List kHero;
@@ -272,6 +273,27 @@ void main() {
       final app = _app()..theme = th.$2;
       await _pump(tester, SettingsScreen(app: app));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/10-settings-${th.$1}.png'));
+    });
+  }
+
+  for (final th in [('light', tokLight), ('dark', tokDark)]) {
+    testWidgets('11 talents ${th.$1}', (tester) async {
+      final tk = th.$2;
+      final app = _app();
+      final users = [
+        {'id': 'u2', 'name': 'محمود الشيخ', 'handle': 'mahmoud.sheikh', 'avatar': '/av.jpg', 'bio': 'تلاوة · مقام الصبا'},
+        {'id': 'u3', 'name': 'سارة عبد الله', 'handle': 'sara.tajweed', 'avatar': '/av.jpg', 'bio': 'إنشاد · القاهرة'},
+        {'id': 'u4', 'name': 'يوسف القارئ', 'handle': 'youssef.qari', 'avatar': '', 'bio': 'أذان · الإسكندرية'},
+      ];
+      await _pump(
+        tester,
+        Scaffold(
+          backgroundColor: tk.bg,
+          body: TalentsScreen(app: app, tok: tk, debugUsers: users),
+          bottomNavigationBar: WNav(tok: tk, index: 1, onAdd: () {}, onTap: (_) {}),
+        ),
+      );
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/11-talents-${th.$1}.png'));
     });
   }
 

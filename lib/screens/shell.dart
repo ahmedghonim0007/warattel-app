@@ -5,6 +5,7 @@ import '../store.dart';
 import '../ui/add_sheet.dart';
 import '../ui/feed_screen.dart';
 import '../ui/nav.dart';
+import '../ui/talents_screen.dart';
 import 'profile_screen.dart';
 import 'notifications_screen.dart';
 import 'search_screen.dart';
@@ -45,13 +46,15 @@ class _ShellState extends State<Shell> {
     final tok = tokFor(widget.app.theme, platform: Theme.of(context).brightness);
     final pages = [
       ReelsScreen(app: widget.app, tok: tok, onSearch: _openSearch),
+      TalentsScreen(app: widget.app, tok: tok),
       NotificationsScreen(app: widget.app, tok: tok),
       ProfileScreen(app: widget.app, tok: tok, onUpload: () => _openUpload()),
     ];
     final pageIndex = switch (index) {
       0 => 0,
-      2 => 1,
-      _ => 2,
+      1 => 1,
+      3 => 2,
+      _ => 3,
     };
     return Scaffold(
       backgroundColor: tok.bg,
