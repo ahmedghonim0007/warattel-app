@@ -618,7 +618,12 @@ class _UploadScreenState extends State<UploadScreen> {
         children: [
           SizedBox(width: 38, child: Text('النوع', style: wt(11, color: t.muted, h: 1.2))),
           const SizedBox(width: 9),
-          ...kinds.map((k) {
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ...kinds.map((k) {
             final on = kind == k.$1;
             return Padding(
               padding: const EdgeInsetsDirectional.only(end: 6),
@@ -642,7 +647,11 @@ class _UploadScreenState extends State<UploadScreen> {
                 ),
               ),
             );
-          }),
+                  }).toList(),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
