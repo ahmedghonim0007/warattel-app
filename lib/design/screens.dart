@@ -2020,7 +2020,7 @@ class PersonPage extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(handle, style: wt(9.5, color: tok.muted)),
+                      Text('\u200F$handle', style: wt(9.5, color: tok.muted)),
                       const SizedBox(height: 8),
                       WChip(label: chip, tok: tok, tone: ChipTone.green, icon: Icons.menu_book_rounded, size: 9.5),
                       const SizedBox(height: 6),
@@ -2108,7 +2108,12 @@ class PersonPage extends StatelessWidget {
                       else
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: GridView.count(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('فيديوهاته', style: wt(11, color: tok.text, w: FontWeight.w700)),
+                              const SizedBox(height: 7),
+                              GridView.count(
                             crossAxisCount: 3,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -2116,7 +2121,7 @@ class PersonPage extends StatelessWidget {
                             mainAxisSpacing: 5,
                             childAspectRatio: 0.72,
                             children: demoVideos
-                                .take(3)
+                                
                                 .map((v) => ClipRRect(
                                       borderRadius: BorderRadius.circular(7),
                                       child: Stack(
@@ -2137,6 +2142,8 @@ class PersonPage extends StatelessWidget {
                                       ),
                                     ))
                                 .toList(),
+                              ),
+                            ],
                           ),
                         ),
                       const SizedBox(height: 10),
