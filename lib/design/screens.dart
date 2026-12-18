@@ -87,7 +87,7 @@ class FeedScreen extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        const PhotoStandIn(seed: 0.35, icon: Icons.mic_external_on_outlined),
+        PhotoStandIn(tok: tok, seed: 0.35, icon: Icons.mic_external_on_outlined),
         // تدرّج لقراءة النص
         DecoratedBox(
           decoration: BoxDecoration(
@@ -121,7 +121,7 @@ class FeedScreen extends StatelessWidget {
               ),
             ),
             _progress(),
-            WBottomBar(tok: tok, index: bottomIndex, onTap: onBottom),
+            WBottomBar(tok: tok, index: bottomIndex, onTap: (i) => onBottom?.call()),
           ],
         ),
       ],
@@ -416,7 +416,7 @@ class ExploreScreen extends StatelessWidget {
             ],
           ),
         ),
-        WBottomBar(tok: tok, index: bottomIndex, onTap: onBottom),
+        WBottomBar(tok: tok, index: bottomIndex, onTap: (i) => onBottom?.call()),
       ],
     );
   }
@@ -734,7 +734,7 @@ class MyProfileScreen extends StatelessWidget {
             ],
           ),
         ),
-        WBottomBar(tok: tok, index: bottomIndex, onTap: onBottom),
+        WBottomBar(tok: tok, index: bottomIndex, onTap: (i) => onBottom?.call()),
       ],
     );
   }
@@ -995,7 +995,7 @@ class TalentPage extends StatelessWidget {
             ],
           ),
         ),
-        WBottomBar(tok: tok, index: bottomIndex, onTap: onBottom),
+        WBottomBar(tok: tok, index: bottomIndex, onTap: (i) => onBottom?.call()),
       ],
     );
   }
