@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../design/bits.dart';
-import '../design/screens.dart';
+import '../design/screens.dart' hide ExploreScreen;
 import '../design/tokens.dart';
 import '../store.dart';
 import 'explore_screen.dart';
