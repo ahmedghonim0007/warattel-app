@@ -44,7 +44,6 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
       setState(() {
         _user = u is Map ? Map<String, dynamic>.from(u) : null;
         _posts = (d['posts'] is List) ? d['posts'] as List : [];
-        _locked = d['locked'] == true;
         _following = d['isFollowing'] == true;
         _loading = false;
       });

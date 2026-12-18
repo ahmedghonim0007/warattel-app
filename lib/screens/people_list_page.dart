@@ -31,6 +31,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
   final _q = TextEditingController();
   List<dynamic>? _people;
   int _total = 0;
+  bool _locked = false;
   String? _error;
 
   @override
@@ -58,6 +59,7 @@ class _PeopleListPageState extends State<PeopleListPage> {
       if (!mounted) return;
       setState(() {
         _people = list;
+        _locked = d['locked'] == true;
         _total = (d['count'] is num) ? (d['count'] as num).toInt() : list.length;
       });
     } catch (e) {
@@ -146,11 +148,15 @@ class _PeopleListPageState extends State<PeopleListPage> {
                           padding: const EdgeInsets.all(16),
                           child: EmptyState(
                             tok: tok,
-                            icon: isFollowers ? WGlyph.person : WGlyph.heart,
-                            title: _error != null
-                                ? 'مش قادرين نجيب القائمة'
-                                : (isFollowers ? 'لسه مفيش متابعين' : 'لسه مفيش إعجابات'),
-                            subtitle: _error != null ? _error! : (isFollowers ? 'أول ما حد يتابعك هيظهر هنا' : 'كل إعجابات فيديوهاتك هتتجمع هنا'),
+                            icon: _locked ? WGlyph.lock : (isFollowers ? WGlyph.person : WGlyph.heart),
+                            title: _locked
+                                ? 'هذه القائمة خاصة'
+                                : (_error != null
+                                    ? 'مش قادرين نجيب القائمة'
+                                    : (isFollowers ? 'لسه مفيش متابعين' : 'لسه مفيش إعجابات')),
+                            subtitle: _locked
+                                ? 'صاحب الحساب خلاها خاصة'
+                                : (_error != null ? _error! : (isFollowers ? 'أول ما حد يتابعك هيظهر هنا' : 'كل إعجابات فيديوهاتك هتتجمع هنا')),
                             action: WPrimaryButton(label: 'حاول تاني', tok: tok, height: 34, size: 10.5, onTap: _load),
                           ),
                         )

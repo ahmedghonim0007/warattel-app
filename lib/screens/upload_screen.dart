@@ -305,28 +305,6 @@ class _UploadScreenState extends State<UploadScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: t.gold.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(9),
-            border: Border.all(color: t.gold.withValues(alpha: 0.35)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              WIcon(WGlyph.info, size: 14, color: t.gold),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'هنفحص الفيديو قبل النشر: كلام غير مناسب، موسيقى أو أغاني، ومشاهد غير محتشمة. الفيديوهات اللي مش واضحة بتروح للمراجعة.',
-                  style: wt(9.5, color: t.text.withValues(alpha: 0.9), h: 1.7),
-                ),
-              ),
-            ],
-          ),
-        ),
         if (error != null) ...[
           const SizedBox(height: 12),
           Text(error!, style: wt(10, color: t.danger)),

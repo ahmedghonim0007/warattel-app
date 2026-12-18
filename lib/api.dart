@@ -91,8 +91,11 @@ class Api {
     return _get('/api/user/${Uri.encodeComponent(handle)}/likers');
   }
 
-  static Future<Map<String, dynamic>> followers(String handle, {String q = ''}) {
-    return _get('/api/user/${Uri.encodeComponent(handle)}/followers', q.trim().isEmpty ? null : {'q': q.trim()});
+  static Future<Map<String, dynamic>> followers(String handle, {String q = '', String viewerId = ''}) {
+    final query = <String, String>{};
+    if (q.trim().isNotEmpty) query['q'] = q.trim();
+    if (viewerId.isNotEmpty) query['userId'] = viewerId;
+    return _get('/api/user/${Uri.encodeComponent(handle)}/followers', query.isEmpty ? null : query);
   }
 
   static Future<Map<String, dynamic>> classify(String audioB64) {

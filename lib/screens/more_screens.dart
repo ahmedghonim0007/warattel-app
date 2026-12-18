@@ -126,9 +126,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text('صفحتي خاصة', style: wt(10.5, color: tok.text, w: FontWeight.w500)),
+                            Text('قائمة متابعيني خاصة', style: wt(10.5, color: tok.text, w: FontWeight.w500)),
                             Text(
-                              'لما حد يفتح صفحتك هتلاقي مكتوب إنها خاصة',
+                              'لما حد يفتح قائمة متابعينك هيلاقيها خاصة',
                               style: wt(8.5, color: tok.muted),
                             ),
                           ],
