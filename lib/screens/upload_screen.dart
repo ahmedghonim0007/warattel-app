@@ -41,6 +41,8 @@ class _UploadScreenState extends State<UploadScreen> {
   int durationSec = 0;
   List<int> thumb = [];
   double skin = 0;
+  List<int>? coverOverride;
+  String visibility = 'all';
   String? error;
   String kind = 'tilawa';
 
@@ -157,6 +159,18 @@ class _UploadScreenState extends State<UploadScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _capture());
   }
 
+  Future<void> _pickCover() async {
+    try {
+      final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1080);
+      if (f == null) return;
+      final bytes = await f.readAsBytes();
+      if (!mounted) return;
+      setState(() => coverOverride = bytes);
+    } catch (_) {
+      if (mounted) setState(() => error = 'مش قادر أفتح المعرض');
+    }
+  }
+
   Future<void> _capture() async {
     if (_capturing || !mounted) return;
     _capturing = true;
@@ -233,7 +247,8 @@ class _UploadScreenState extends State<UploadScreen> {
         tags: _parsedTags.join(' '),
         kind: finalKind,
         durationSec: durationSec,
-        thumbBytes: thumb,
+        thumbBytes: coverOverride ?? thumb,
+        visibility: visibility,
         audioB64: (audio['b64'] ?? '').toString(),
         rms: (audio['rms'] as num?)?.toDouble() ?? 0,
         skin: skin,
@@ -382,6 +397,8 @@ class _UploadScreenState extends State<UploadScreen> {
               _caption(t),
               const SizedBox(height: 16),
               _kindRow(t),
+              const SizedBox(height: 16),
+              _visibilityRow(t),
               if (error != null) ...[
                 const SizedBox(height: 12),
                 Padding(
@@ -440,7 +457,9 @@ class _UploadScreenState extends State<UploadScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (widget.debugPreview != null)
+              if (coverOverride != null)
+                Image.memory(Uint8List.fromList(coverOverride!), fit: BoxFit.cover)
+              else if (widget.debugPreview != null)
                 widget.debugPreview!
               else if (vc != null && vc.value.isInitialized)
                 RepaintBoundary(
@@ -493,7 +512,7 @@ class _UploadScreenState extends State<UploadScreen> {
                 bottom: 9,
                 right: 9,
                 child: GestureDetector(
-                  onTap: _capture,
+                  onTap: _pickCover,
                   behavior: HitTestBehavior.opaque,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -591,6 +610,7 @@ class _UploadScreenState extends State<UploadScreen> {
       ('inshuda', 'إنشاد'),
       ('ibtihal', 'ابتهال'),
       ('adhan', 'أذان'),
+      ('other', 'أخرى'),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -630,6 +650,62 @@ class _UploadScreenState extends State<UploadScreen> {
 
   bool commentsOn = true;
   bool downloadsOn = false;
+
+  Widget _visibilityRow(Tok t) {
+    final label = switch (visibility) {
+      'followers' => 'المتابعين فقط',
+      'private' => 'أنا فقط',
+      _ => 'الجميع',
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: GestureDetector(
+        onTap: () => _pickVisibility(t),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          height: 52,
+          decoration: BoxDecoration(
+            color: t.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: t.hair),
+          ),
+          child: Row(
+            children: [
+              Wic(Ics.eye, size: 18, color: t.muted),
+              const SizedBox(width: 11),
+              Expanded(child: Text('من يشاهد', style: wt(12.5, color: t.text, w: FontWeight.w500, h: 1.2))),
+              Text(label, style: wt(12, color: t.muted, h: 1.2)),
+              const SizedBox(width: 6),
+              Wic(Ics.chev, size: 15, color: t.muted, stroke: 1.9),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickVisibility(Tok t) async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: t.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final o in [('all', 'الجميع'), ('followers', 'المتابعين فقط'), ('private', 'أنا فقط')])
+              ListTile(
+                title: Text(o.$2, style: wt(13.5, color: t.text, w: FontWeight.w500)),
+                trailing: visibility == o.$1 ? Wic(Ics.check, size: 16, color: t.green) : null,
+                onTap: () => Navigator.of(ctx).pop(o.$1),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null && mounted) setState(() => visibility = picked);
+  }
 
   Widget _settings(Tok t) {
     return Container(

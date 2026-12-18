@@ -129,6 +129,7 @@ class Api {
     required String kind,
     required int durationSec,
     required List<int> thumbBytes,
+    String visibility = 'all',
     required String audioB64,
     required double rms,
     required double skin,
@@ -144,6 +145,7 @@ class Api {
     req.fields['audio'] = audioB64;
     req.fields['rms'] = rms.toStringAsFixed(5);
     req.fields['skin'] = skin.toStringAsFixed(3);
+    req.fields['visibility'] = visibility;
     req.files.add(await http.MultipartFile.fromPath(
       'video',
       videoPath,
