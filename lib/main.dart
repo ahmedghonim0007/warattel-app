@@ -5,6 +5,8 @@ import 'screens/login_screen.dart';
 import 'screens/shell.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'design/bits.dart';
+import 'design/icons.dart';
 import 'design/tokens.dart';
 
 void main() {
@@ -78,20 +80,33 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tok = tokFor(WTheme.green);
     return Scaffold(
-      backgroundColor: C.bg,
+      backgroundColor: tok.bg,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Wordmark(size: 34),
-            const SizedBox(height: 10),
-            Text('تلاوة · ابتهال · أذان', style: t(12, color: C.muted)),
-            const SizedBox(height: 26),
-            const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 1.6, color: C.muted),
+            SizedBox(
+              height: 130,
+              width: 104,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned.fill(child: CustomPaint(painter: ArchPainter(tok.gold))),
+                  WIcon(WGlyph.book, size: 30, color: tok.gold, stroke: 1.4),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Wordmark(tok: tok, size: 26),
+            const SizedBox(height: 8),
+            Text('تلاوة · ابتهال · أذان', style: wt(10, color: tok.muted)),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 1.4, color: tok.gold.withValues(alpha: 0.7)),
             ),
           ],
         ),
