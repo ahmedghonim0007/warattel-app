@@ -16,6 +16,10 @@ Future<void> _loadFonts() async {
   amiri.addFont(rootBundle.load('assets/fonts/Amiri-Bold.ttf'));
   await amiri.load();
 
+  final icons = FontLoader('MaterialIcons');
+  icons.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await icons.load();
+
   final taj = FontLoader('Tajawal');
   taj.addFont(rootBundle.load('assets/fonts/Tajawal-Regular.ttf'));
   taj.addFont(rootBundle.load('assets/fonts/Tajawal-Medium.ttf'));
