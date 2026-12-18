@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../countries.dart';
 import '../store.dart';
 import '../theme.dart';
-import '../design/bits.dart';
+import '../design/bits.dart' hide Wordmark;
 import '../design/tokens.dart';
 import '../design/icons.dart';
 
