@@ -234,9 +234,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             _label('النوع', t),
             Row(
               children: [
-                _genderChip('male', 'ولد', const Color(0xFF3B82F6), t),
+                _genderChip('male', 'ذكر', const Color(0xFF3B82F6), t),
                 const SizedBox(width: 10),
-                _genderChip('female', 'بنت', const Color(0xFFEC4899), t),
+                _genderChip('female', 'أنثى', const Color(0xFFEC4899), t),
               ],
             ),
             const SizedBox(height: 16),

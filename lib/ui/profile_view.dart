@@ -234,8 +234,8 @@ class ProfileView extends StatelessWidget {
     final chips = <Widget>[
       _chip(role.isEmpty ? 'قارئ' : role, on: true),
       if (age > 0) _chip('$age سنة', on: false),
-      if (gender == 'male') _chip('ولد', on: false, color: const Color(0xFF3B82F6)),
-      if (gender == 'female') _chip('بنت', on: false, color: const Color(0xFFEC4899)),
+      if (gender == 'male') _chip('ذكر', on: false, color: const Color(0xFF3B82F6)),
+      if (gender == 'female') _chip('أنثى', on: false, color: const Color(0xFFEC4899)),
       if (country.isNotEmpty) _chip(country, on: false),
     ];
     return Padding(
