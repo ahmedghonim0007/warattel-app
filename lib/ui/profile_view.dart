@@ -156,10 +156,10 @@ class _ProfileViewState extends State<ProfileView> {
           children: [
             ListTile(
               leading: Wic(Ics.share, size: 18, color: t.text),
-              title: Text('نسخ رابط الصفحة', style: wt(13, color: t.text)),
+              title: Text('مشاركة الصفحة', style: wt(13, color: t.text)),
               onTap: () {
                 Navigator.of(ctx).pop();
-                _copyLink();
+                _shareProfile();
               },
             ),
             if (widget.onSaved != null)
@@ -211,7 +211,7 @@ class _ProfileViewState extends State<ProfileView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(height: MediaQuery.of(context).padding.top + 6),
+              SizedBox(height: MediaQuery.of(context).padding.top + 2),
               _topBar(),
               _cover(),
               const SizedBox(height: 4),
@@ -264,8 +264,6 @@ class _ProfileViewState extends State<ProfileView> {
           const Spacer(),
           Text('صفحة الموهبة', style: wt(13.5, color: tok.muted, w: FontWeight.w600)),
           const Spacer(),
-          _circle(Ics.share, _shareProfile, iconSize: 18),
-          const SizedBox(width: 8),
           _circle(Ics.dots, _menuSheet, iconSize: 18),
         ],
       ),

@@ -276,8 +276,16 @@ void main() {
       tester,
       Scaffold(
         backgroundColor: tokGreen.bg,
-        body: NotificationsView(tok: tokGreen, items: items),
-        bottomNavigationBar: WNav(tok: tokGreen, index: 2, onAdd: () {}, onTap: (_) {}),
+        body: NotificationsView(
+          tok: tokGreen,
+          items: items,
+          chats: [
+            {'userId': 'u1', 'name': 'سارة عبد الله', 'picture': '/av.jpg', 'text': 'ما شاء الله، مقام البيات ده تحفة', 'unread': 2},
+            {'userId': 'u2', 'name': 'محمود الشيخ', 'picture': '/av.jpg', 'text': 'ممكن نتكلم عن التلاوة؟', 'unread': 1},
+          ],
+          unreadMessages: 3,
+        ),
+        bottomNavigationBar: WNav(tok: tokGreen, index: 3, onAdd: () {}, onTap: (_) {}, badge: 3),
       ),
     );
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/07-notifications.png'));
