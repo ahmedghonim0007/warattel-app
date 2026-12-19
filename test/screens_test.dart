@@ -109,6 +109,8 @@ Future<void> _pump(WidgetTester tester, Widget child, {Size size = const Size(10
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+void _noop() {}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -142,7 +144,9 @@ void main() {
           bio: 'تلاوات ومقامات · بيات وصبا · المسجد الأزهر',
           country: 'مصر',
           role: 'تلاوة قرآن',
+          kinds: const ['قارئ قرآن', 'مبتهل', 'مؤثر'],
           verified: true,
+          onCover: _noop,
           avatar: '/av.jpg',
           followers: 184200,
           following: 126,

@@ -28,6 +28,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   DateTime? _birth;
   String _gender = '';
   String _country = '';
+  List<String> _kinds = [];
   bool _busy = false;
   String? _error;
 
@@ -42,6 +43,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _avatar = (me['avatar'] ?? '').toString();
     _gender = (me['gender'] ?? '').toString();
     _country = (me['country'] ?? '').toString();
+    if (me['kinds'] is List) _kinds = (me['kinds'] as List).map((e) => e.toString()).toList();
     final bd = (me['birthDate'] ?? '').toString();
     if (bd.isNotEmpty) _birth = DateTime.tryParse(bd);
   }
@@ -141,6 +143,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         gender: _gender,
         country: _country.isEmpty ? null : _country,
         link: _link.text.trim(),
+        kinds: _kinds,
       );
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
@@ -237,6 +240,36 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 _genderChip('male', 'ذكر', const Color(0xFF3B82F6), t),
                 const SizedBox(width: 10),
                 _genderChip('female', 'أنثى', const Color(0xFFEC4899), t),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _label('نوع الموهبة (تقدر تختار أكتر من واحد)', t),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final k in const ['قارئ قرآن', 'مبتهل', 'منشد', 'مؤذن', 'داعية إلى الله', 'مؤثر'])
+                  GestureDetector(
+                    onTap: _busy
+                        ? null
+                        : () => setState(() {
+                              if (_kinds.contains(k)) {
+                                _kinds = _kinds.where((x) => x != k).toList();
+                              } else {
+                                _kinds = [..._kinds, k];
+                              }
+                            }),
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                      decoration: BoxDecoration(
+                        color: _kinds.contains(k) ? t.green.withValues(alpha: 0.16) : t.surface,
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(color: _kinds.contains(k) ? t.green : t.hair),
+                      ),
+                      child: Text(k, style: wt(12, color: _kinds.contains(k) ? t.green : t.text, w: FontWeight.w600)),
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: 16),

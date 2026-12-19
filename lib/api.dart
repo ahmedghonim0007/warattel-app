@@ -105,6 +105,9 @@ class Api {
     String? birthDate,
     String? gender,
     String? link,
+    String? cover,
+    double? coverScale,
+    List<String>? kinds,
   }) {
     return _post('/api/user', {
       'id': id,
@@ -117,6 +120,9 @@ class Api {
       if (birthDate != null) 'birthDate': birthDate,
       if (gender != null) 'gender': gender,
       if (link != null) 'link': link,
+      if (cover != null) 'cover': cover,
+      if (coverScale != null) 'coverScale': coverScale,
+      if (kinds != null) 'kinds': kinds,
     });
   }
 

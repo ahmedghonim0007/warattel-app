@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
+import '../countries.dart';
 import '../design/tokens.dart';
 import '../util.dart';
 import 'ic.dart';
@@ -23,6 +24,8 @@ class ProfileView extends StatefulWidget {
   final String link;
   final String avatar;
   final String cover;
+  final double coverScale;
+  final List<String> kinds;
   final bool verified;
   final num followers;
   final num following;
@@ -61,6 +64,8 @@ class ProfileView extends StatefulWidget {
     this.link = '',
     this.avatar = '',
     this.cover = '',
+    this.coverScale = 1,
+    this.kinds = const [],
     this.verified = false,
     this.followers = 0,
     this.following = 0,
@@ -124,30 +129,6 @@ class _ProfileViewState extends State<ProfileView> {
     return _all.where((p) => (p['kind'] ?? 'tilawa') == key).length;
   }
 
-  static const Map<String, String> _flags = {
-    'مصر': '🇪🇬',
-    'السعودية': '🇸🇦',
-    'الإمارات': '🇦🇪',
-    'الكويت': '🇰🇼',
-    'قطر': '🇶🇦',
-    'البحرين': '🇧🇭',
-    'عمان': '🇴🇲',
-    'الأردن': '🇯🇴',
-    'فلسطين': '🇵🇸',
-    'سوريا': '🇸🇾',
-    'لبنان': '🇱🇧',
-    'العراق': '🇮🇶',
-    'اليمن': '🇾🇪',
-    'السودان': '🇸🇩',
-    'ليبيا': '🇱🇾',
-    'تونس': '🇹🇳',
-    'الجزائر': '🇩🇿',
-    'المغرب': '🇲🇦',
-    'موريتانيا': '🇲🇷',
-    'الصومال': '🇸🇴',
-    'تركيا': '🇹🇷',
-    'ماليزيا': '🇲🇾',
-  };
 
   Future<void> _shareProfile() async {
     final url = 'https://ghonim-dml.pages.dev/app?a=warattel&u=${widget.handle}';
@@ -330,10 +311,41 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
                 child: coverUrl.isEmpty
                     ? CustomPaint(size: Size.infinite, painter: _PatternPainter(tok.green.withValues(alpha: 0.18)))
-                    : Image.network(coverUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => CustomPaint(size: Size.infinite, painter: _PatternPainter(tok.green.withValues(alpha: 0.18)))),
+                    : ClipRect(
+                        child: Transform.scale(
+                          scale: widget.coverScale <= 0 ? 1 : widget.coverScale,
+                          alignment: Alignment.center,
+                          child: Image.network(
+                            coverUrl,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,
+                            errorBuilder: (_, __, ___) => CustomPaint(size: Size.infinite, painter: _PatternPainter(tok.green.withValues(alpha: 0.18))),
+                          ),
+                        ),
+                      ),
               ),
             ),
           ),
+          if (widget.onCover != null)
+            Positioned(
+              bottom: 66,
+              left: 14,
+              child: GestureDetector(
+                onTap: widget.onCover,
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+                  ),
+                  child: const Center(child: Wic(Ics.camera, size: 15, color: Colors.white)),
+                ),
+              ),
+            ),
           Positioned(
             top: 74,
             left: 0,
@@ -375,19 +387,58 @@ class _ProfileViewState extends State<ProfileView> {
             style: wt(18, color: tok.text, w: FontWeight.w700, h: 1.25),
           ),
         ),
-        const SizedBox(width: 6),
-        const VerifiedSeal(size: 16),
+        if (widget.verified) ...[
+          const SizedBox(width: 6),
+          const VerifiedSeal(size: 16),
+        ],
       ],
     );
   }
 
+  static const Map<String, Ico> _kindIcons = {
+    'قارئ قرآن': Ics.audio,
+    'تلاوة قرآن': Ics.audio,
+    'مبتهل': Ics.audio,
+    'منشد': Ics.audio,
+    'مؤذن': Ics.bell,
+    'داعية إلى الله': Ics.comment,
+    'مؤثر': Ics.person,
+    'أخرى': Ics.dots,
+  };
+
   Widget _chips() {
+    if (widget.kinds.isNotEmpty) {
+      return Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final k in widget.kinds)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: tok.green.withValues(alpha: tok.isDark ? 0.14 : 0.18),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Wic(_kindIcons[k] ?? Ics.audio, size: 13, color: tok.isDark ? tok.green : const Color(0xFF0E8A63)),
+                  const SizedBox(width: 6),
+                  Text(k, style: wt(11, color: tok.isDark ? tok.green : const Color(0xFF0E8A63), w: FontWeight.w600, h: 1.2)),
+                ],
+              ),
+            ),
+        ],
+      );
+    }
     final kinds = <String>{};
     for (final p in _all) {
       final k = (p['kind'] ?? 'tilawa').toString();
       if (k != 'all') kinds.add(k);
     }
-    final list = kinds.isEmpty ? ['tilawa'] : kinds.take(2).toList();
+    final list = kinds.take(2).toList();
+    if (list.isEmpty) return const SizedBox.shrink();
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 8,
@@ -438,13 +489,15 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Widget _country() {
-    final flag = _flags[widget.country] ?? '🌍';
+    final flag = flagOf(widget.country);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(widget.country, style: wt(11.5, color: tok.muted, h: 1.2)),
-        const SizedBox(width: 6),
-        Text(flag, style: const TextStyle(fontSize: 13, height: 1.1)),
+        if (flag.isNotEmpty) ...[
+          const SizedBox(width: 6),
+          Text(flag, style: const TextStyle(fontSize: 13, height: 1.1)),
+        ],
       ],
     );
   }

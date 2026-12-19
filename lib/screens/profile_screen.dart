@@ -4,9 +4,11 @@ import '../api.dart';
 import '../design/tokens.dart';
 import '../util.dart';
 import '../store.dart';
+import '../ui/ic.dart';
 import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
 import 'more_screens.dart';
+import 'cover_editor_screen.dart';
 import 'edit_profile_screen.dart';
 import 'saved_screen.dart';
 import 'people_list_page.dart';
@@ -29,6 +31,67 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     widget.app.refreshProfile();
+  }
+
+  Future<void> _editCover() async {
+    final t = widget.tok;
+    final me = widget.app.me ?? const {};
+    final cur = (me['cover'] ?? '').toString();
+    final curScale = ((me['coverScale'] ?? 1) as num).toDouble();
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: t.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Wic(Ics.gallery, size: 18, color: t.text),
+              title: Text('اختار صورة من المعرض', style: wt(13, color: t.text)),
+              onTap: () => Navigator.of(ctx).pop('pick'),
+            ),
+            if (cur.isNotEmpty)
+              ListTile(
+                leading: Wic(Ics.plus, size: 18, color: t.text),
+                title: Text('تكبير / تصغير الغلاف', style: wt(13, color: t.text)),
+                onTap: () => Navigator.of(ctx).pop('zoom'),
+              ),
+            if (cur.isNotEmpty)
+              ListTile(
+                leading: Wic(Ics.close, size: 18, color: t.danger),
+                title: Text('إزالة الغلاف', style: wt(13, color: t.danger)),
+                onTap: () => Navigator.of(ctx).pop('remove'),
+              ),
+            const SizedBox(height: 6),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    if (action == 'remove') {
+      try {
+        await widget.app.updateProfile(cover: '');
+      } catch (_) {}
+      return;
+    }
+    if (action == 'zoom') {
+      if (!mounted) return;
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => CoverEditorScreen(app: widget.app, url: cur, scale: curScale, tok: t),
+      ));
+      return;
+    }
+    try {
+      final url = await uploadCoverImage(widget.app);
+      if (url.isEmpty || !mounted) return;
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => CoverEditorScreen(app: widget.app, url: url, scale: 1, tok: t),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('الصورة مرفوعتش، جرّب تاني')));
+    }
   }
 
   void _openSettings() {
@@ -99,6 +162,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       bio: (me['bio'] ?? '').toString(),
       country: (me['country'] ?? '').toString(),
       avatar: (me['avatar'] ?? '').toString(),
+      cover: (me['cover'] ?? '').toString(),
+      coverScale: ((me['coverScale'] ?? 1) as num).toDouble(),
+      kinds: me['kinds'] is List ? (me['kinds'] as List).map((e) => e.toString()).toList() : const [],
       followers: (me['followers'] ?? 0) as num,
       following: (me['following'] ?? 0) as num,
       likes: (me['totalLikes'] ?? 0) as num,
@@ -112,7 +178,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onSaved: () => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => Scaffold(backgroundColor: widget.tok.bg, body: SavedScreen(app: widget.app)),
       )),
-      verified: true,
+      verified: me['verified'] == true,
+      onCover: _editCover,
       onTab: (k) {},
       onMessage: () {},
       onChallenge: () {},
