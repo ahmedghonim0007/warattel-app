@@ -300,17 +300,10 @@ class _ProfileViewState extends State<ProfileView> {
             height: 126,
             child: GestureDetector(
               onTap: widget.onCover,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [tok.green.withValues(alpha: 0.20), tok.surface2, tok.green.withValues(alpha: 0.05)],
-                  ),
-                  border: Border(bottom: BorderSide(color: tok.green.withValues(alpha: 0.25), width: 1)),
-                ),
+              child: ColoredBox(
+                color: tok.surface2,
                 child: coverUrl.isEmpty
-                    ? CustomPaint(size: Size.infinite, painter: _PatternPainter(tok.green.withValues(alpha: 0.18)))
+                    ? const SizedBox.expand()
                     : ClipRect(
                         child: Transform.scale(
                           scale: widget.coverScale <= 0 ? 1 : widget.coverScale,
@@ -320,7 +313,7 @@ class _ProfileViewState extends State<ProfileView> {
                             fit: BoxFit.cover,
                             width: double.infinity,
                             height: double.infinity,
-                            errorBuilder: (_, __, ___) => CustomPaint(size: Size.infinite, painter: _PatternPainter(tok.green.withValues(alpha: 0.18))),
+                            errorBuilder: (_, __, ___) => const SizedBox.expand(),
                           ),
                         ),
                       ),
@@ -811,26 +804,4 @@ class _ProfileViewState extends State<ProfileView> {
       ),
     );
   }
-}
-
-class _PatternPainter extends CustomPainter {
-  final Color color;
-  _PatternPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    const step = 26.0;
-    for (var x = -step; x < size.width + step; x += step) {
-      for (var y = -step; y < size.height + step; y += step) {
-        canvas.drawCircle(Offset(x + step / 2, y + step / 2), step / 2.6, p);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _PatternPainter old) => old.color != color;
 }
