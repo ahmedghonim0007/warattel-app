@@ -17,6 +17,7 @@ import 'package:warattel/ui/nav.dart';
 import 'package:warattel/ui/notifications_view.dart';
 import 'package:warattel/ui/profile_view.dart';
 import 'package:warattel/ui/talents_screen.dart';
+import 'package:warattel/widgets/reel_card.dart';
 
 const String kImg = '/tmp/wrt/img';
 late Uint8List kHero;
@@ -325,6 +326,23 @@ void main() {
       ),
     );
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/12-comments.png'));
+  });
+
+  testWidgets('13 landscape reel', (tester) async {
+    final app = _app();
+    final post = _post(0);
+    post['likes'] = 145800;
+    post['comments'] = 1929;
+    post['saves'] = 7678;
+    post['shares'] = 3210;
+    post['liked'] = true;
+    await _pump(
+      tester,
+      ReelCard(post: post, app: app, active: true, debugLandscape: true),
+      size: const Size(1080, 1200),
+      dpr: 2,
+    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/13-landscape-reel.png'));
   });
 
   testWidgets('06 bar', (tester) async {

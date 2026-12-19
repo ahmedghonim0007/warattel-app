@@ -44,8 +44,10 @@ class ReelsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _tab('لك', 'foryou'),
-                  const SizedBox(width: 20),
-                  _tab('متابَعون', 'following'),
+                  const SizedBox(width: 22),
+                  _tab('أتابعه', 'following'),
+                  const SizedBox(width: 22),
+                  _tab('المجتمع', 'community'),
                 ],
               ),
             ),
@@ -83,7 +85,7 @@ class ReelsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Container(
-            width: on ? 16 : 0,
+            width: on ? 24 : 0,
             height: 2,
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(2)),
           ),

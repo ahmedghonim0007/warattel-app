@@ -8,6 +8,7 @@ import '../api.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import '../util.dart';
+import '../ui/post_viewer.dart';
 import '../screens/comments_page.dart';
 import '../screens/person_page.dart';
 import '../ui/ic.dart';
@@ -20,7 +21,8 @@ class ReelCard extends StatefulWidget {
   final AppState app;
   final bool active;
   final Tok tok;
-  const ReelCard({super.key, required this.post, required this.app, required this.active, this.tok = tokGreen});
+  final bool? debugLandscape;
+  const ReelCard({super.key, required this.post, required this.app, required this.active, this.tok = tokGreen, this.debugLandscape});
 
   @override
   State<ReelCard> createState() => _ReelCardState();
@@ -159,6 +161,13 @@ class _ReelCardState extends State<ReelCard> {
     return t.startsWith('http') ? t : kBase + t;
   }
 
+  bool get _isLandscape {
+    if (widget.debugLandscape != null) return widget.debugLandscape!;
+    final sz = _c?.value.size;
+    if (sz == null || sz.height == 0) return false;
+    return sz.width > sz.height;
+  }
+
   @override
   Widget build(BuildContext context) {
     final post = widget.post;
@@ -248,6 +257,36 @@ class _ReelCardState extends State<ReelCard> {
             _caption(title, desc, tags, name, handle, kind),
             _rail(post, name, handle),
 
+            if (_isLandscape)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 26,
+                child: Center(
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => PostViewer(app: widget.app, post: widget.post, tok: widget.tok),
+                    )),
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.62),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.fullscreen, size: 15, color: Colors.white),
+                          const SizedBox(width: 6),
+                          Text('شاشة كاملة', style: wt(12, color: Colors.white, w: FontWeight.w500, h: 1.2)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             // شريط التقدّم فوق الشريط السفلي
             Positioned(
               left: 0,
@@ -394,12 +433,12 @@ class _ReelCardState extends State<ReelCard> {
                     child: Container(
                     width: 19,
                     height: 19,
-                    decoration: BoxDecoration(
-                      color: widget.tok.green,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFFF2D55),
                       shape: BoxShape.circle,
                       boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 6, offset: Offset(0, 2))],
                     ),
-                    child: const Center(child: Wic(Ics.plus, size: 12, color: Color(0xFF04150F), stroke: 2.6)),
+                    child: const Center(child: Wic(Ics.plus, size: 12, color: Colors.white, stroke: 2.6)),
                   ),
                   ),
                 ),
@@ -409,23 +448,23 @@ class _ReelCardState extends State<ReelCard> {
           const SizedBox(height: 17),
           _act(
             liked ? Ics.heartFill : Ics.heart,
-            arCount((post['likes'] ?? 0) as num),
+            arShort((post['likes'] ?? 0) as num),
             liked ? const Color(0xFFFE2C55) : Colors.white,
             () => widget.app.toggleLike(post),
             shadow,
           ),
           const SizedBox(height: 17),
-          _act(Ics.comment, arCount((post['comments'] ?? 0) as num), Colors.white, () => _openComments(post), shadow),
+          _act(Ics.comment, arShort((post['comments'] ?? 0) as num), Colors.white, () => _openComments(post), shadow),
           const SizedBox(height: 17),
           _act(
             Ics.bookmark,
-            arCount((post['saves'] ?? post['savedCount'] ?? 0) as num),
+            arShort((post['saves'] ?? post['savedCount'] ?? 0) as num),
             saved ? widget.tok.green : Colors.white,
             () => widget.app.toggleSave(post),
             shadow,
           ),
           const SizedBox(height: 17),
-          _act(Ics.share, arCount((post['shares'] ?? 0) as num), Colors.white, () => _share(post), shadow),
+          _act(Ics.share, arShort((post['shares'] ?? 0) as num), Colors.white, () => _share(post), shadow),
           const SizedBox(height: 17),
           GestureDetector(
             onTap: () => _more(post),
