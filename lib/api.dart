@@ -224,6 +224,31 @@ class Api {
     return _post('/api/live/remove', {'hostId': hostId, 'userId': userId});
   }
 
+  static Future<String> liveAudioUpload(List<int> bytes, String filename, String userId) async {
+    try {
+      final req = http.MultipartRequest('POST', _uri('/api/live/audio'));
+      req.fields['userId'] = userId;
+      req.files.add(http.MultipartFile.fromBytes('audio', bytes, filename: filename, contentType: MediaType('audio', 'mpeg')));
+      final res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 90)));
+      final d = _decode(res);
+      final url = (d['url'] ?? '').toString();
+      if (url.isEmpty) throw ApiError((d['error'] ?? 'upload_failed').toString());
+      return url;
+    } on ApiError {
+      rethrow;
+    } catch (_) {
+      throw ApiError('مفيش اتصال بالإنترنت');
+    }
+  }
+
+  static Future<Map<String, dynamic>> liveAudioPlay(String userId, String url, String title) {
+    return _post('/api/live/audio/play', {'userId': userId, 'url': url, 'title': title});
+  }
+
+  static Future<Map<String, dynamic>> liveAudioStop(String userId) {
+    return _post('/api/live/audio/stop', {'userId': userId});
+  }
+
   static Future<Map<String, dynamic>> liveMute(String hostId, String userId, bool muted) {
     return _post('/api/live/mute', {'hostId': hostId, 'userId': userId, 'muted': muted});
   }

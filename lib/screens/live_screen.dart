@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:video_player/video_player.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 import '../api.dart';
@@ -50,6 +52,8 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
   int _requests = 0;
   bool _wantsJoin = false;
   bool _speakerOn = true;
+  VideoPlayerController? _audioPlayer;
+  String _audioUrl = '';
   int viewers = 0;
   bool live = true;
   Timer? _poll;
@@ -69,6 +73,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
 
   @override
   void dispose() {
+    _audioPlayer?.dispose();
     _rtc?.dispose();
     for (final r in _renderers.values) {
       r.dispose();
@@ -94,6 +99,12 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
       final d = await Api.liveState(userId: widget.hostId);
       if (!mounted) return;
       final l = d['live'];
+      final aud = (l is Map) ? l['audio'] : null;
+      final audUrl = (aud is Map) ? (aud['url'] ?? '').toString() : '';
+      if (audUrl != _audioUrl) {
+        _audioUrl = audUrl;
+        await _playAudio(audUrl);
+      }
       setState(() {
         live = l != null;
         viewers = (d['viewers'] is num) ? (d['viewers'] as num).toInt() : 0;
@@ -156,6 +167,47 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
           content: Text(role == 'video' ? 'الفيديو كامل (٤ أشخاص) — دخلت بالصوت' : 'الصوت كامل (١٠ أشخاص) — دخلت كمشاهد'),
         ));
       }
+      await _tick();
+    } catch (_) {}
+  }
+
+  Future<void> _playAudio(String url) async {
+    try {
+      await _audioPlayer?.dispose();
+      _audioPlayer = null;
+      if (url.isEmpty) {
+        if (mounted) setState(() {});
+        return;
+      }
+      final full = url.startsWith('http') ? url : kBase + url;
+      final c = VideoPlayerController.networkUrl(Uri.parse(full));
+      await c.initialize();
+      await c.setVolume(_speakerOn ? 1 : 0);
+      await c.play();
+      _audioPlayer = c;
+      if (mounted) setState(() {});
+    } catch (_) {}
+  }
+
+  Future<void> _pickAudio() async {
+    try {
+      final res = await FilePicker.pickFiles(type: FileType.audio);
+      if (res.isEmpty) return;
+      final f = res.first;
+      final bytes = await f.xFile.readAsBytes();
+      final url = await Api.liveAudioUpload(bytes, f.name, widget.app.uid);
+      await Api.liveAudioPlay(widget.app.uid, url, f.name);
+      await _tick();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('الصوت مفتحش: ${e.toString().replaceFirst('ApiError: ', '')}')));
+      }
+    }
+  }
+
+  Future<void> _stopAudio() async {
+    try {
+      await Api.liveAudioStop(widget.app.uid);
       await _tick();
     } catch (_) {}
   }
@@ -661,6 +713,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
           onTap: () {
             setState(() => _speakerOn = !_speakerOn);
             _rtc?.setRemoteAudio(_speakerOn);
+            _audioPlayer?.setVolume(_speakerOn ? 1 : 0);
           },
           behavior: HitTestBehavior.opaque,
           child: Padding(
@@ -735,6 +788,27 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
               ),
             ),
             _round(isVideo ? Ics.camera : Ics.audio, _switchVideoMode),
+            _audioUrl.isEmpty
+                ? _round(Ics.audio, _pickAudio)
+                : GestureDetector(
+                    onTap: _stopAudio,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 40,
+                      margin: const EdgeInsets.only(left: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(color: t.green, borderRadius: BorderRadius.circular(20)),
+                      child: Row(
+                        children: [
+                          const Wic(Ics.play, size: 13, color: Colors.white),
+                          const SizedBox(width: 6),
+                          Text('بيتشغل', style: wt(11, color: Colors.white, w: FontWeight.w600)),
+                          const SizedBox(width: 6),
+                          const Wic(Ics.close, size: 12, color: Colors.white),
+                        ],
+                      ),
+                    ),
+                  ),
             _round(Ics.person, _openRequests, on: _requests > 0),
             if (_requests > 0)
               Text('$_requests', style: wt(11, color: Colors.white, w: FontWeight.w700)),
