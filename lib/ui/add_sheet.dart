@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../design/tokens.dart';
+import '../features.dart';
 import 'ic.dart';
 
 /// شيت "أضف إلى ورتّل" اللي بيفتح من زرار النص.
@@ -60,7 +61,7 @@ class AddSheet extends StatelessWidget {
           _row(Ics.camera, 'تصوير فيديو', onCamera),
           const SizedBox(height: 9),
           _row(Ics.gallery, 'رفع من المعرض', onGallery),
-          if (onLive != null) ...[
+          if (kLiveEnabled && onLive != null) ...[
             const SizedBox(height: 9),
             _row(Ics.play, 'بث مباشر', onLive!),
           ],

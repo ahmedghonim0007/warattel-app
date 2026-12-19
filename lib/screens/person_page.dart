@@ -6,6 +6,7 @@ import '../design/screens.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import '../design/icons.dart';
+import '../features.dart';
 import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
 import 'chat_screen.dart';
@@ -48,7 +49,7 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
       final u = d['user'];
       try {
         final lid = (u is Map) ? (u['id'] ?? '').toString() : '';
-        if (lid.isNotEmpty) {
+        if (kLiveEnabled && lid.isNotEmpty) {
           final ld = await Api.liveState(userId: lid);
           _live = ld['live'] != null;
         }

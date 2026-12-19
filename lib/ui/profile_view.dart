@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../api.dart';
 import '../countries.dart';
 import '../design/tokens.dart';
+import '../features.dart';
 import '../util.dart';
 import 'ic.dart';
 
@@ -225,7 +226,7 @@ class _ProfileViewState extends State<ProfileView> {
               _topBar(),
               _cover(),
               const SizedBox(height: 4),
-              if (widget.isLive) ...[
+              if (kLiveEnabled && widget.isLive) ...[
                 const SizedBox(height: 4),
                 Center(
                   child: GestureDetector(
@@ -659,7 +660,7 @@ class _ProfileViewState extends State<ProfileView> {
               ),
             ),
           ),
-          if (widget.isMe && widget.onStartLive != null) ...[
+          if (kLiveEnabled && widget.isMe && widget.onStartLive != null) ...[
             const SizedBox(width: 8),
             GestureDetector(
               onTap: widget.onStartLive,

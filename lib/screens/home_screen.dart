@@ -5,6 +5,7 @@ import '../design/tokens.dart';
 import '../store.dart';
 import '../widgets/reel_card.dart';
 import '../design/icons.dart';
+import '../features.dart';
 
 class HomeScreen extends StatelessWidget {
   final AppState app;
@@ -50,8 +51,10 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(width: 14),
           _tab('متابعة', 'following'),
           const Spacer(),
-          _iconLabel(WGlyph.live, 'مباشر', onLive),
-          const SizedBox(width: 14),
+          if (kLiveEnabled) ...[
+            _iconLabel(WGlyph.live, 'مباشر', onLive),
+            const SizedBox(width: 14),
+          ],
           _iconLabel(WGlyph.search, 'عدسة البحث', onSearch),
         ],
       ),

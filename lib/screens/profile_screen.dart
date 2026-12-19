@@ -8,6 +8,7 @@ import '../ui/ic.dart';
 import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
 import 'more_screens.dart';
+import '../features.dart';
 import 'cover_editor_screen.dart';
 import 'live_screen.dart';
 import 'edit_profile_screen.dart';
@@ -99,7 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     widget.app.refreshProfile();
-    _checkLive();
+    if (kLiveEnabled) _checkLive();
   }
 
   Future<void> _editCover() async {

@@ -1,0 +1,29 @@
+name: Screens
+on:
+  workflow_dispatch:
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Pub get
+        run: flutter pub get
+      - name: Placeholder images for the render harness
+        run: |
+          mkdir -p /tmp/wrt/img
+          for n in hero portrait thumb-mushaf thumb-mosque thumb-mic thumb-daff thumb-dua; do
+            if command -v magick >/dev/null; then magick -size 540x960 gradient:'#0B3026'-'#123f33' "/tmp/wrt/img/$n.png";
+            else convert -size 540x960 gradient:'#0B3026'-'#123f33' "/tmp/wrt/img/$n.png"; fi
+          done
+          ls -la /tmp/wrt/img
+      - name: Render every screen
+        run: flutter test test/screens_test.dart --update-goldens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: test/goldens/
+          if-no-files-found: error
