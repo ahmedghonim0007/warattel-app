@@ -166,6 +166,10 @@ class Api {
     return _post('/api/message', {'from': from, 'to': to, 'text': text});
   }
 
+  static Future<Map<String, dynamic>> inbox(String userId) {
+    return _get('/api/inbox', {'userId': userId});
+  }
+
   static Future<List<dynamic>> messages(String userId, String with_) async {
     final d = await _get('/api/messages', {'userId': userId, 'with': with_});
     final list = d['messages'];

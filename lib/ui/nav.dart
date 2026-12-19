@@ -13,6 +13,7 @@ class WNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final String? avatarUrl;
   final bool solid;
+  final int badge;
   const WNav({
     super.key,
     required this.tok,
@@ -22,6 +23,7 @@ class WNav extends StatelessWidget {
     this.addOpen = false,
     this.avatarUrl,
     this.solid = false,
+    this.badge = 0,
   });
 
   static const double height = 72;
@@ -50,14 +52,14 @@ class WNav extends StatelessWidget {
           _item(0, 'ريلز', const _IcoOrAvatar(ico: Ics.reels)),
           _item(1, 'المواهب', const _IcoOrAvatar(ico: Ics.person)),
           _add(),
-          _item(3, 'الإشعارات', const _IcoOrAvatar(ico: Ics.bell)),
+          _item(3, 'الإشعارات', const _IcoOrAvatar(ico: Ics.bell), badge: badge),
           _item(4, 'حسابي', const _IcoOrAvatar(avatar: true)),
         ],
       ),
     );
   }
 
-  Widget _item(int i, String label, _IcoOrAvatar art) {
+  Widget _item(int i, String label, _IcoOrAvatar art, {int badge = 0}) {
     final on = index == i;
     final color = on ? tok.green : tok.dim;
     final avatar = art.avatar ? _avatar(on) : Wic(art.ico!, size: 23, color: color);
@@ -69,7 +71,30 @@ class WNav extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(height: 23, child: Center(child: avatar)),
+            SizedBox(
+              height: 23,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Center(child: avatar),
+                  if (badge > 0)
+                    Positioned(
+                      top: -3,
+                      right: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                        constraints: const BoxConstraints(minWidth: 15),
+                        decoration: BoxDecoration(color: const Color(0xFFE53935), borderRadius: BorderRadius.circular(9)),
+                        child: Text(
+                          badge > 99 ? '99+' : '$badge',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.w700, height: 1.3),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
             const SizedBox(height: 4),
             Text(
               label,

@@ -42,12 +42,20 @@ class NotificationsView extends StatelessWidget {
   final bool loading;
   final String? error;
   final VoidCallback? onRetry;
+  final List<Map> chats;
+  final int unreadMessages;
+  final void Function(Map chat)? onOpenChat;
+  final VoidCallback? onOpenInbox;
   final void Function(NotifItem)? onOpen;
   final void Function(NotifItem)? onFollowBack;
   const NotificationsView({
     super.key,
     required this.tok,
     required this.items,
+    this.chats = const [],
+    this.unreadMessages = 0,
+    this.onOpenChat,
+    this.onOpenInbox,
     this.loading = false,
     this.error,
     this.onRetry,
@@ -65,12 +73,124 @@ class NotificationsView extends StatelessWidget {
           Container(
             height: 52,
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            alignment: AlignmentDirectional.centerStart,
-            child: Text('الإشعارات', style: wt(17, color: tok.text, w: FontWeight.w600, h: 1.2)),
+            child: Row(
+              children: [
+                Text('الإشعارات', style: wt(17, color: tok.text, w: FontWeight.w600, h: 1.2)),
+                const Spacer(),
+                GestureDetector(
+                  onTap: onOpenInbox,
+                  behavior: HitTestBehavior.opaque,
+                  child: SizedBox(
+                    width: 34,
+                    height: 34,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Center(child: Wic(Ics.comment, size: 21, color: tok.text)),
+                        if (unreadMessages > 0)
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                              constraints: const BoxConstraints(minWidth: 15),
+                              decoration: BoxDecoration(color: const Color(0xFFE53935), borderRadius: BorderRadius.circular(9)),
+                              child: Text(
+                                unreadMessages > 99 ? '99+' : '$unreadMessages',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.w700, height: 1.3),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
+          if (chats.isNotEmpty) _inbox(),
           Expanded(child: _body()),
         ],
       ),
+    );
+  }
+
+  Widget _inbox() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        color: tok.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: tok.hair),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+            child: Row(
+              children: [
+                Text('رسائل واردة', style: wt(12.5, color: tok.text, w: FontWeight.w700)),
+                const Spacer(),
+                if (unreadMessages > 0)
+                  Text('$unreadMessages جديدة', style: wt(10.5, color: const Color(0xFFE53935), w: FontWeight.w600)),
+              ],
+            ),
+          ),
+          for (final c in chats.take(3))
+            InkWell(
+              onTap: onOpenChat == null ? null : () => onOpenChat!(c),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                child: Row(
+                  children: [
+                    _avatarOf((c['picture'] ?? '').toString()),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text((c['name'] ?? '').toString().isEmpty ? 'موهبة' : (c['name'] ?? '').toString(),
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: wt(12, color: tok.text, w: FontWeight.w600)),
+                          const SizedBox(height: 2),
+                          Text((c['text'] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: wt(10.5, color: tok.muted)),
+                        ],
+                      ),
+                    ),
+                    if (((c['unread'] ?? 0) as num) > 0)
+                      Container(
+                        margin: const EdgeInsets.only(right: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        constraints: const BoxConstraints(minWidth: 17),
+                        decoration: BoxDecoration(color: const Color(0xFFE53935), borderRadius: BorderRadius.circular(9)),
+                        child: Text(
+                          '${c['unread']}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 9.5, color: Colors.white, fontWeight: FontWeight.w700, height: 1.4),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _avatarOf(String pic) {
+    final url = pic.isEmpty ? '' : (pic.startsWith('http') ? pic : kBase + pic);
+    return Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: tok.surface2),
+      clipBehavior: Clip.antiAlias,
+      child: url.isEmpty
+          ? Center(child: Wic(Ics.person, size: 18, color: tok.muted))
+          : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Center(child: Wic(Ics.person, size: 18, color: tok.muted))),
     );
   }
 

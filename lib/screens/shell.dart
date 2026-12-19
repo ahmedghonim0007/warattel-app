@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../design/tokens.dart';
@@ -22,6 +23,20 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int index = 0;
   bool addOpen = false;
+  Timer? _unreadTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.app.refreshUnread();
+    _unreadTimer = Timer.periodic(const Duration(seconds: 45), (_) => widget.app.refreshUnread());
+  }
+
+  @override
+  void dispose() {
+    _unreadTimer?.cancel();
+    super.dispose();
+  }
 
   void _go(int i) {
     if (i == index && i == 0) {
@@ -96,6 +111,7 @@ class _ShellState extends State<Shell> {
         onAdd: () => setState(() => addOpen = !addOpen),
         onTap: (i) => _go(i),
         avatarUrl: (widget.app.me?['avatar'] ?? '').toString(),
+        badge: widget.app.unread,
       ),
     );
   }

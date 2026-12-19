@@ -5,6 +5,7 @@ import '../design/tokens.dart';
 import '../store.dart';
 import '../ui/notifications_view.dart';
 import '../ui/post_viewer.dart';
+import 'chat_screen.dart';
 import 'people_list_page.dart';
 import 'person_page.dart';
 
@@ -20,6 +21,8 @@ class NotificationsScreen extends StatefulWidget {
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
   List<NotifItem> items = [];
+  List<Map> chats = [];
+  int unreadMessages = 0;
   bool loading = true;
   String? error;
 
@@ -35,6 +38,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       loading = true;
       error = null;
     });
+    // رسائل واردة
+    try {
+      final d = await Api.inbox(widget.app.uid);
+      final list = d['chats'] is List ? d['chats'] as List : const [];
+      chats = list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      unreadMessages = (d['unread'] is num) ? (d['unread'] as num).toInt() : 0;
+      widget.app.setUnread(unreadMessages);
+    } catch (_) {}
+
     final handle = widget.app.handle;
     final out = <NotifItem>[];
     try {
@@ -150,6 +162,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     } catch (_) {}
   }
 
+  Future<void> _openChat(Map chat) async {
+    final id = (chat['userId'] ?? '').toString();
+    if (id.isEmpty) return;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ChatScreen(
+        app: widget.app,
+        tok: widget.tok,
+        peerId: id,
+        peerName: (chat['name'] ?? '').toString(),
+        peerAvatar: (chat['picture'] ?? '').toString(),
+      ),
+    ));
+    await load();
+  }
+
   @override
   Widget build(BuildContext context) {
     return NotificationsView(
@@ -160,6 +187,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       onRetry: load,
       onOpen: _open,
       onFollowBack: _followBack,
+      chats: chats,
+      unreadMessages: unreadMessages,
+      onOpenChat: _openChat,
+      onOpenInbox: () => _openChat(chats.isNotEmpty ? chats.first : const {}),
     );
   }
 }

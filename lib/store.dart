@@ -105,6 +105,22 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  int unread = 0;
+
+  void setUnread(int n) {
+    if (unread == n) return;
+    unread = n;
+    notifyListeners();
+  }
+
+  Future<void> refreshUnread() async {
+    if (uid.isEmpty) return;
+    try {
+      final d = await Api.inbox(uid);
+      setUnread((d['unread'] is num) ? (d['unread'] as num).toInt() : 0);
+    } catch (_) {}
+  }
+
   Future<void> updateProfile({String? name, String? bio, String? country, String? handle, String? picture, String? birthDate, String? gender, String? link, String? cover, double? coverScale, List<String>? kinds}) async {
     if (me == null) return;
     final res = await Api.updateUser(
