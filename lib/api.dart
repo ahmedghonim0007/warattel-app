@@ -102,6 +102,9 @@ class Api {
     String? picture,
     String? country,
     String? googleSub,
+    String? birthDate,
+    String? gender,
+    String? link,
   }) {
     return _post('/user', {
       'id': id,
@@ -111,6 +114,9 @@ class Api {
       if (picture != null) 'picture': picture,
       if (country != null) 'country': country,
       if (googleSub != null) 'googleSub': googleSub,
+      if (birthDate != null) 'birthDate': birthDate,
+      if (gender != null) 'gender': gender,
+      if (link != null) 'link': link,
     });
   }
 

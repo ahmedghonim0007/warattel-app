@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../api.dart';
+import '../countries.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import '../ui/ic.dart';
@@ -22,7 +23,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _name;
   late final TextEditingController _handle;
   late final TextEditingController _bio;
+  late final TextEditingController _link;
   String _avatar = '';
+  DateTime? _birth;
+  String _gender = '';
+  String _country = '';
   bool _busy = false;
   String? _error;
 
@@ -33,7 +38,42 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _name = TextEditingController(text: (me['name'] ?? '').toString());
     _handle = TextEditingController(text: (me['handle'] ?? '').toString());
     _bio = TextEditingController(text: (me['bio'] ?? '').toString());
+    _link = TextEditingController(text: (me['link'] ?? '').toString());
     _avatar = (me['avatar'] ?? '').toString();
+    _gender = (me['gender'] ?? '').toString();
+    _country = (me['country'] ?? '').toString();
+    final bd = (me['birthDate'] ?? '').toString();
+    if (bd.isNotEmpty) _birth = DateTime.tryParse(bd);
+  }
+
+  Future<void> _pickBirth() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birth ?? DateTime(now.year - 16, now.month, now.day),
+      firstDate: DateTime(1940),
+      lastDate: DateTime(now.year - 8, now.month, now.day),
+      helpText: 'تاريخ الميلاد',
+    );
+    if (picked != null) setState(() => _birth = picked);
+  }
+
+  Future<void> _pickCountry() async {
+    final t = widget.tok;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: t.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => _CountryPicker(current: _country, tok: t),
+    );
+    if (picked != null) setState(() => _country = picked);
+  }
+
+  String get _birthText {
+    final b = _birth;
+    if (b == null) return 'اختار تاريخ ميلادك';
+    return '${b.year}-${b.month.toString().padLeft(2, '0')}-${b.day.toString().padLeft(2, '0')}';
   }
 
   @override
@@ -41,6 +81,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _name.dispose();
     _handle.dispose();
     _bio.dispose();
+    _link.dispose();
     super.dispose();
   }
 
@@ -53,7 +94,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final url = await Api.uploadAvatar(bytes, 'avatar.jpg', userId: widget.app.uid);
       if (mounted) setState(() => _avatar = url);
     } catch (e) {
-      if (mounted) setState(() => _error = 'الصورة مرفوعتش، جرّب تاني');
+      if (mounted) {
+        final msg = e.toString();
+        setState(() => _error = msg.contains('photo_rejected') || msg.contains('مرفوض')
+            ? 'في مشكلة في الصورة، جرّب صورة تانية'
+            : 'الصورة مرفوعتش، جرّب تاني');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -86,7 +132,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _error = null;
     });
     try {
-      await widget.app.updateProfile(name: name, handle: handle, bio: bio, picture: _avatar);
+      await widget.app.updateProfile(
+        name: name,
+        handle: handle,
+        bio: bio,
+        picture: _avatar,
+        birthDate: _birth == null ? '' : _birthText,
+        gender: _gender,
+        country: _country.isEmpty ? null : _country,
+        link: _link.text.trim(),
+      );
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -154,6 +209,62 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             _label('اليوزر', t),
             _field(t, _handle, 'username', maxLength: 24, prefix: '@'),
             const SizedBox(height: 16),
+            _label('تاريخ الميلاد', t),
+            GestureDetector(
+              onTap: _busy ? null : _pickBirth,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                height: 46,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: t.hair),
+                ),
+                child: Row(
+                  children: [
+                    Text(_birthText, style: wt(12.5, color: _birth == null ? t.dim : t.text)),
+                    const Spacer(),
+                    Wic(Ics.timer, size: 16, color: t.muted),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _label('النوع', t),
+            Row(
+              children: [
+                _genderChip('male', 'ولد', const Color(0xFF3B82F6), t),
+                const SizedBox(width: 10),
+                _genderChip('female', 'بنت', const Color(0xFFEC4899), t),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _label('البلد', t),
+            GestureDetector(
+              onTap: _busy ? null : _pickCountry,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                height: 46,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: t.hair),
+                ),
+                child: Row(
+                  children: [
+                    Text(_country.isEmpty ? 'اختار بلدك' : _country, style: wt(12.5, color: _country.isEmpty ? t.dim : t.text)),
+                    const Spacer(),
+                    Wic(Ics.chev, size: 16, color: t.muted),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _label('لينك (اختياري)', t),
+            _field(t, _link, 'https://youtube.com/@channel', maxLength: 200),
+            const SizedBox(height: 16),
             _label('نبذة قصيرة', t),
             _field(t, _bio, 'اكتب عن نفسك في سطرين (٧٠ حرف)', maxLength: 70, lines: 3, counter: true),
             if (_error != null) ...[
@@ -170,11 +281,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: Center(
                   child: _busy
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Text('حفظ', style: wt(13, color: Colors.white, w: FontWeight.w600)),
+                      : Text('تم', style: wt(13, color: Colors.white, w: FontWeight.w600)),
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _genderChip(String value, String label, Color color, Tok t) {
+    final on = _gender == value;
+    return Expanded(
+      child: GestureDetector(
+        onTap: _busy ? null : () => setState(() => _gender = on ? '' : value),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          height: 42,
+          decoration: BoxDecoration(
+            color: on ? color.withValues(alpha: 0.16) : t.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: on ? color : t.hair),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+              const SizedBox(width: 8),
+              Text(label, style: wt(12, color: on ? color : t.text, w: FontWeight.w600)),
+            ],
+          ),
         ),
       ),
     );
@@ -210,6 +347,69 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 hintStyle: wt(11.5, color: t.dim),
                 counterText: counter ? null : '',
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+class _CountryPicker extends StatefulWidget {
+  final String current;
+  final Tok tok;
+  const _CountryPicker({required this.current, required this.tok});
+
+  @override
+  State<_CountryPicker> createState() => _CountryPickerState();
+}
+
+class _CountryPickerState extends State<_CountryPicker> {
+  final _q = TextEditingController();
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tk = widget.tok;
+    final q = _q.text.trim();
+    final list = q.isEmpty ? kCountries : kCountries.where((c) => c.contains(q)).toList();
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.72,
+      child: Column(
+        children: [
+          const SizedBox(height: 10),
+          Container(width: 36, height: 3, decoration: BoxDecoration(color: tk.hair, borderRadius: BorderRadius.circular(3))),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: TextField(
+              controller: _q,
+              onChanged: (_) => setState(() {}),
+              style: wt(13.5, color: tk.text),
+              decoration: InputDecoration(
+                hintText: 'دوّر على بلدك',
+                hintStyle: wt(13, color: tk.muted),
+                filled: true,
+                fillColor: tk.surface2,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: list.length,
+              itemBuilder: (ctx, i) => ListTile(
+                dense: true,
+                title: Text(list[i], style: wt(13.5, color: tk.text)),
+                trailing: list[i] == widget.current ? Wic(Ics.check, size: 16, color: tk.green) : null,
+                onTap: () => Navigator.of(ctx).pop(list[i]),
               ),
             ),
           ),

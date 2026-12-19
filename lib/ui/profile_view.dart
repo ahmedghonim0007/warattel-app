@@ -18,6 +18,9 @@ class ProfileView extends StatelessWidget {
   final String country;
   final String role;
   final String code;
+  final num age;
+  final String gender;
+  final String link;
   final String avatar;
   final num followers;
   final num following;
@@ -48,6 +51,9 @@ class ProfileView extends StatelessWidget {
     required this.posts,
     this.role = 'قارئ',
     this.code = '',
+    this.age = 0,
+    this.gender = '',
+    this.link = '',
     this.avatar = '',
     this.followers = 0,
     this.following = 0,
@@ -226,7 +232,9 @@ class ProfileView extends StatelessWidget {
   Widget _header() {
     final chips = <Widget>[
       _chip(role.isEmpty ? 'قارئ' : role, on: true),
-      if (posts.isNotEmpty) _chip('مقامات', on: false),
+      if (age > 0) _chip('$age سنة', on: false),
+      if (gender == 'male') _chip('ولد', on: false, color: const Color(0xFF3B82F6)),
+      if (gender == 'female') _chip('بنت', on: false, color: const Color(0xFFEC4899)),
       if (country.isNotEmpty) _chip(country, on: false),
     ];
     return Padding(
@@ -298,6 +306,28 @@ class ProfileView extends StatelessWidget {
             const SizedBox(height: 10),
             _bioText(),
           ],
+          if (link.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            GestureDetector(
+              onTap: () => _open(link),
+              behavior: HitTestBehavior.opaque,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Wic(Ics.share, size: 12, color: Color(0xFF7FD9B4)),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      link,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: wt(11.5, color: tok.isDark ? const Color(0xFF7FD9B4) : const Color(0xFF0E8A63), w: FontWeight.w600, h: 1.2),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -339,16 +369,23 @@ class ProfileView extends StatelessWidget {
         ),
       );
 
-  Widget _chip(String label, {required bool on}) {
+  Widget _chip(String label, {required bool on, Color? color}) {
+    final c = color ?? (on ? (tok.isDark ? tok.green : const Color(0xFF0E8A63)) : tok.muted);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: on ? tok.green.withValues(alpha: tok.isDark ? 0.12 : 0.18) : tok.surface2,
+        color: on ? tok.green.withValues(alpha: tok.isDark ? 0.12 : 0.18) : (color != null ? color.withValues(alpha: 0.14) : tok.surface2),
         borderRadius: BorderRadius.circular(7),
       ),
-      child: Text(
-        label,
-        style: wt(11, color: on ? (tok.isDark ? tok.green : const Color(0xFF0E8A63)) : tok.muted, w: FontWeight.w500, h: 1.2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (color != null) ...[
+            Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            const SizedBox(width: 5),
+          ],
+          Text(label, style: wt(11, color: c, w: FontWeight.w500, h: 1.2)),
+        ],
       ),
     );
   }
