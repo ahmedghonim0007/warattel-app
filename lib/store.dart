@@ -195,14 +195,46 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
   }
 
+  /// الإعجاب بيتقلب على الشاشة فوراً، والشبكة بعدها.
   Future<void> toggleLike(Map post) async {
-    final res = await Api.action(post['id'].toString(), 'like', userId: uid);
-    _merge(res);
+    final before = Map<String, dynamic>.from(post);
+    final liked = before['liked'] == true;
+    final likes = ((before['likes'] ?? 0) as num) + (liked ? -1 : 1);
+    mergePost({...before, 'liked': !liked, 'likes': likes < 0 ? 0 : likes});
+    try {
+      final res = await Api.action(before['id'].toString(), 'like', userId: uid);
+      final p = res['post'];
+      if (p is Map) mergePost(Map<String, dynamic>.from(p));
+    } catch (_) {
+      mergePost(before);
+    }
   }
 
+  /// الحفظ كمان فوري على الشاشة.
   Future<void> toggleSave(Map post) async {
-    final res = await Api.action(post['id'].toString(), 'save', userId: uid);
-    _merge(res);
+    final before = Map<String, dynamic>.from(post);
+    final saved = before['saved'] == true;
+    final saves = ((before['saves'] ?? before['savedCount'] ?? 0) as num) + (saved ? -1 : 1);
+    mergePost({...before, 'saved': !saved, 'saves': saves < 0 ? 0 : saves});
+    try {
+      final res = await Api.action(before['id'].toString(), 'save', userId: uid);
+      final p = res['post'];
+      if (p is Map) mergePost(Map<String, dynamic>.from(p));
+    } catch (_) {
+      mergePost(before);
+    }
+  }
+
+  Future<void> likeComment(Map post, String commentId) async {
+    final res = await Api.commentLike(post['id'].toString(), commentId, uid);
+    final p = res['post'];
+    if (p is Map) mergePost(Map<String, dynamic>.from(p));
+  }
+
+  Future<void> replyToComment(Map post, String commentId, String text) async {
+    final res = await Api.replyComment(post['id'].toString(), commentId, text, uid);
+    final p = res['post'];
+    if (p is Map) mergePost(Map<String, dynamic>.from(p));
   }
 
   Future<void> share(Map post) async {

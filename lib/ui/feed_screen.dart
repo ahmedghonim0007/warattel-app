@@ -10,7 +10,8 @@ class ReelsScreen extends StatelessWidget {
   final AppState app;
   final Tok tok;
   final VoidCallback onSearch;
-  const ReelsScreen({super.key, required this.app, required this.tok, required this.onSearch});
+  final bool visible;
+  const ReelsScreen({super.key, required this.app, required this.tok, required this.onSearch, this.visible = true});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +20,7 @@ class ReelsScreen extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _body(),
+          _body(visible),
           Positioned(
             top: 0,
             left: 0,
@@ -94,7 +95,7 @@ class ReelsScreen extends StatelessWidget {
     );
   }
 
-  Widget _body() {
+  Widget _body(bool visible) {
     if (app.posts.isEmpty) {
       return Center(
         child: app.loading
@@ -112,7 +113,7 @@ class ReelsScreen extends StatelessWidget {
       itemBuilder: (ctx, i) {
         final post = app.posts[i];
         if (post is! Map) return const SizedBox.shrink();
-        return ReelCard(post: Map<String, dynamic>.from(post), app: app, active: true, tok: tok);
+        return ReelCard(post: Map<String, dynamic>.from(post), app: app, active: visible, tok: tok);
       },
     );
   }

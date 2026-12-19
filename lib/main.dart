@@ -9,6 +9,9 @@ import 'design/bits.dart';
 import 'design/icons.dart';
 import 'design/tokens.dart';
 
+/// بنعرف بيه لما شاشة تتغطى بشاشة تانية (عشان الفيديو يقف).
+final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const WarattelApp());
@@ -63,6 +66,7 @@ class _WarattelAppState extends State<WarattelApp> {
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),
       ),
+      navigatorObservers: [routeObserver],
       home: AnimatedBuilder(
         animation: app,
         builder: (context, _) {

@@ -45,7 +45,7 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final tok = tokFor(widget.app.theme, platform: Theme.of(context).brightness);
     final pages = [
-      ReelsScreen(app: widget.app, tok: tok, onSearch: _openSearch),
+      ReelsScreen(app: widget.app, tok: tok, onSearch: _openSearch, visible: index == 0),
       TalentsScreen(app: widget.app, tok: tok),
       NotificationsScreen(app: widget.app, tok: tok),
       ProfileScreen(app: widget.app, tok: tok, onUpload: () => _openUpload()),

@@ -48,6 +48,10 @@ class Ics {
   static const bookmarkFill = Ico([
     ('M7 4.6h10a1 1 0 0 1 1 1v14.2l-6-3.9-6 3.9V5.6a1 1 0 0 1 1-1z', true),
   ], sw: 0);
+  static const lock = Ico([
+    ('M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5', false),
+    ('M5.6 10.5h12.8a1 1 0 0 1 1 1v7.4a1 1 0 0 1-1 1H5.6a1 1 0 0 1-1-1v-7.4a1 1 0 0 1 1-1z', false),
+  ], sw: 1.7);
   static const share = Ico([
     ('M20.5 3.5L10 14', false),
     ('M20.5 3.5l-6.2 17-3.4-6.6-6.6-3.4z', false),

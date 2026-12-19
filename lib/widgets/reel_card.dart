@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 
 import '../api.dart';
+import '../main.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import '../util.dart';
@@ -34,7 +35,7 @@ class ReelCard extends StatefulWidget {
   State<ReelCard> createState() => _ReelCardState();
 }
 
-class _ReelCardState extends State<ReelCard> {
+class _ReelCardState extends State<ReelCard> with RouteAware {
   VideoPlayerController? _c;
   Timer? _tick;
   bool _ready = false;
@@ -50,6 +51,50 @@ class _ReelCardState extends State<ReelCard> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant ReelCard old) {
+    super.didUpdateWidget(old);
+    if (old.active != widget.active) {
+      if (!widget.active) {
+        _c?.pause();
+      } else if (_ready && !_paused) {
+        _c?.play();
+      }
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) routeObserver.subscribe(this, route);
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    _tick?.cancel();
+    _heartTimer?.cancel();
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didPushNext() {
+    _c?.pause();
+  }
+
+  @override
+  void didPopNext() {
+    if (widget.active && _ready && !_paused) _c?.play();
+  }
+
+  @override
+  void deactivate() {
+    _c?.pause();
+    super.deactivate();
   }
 
   Future<void> _load() async {
@@ -77,14 +122,6 @@ class _ReelCardState extends State<ReelCard> {
     } catch (_) {
       if (mounted) setState(() => _ready = false);
     }
-  }
-
-  @override
-  void dispose() {
-    _heartTimer?.cancel();
-    _tick?.cancel();
-    _c?.dispose();
-    super.dispose();
   }
 
   void _doubleTapLike() {
@@ -796,9 +833,9 @@ class _ReelCardState extends State<ReelCard> {
     final saved = post['saved'] == true;
     const shadow = [Shadow(color: Color(0x80000000), blurRadius: 3, offset: Offset(0, 1))];
     return Positioned(
-      left: 6,
+      left: 4,
       bottom: 24,
-      width: 58,
+      width: 64,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -908,9 +945,9 @@ class _ReelCardState extends State<ReelCard> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Wic(ico, size: 31, color: color),
+          Wic(ico, size: 34, color: color),
           const SizedBox(height: 5),
-          Text(count, style: wt(11, color: Colors.white, w: FontWeight.w600, h: 1.1).copyWith(shadows: shadow)),
+          Text(count, style: wt(11.5, color: Colors.white, w: FontWeight.w600, h: 1.1).copyWith(shadows: shadow)),
         ],
       ),
     );

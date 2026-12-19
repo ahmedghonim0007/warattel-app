@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../api.dart';
 import '../design/tokens.dart';
+import '../util.dart';
 import '../store.dart';
 import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
@@ -39,6 +41,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ));
   }
 
+  void _changePrivacy(Map<String, dynamic> post) {
+    final cur = (post['visibility'] ?? 'everyone').toString();
+    final opts = [('everyone', 'الجميع'), ('followers', 'المتابعين فقط'), ('me', 'أنا فقط')];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: widget.tok.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text('مين يقدر يشوف الفيديو؟', style: wt(13, color: widget.tok.text, w: FontWeight.w600)),
+              ),
+            ),
+            for (final o in opts)
+              ListTile(
+                leading: Icon(cur == o.$1 ? Icons.check : Icons.visibility_outlined,
+                    size: 18, color: cur == o.$1 ? widget.tok.green : widget.tok.muted),
+                title: Text(o.$2, style: wt(13, color: widget.tok.text)),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  try {
+                    final res = await Api.setVisibility(post['id'].toString(), widget.app.uid, o.$1);
+                    final p = res['post'];
+                    if (p is Map) widget.app.mergePost(Map<String, dynamic>.from(p));
+                    widget.app.refreshProfile();
+                  } catch (_) {}
+                },
+              ),
+            const SizedBox(height: 6),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final me = widget.app.me ?? const {};
@@ -58,6 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             builder: (_) => EditProfileScreen(app: widget.app, tok: widget.tok),
           )),
       onSettings: _openSettings,
+      onPrivacy: (post) => _changePrivacy(Map<String, dynamic>.from(post)),
       onSaved: () => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => Scaffold(backgroundColor: widget.tok.bg, body: SavedScreen(app: widget.app)),
       )),

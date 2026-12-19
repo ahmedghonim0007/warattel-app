@@ -34,6 +34,7 @@ class ProfileView extends StatelessWidget {
   final void Function(String kind)? onStat;
   final VoidCallback? onSettings;
   final VoidCallback? onSaved;
+  final ValueChanged<Map>? onPrivacy;
 
   const ProfileView({
     super.key,
@@ -60,6 +61,7 @@ class ProfileView extends StatelessWidget {
     this.onStat,
     this.onSettings,
     this.onSaved,
+    this.onPrivacy,
   });
 
   @override
@@ -548,6 +550,20 @@ class ProfileView extends StatelessWidget {
                 ),
               ),
             ),
+            if ((post['visibility'] ?? 'everyone') == 'me')
+              Positioned(
+                top: 5,
+                left: 5,
+                child: GestureDetector(
+                  onTap: () => onPrivacy?.call(post),
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(6)),
+                    child: const Wic(Ics.lock, size: 12, color: Colors.white),
+                  ),
+                ),
+              ),
             Positioned(
               bottom: 5,
               right: 6,

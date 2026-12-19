@@ -135,6 +135,14 @@ class Api {
     }
   }
 
+  static Future<Map<String, dynamic>> commentLike(String postId, String commentId, String userId) {
+    return _post('/api/post/' + postId + '/comment_like', {'userId': userId, 'commentId': commentId});
+  }
+
+  static Future<Map<String, dynamic>> replyComment(String postId, String commentId, String text, String userId) {
+    return _post('/api/post/' + postId + '/reply', {'userId': userId, 'commentId': commentId, 'text': text});
+  }
+
   static Future<Map<String, dynamic>> setVisibility(String postId, String userId, String visibility) {
     return _post('/api/post/' + postId + '/visibility', {'userId': userId, 'visibility': visibility});
   }
@@ -161,13 +169,14 @@ class Api {
     }
   }
 
-  static Future<Map<String, dynamic>> report(String postId, String userId, String reason, String note, {List<int>? photo}) async {
+  static Future<Map<String, dynamic>> report(String postId, String userId, String reason, String note, {List<int>? photo, String commentId = ''}) async {
     try {
       final req = http.MultipartRequest('POST', _uri('/report'));
       req.fields['userId'] = userId;
       req.fields['postId'] = postId;
       req.fields['reason'] = reason;
       req.fields['note'] = note;
+      if (commentId.isNotEmpty) req.fields['commentId'] = commentId;
       if (photo != null) {
         req.files.add(http.MultipartFile.fromBytes('photo', photo, filename: 'report.jpg', contentType: MediaType('image', 'jpeg')));
       }

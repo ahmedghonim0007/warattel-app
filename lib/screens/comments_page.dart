@@ -1,5 +1,10 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
 
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../api.dart';
+import '../util.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import 'person_page.dart';
@@ -34,6 +39,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
   final _text = TextEditingController();
   List<dynamic>? _items;
   bool _busy = false;
+  Map? _replyTo;
 
   @override
   void initState() {
@@ -66,7 +72,13 @@ class _CommentsSheetState extends State<CommentsSheet> {
     if (v.isEmpty) return;
     setState(() => _busy = true);
     try {
-      await widget.app.addComment(widget.post, v);
+      final target = _replyTo;
+      if (target == null) {
+        await widget.app.addComment(widget.post, v);
+      } else {
+        await widget.app.replyToComment(widget.post, (target['id'] ?? '').toString(), v);
+        if (mounted) setState(() => _replyTo = null);
+      }
       _text.clear();
       await _load();
     } catch (_) {}
@@ -90,53 +102,94 @@ class _CommentsSheetState extends State<CommentsSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: inset),
       child: DraggableScrollableSheet(
-      initialChildSize: up ? 0.82 : 0.55,
-      minChildSize: 0.42,
-      maxChildSize: up ? 0.95 : 0.92,
-      expand: false,
-      builder: (ctx, controller) => Container(
-        decoration: BoxDecoration(
-          color: tok.isDark ? const Color(0xFF121614) : tok.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-          border: Border(top: BorderSide(color: tok.line2)),
-        ),
-        child: Column(
-          children: [
-            GestureDetector(
-              onTap: () => Navigator.of(ctx).maybePop(),
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8, bottom: 4),
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(color: tok.dim.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(4)),
+        initialChildSize: up ? 0.82 : 0.55,
+        minChildSize: 0.42,
+        maxChildSize: up ? 0.95 : 0.92,
+        expand: false,
+        builder: (ctx, controller) => Container(
+          decoration: BoxDecoration(
+            color: tok.isDark ? const Color(0xFF121614) : tok.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+            border: Border(top: BorderSide(color: tok.line2)),
+          ),
+          child: Column(
+            children: [
+              GestureDetector(
+                onTap: () => Navigator.of(ctx).maybePop(),
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 4),
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(color: tok.dim.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(4)),
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-              child: Row(
-                children: [
-                  Text('التعليقات', style: wt(13.5, color: tok.text, w: FontWeight.w600)),
-                  const SizedBox(width: 6),
-                  Text('${items?.length ?? 0}', style: wt(11.5, color: tok.muted)),
-                  const Spacer(),
-                  GestureDetector(
-                    onTap: () => Navigator.of(ctx).maybePop(),
-                    behavior: HitTestBehavior.opaque,
-                    child: Wic(Ics.close, size: 16, color: tok.muted, stroke: 2.0),
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                child: Row(
+                  children: [
+                    Text('التعليقات', style: wt(13.5, color: tok.text, w: FontWeight.w600)),
+                    const SizedBox(width: 6),
+                    Text('${items?.length ?? 0}', style: wt(11.5, color: tok.muted)),
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: () => Navigator.of(ctx).maybePop(),
+                      behavior: HitTestBehavior.opaque,
+                      child: Wic(Ics.close, size: 16, color: tok.muted, stroke: 2.0),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Divider(height: 1, thickness: 1, color: tok.hair),
-            Expanded(child: _list(items, controller, tok)),
-            _input(tok),
-          ],
+              Divider(height: 1, thickness: 1, color: tok.hair),
+              Expanded(child: _list(items, controller, tok)),
+              if (_replyTo != null) _replyBar(tok),
+              _input(tok),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _replyBar(Tok tok) {
+    final a = (_replyTo!['author'] is Map) ? _replyTo!['author'] as Map : const {};
+    final name = (a['name'] ?? 'مستخدم').toString();
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+      color: tok.surface2,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text('بترد على $name', style: wt(11, color: tok.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+          GestureDetector(
+            onTap: () => setState(() => _replyTo = null),
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Wic(Ics.close, size: 14, color: tok.muted, stroke: 2.0),
+            ),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _avatar(Map author, Tok tok, double size) {
+    final name = (author['name'] ?? 'مستخدم').toString();
+    final avatar = (author['avatar'] ?? '').toString();
+    final url = avatar.isEmpty ? '' : (avatar.startsWith('http') ? avatar : kBase + avatar);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: tok.surface2),
+      clipBehavior: Clip.antiAlias,
+      child: url.isEmpty
+          ? Center(child: Text(firstLetterOf(name), style: wt(size * 0.42, color: tok.text)))
+          : Image.network(url, fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Center(child: Text(firstLetterOf(name), style: wt(size * 0.42, color: tok.text)))),
     );
   }
 
@@ -167,48 +220,272 @@ class _CommentsSheetState extends State<CommentsSheet> {
     }
     return ListView.separated(
       controller: controller,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       itemCount: items.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 14),
-      itemBuilder: (ctx, i) {
-        final c = items[i];
-        final author = (c is Map && c['author'] is Map) ? c['author'] as Map : const {};
-        final name = (author['name'] ?? 'مستخدم').toString();
-        final avatar = (author['avatar'] ?? '').toString();
-        final url = avatar.isEmpty ? '' : (avatar.startsWith('http') ? avatar : 'https://warattel.ahmedghonim0007.workers.dev' + avatar);
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _openPerson(author),
-          child: Row(
+      separatorBuilder: (_, __) => const SizedBox(height: 16),
+      itemBuilder: (ctx, i) => _comment(items[i], tok),
+    );
+  }
+
+  Widget _comment(dynamic c, Tok tok) {
+    final author = (c is Map && c['author'] is Map) ? c['author'] as Map : const {};
+    final name = (author['name'] ?? 'مستخدم').toString();
+    final text = (c is Map ? (c['text'] ?? '') : '').toString();
+    final isOwner = c is Map && c['isOwner'] == true;
+    final liked = c is Map && c['liked'] == true;
+    final likes = (c is Map ? (c['likes'] ?? 0) : 0) as num;
+    final ownerLiked = c is Map && c['ownerLiked'] == true;
+    final ownerAvatar = (c is Map ? (c['ownerAvatar'] ?? '') : '').toString();
+    final replies = (c is Map && c['replies'] is List) ? c['replies'] as List : const [];
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(onTap: () => _openPerson(author), child: _avatar(author, tok, 32)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: tok.surface2),
-                clipBehavior: Clip.antiAlias,
-                child: url.isEmpty
-                    ? Center(child: Text(firstLetterOf(name), style: wt(13, color: tok.text)))
-                    : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Center(child: Text(firstLetterOf(name), style: wt(13, color: tok.text)))),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(name, style: wt(12, color: tok.muted, w: FontWeight.w600)),
-                    const SizedBox(height: 3),
-                    Text(
-                      (c is Map ? (c['text'] ?? '') : '').toString(),
-                      style: wt(12.5, color: tok.text, h: 1.6),
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(name, style: wt(12, color: tok.muted, w: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                  if (isOwner) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(color: tok.green.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(5)),
+                      child: Text('صاحب المنشور', style: wt(8.5, color: tok.green, w: FontWeight.w600, h: 1.1)),
                     ),
                   ],
-                ),
+                ],
               ),
+              const SizedBox(height: 3),
+              Text(text, style: wt(12.5, color: tok.text, h: 1.6)),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => setState(() => _replyTo = c is Map ? c : null),
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 4, top: 2, bottom: 2),
+                      child: Text('رد', style: wt(10.5, color: tok.muted, w: FontWeight.w600)),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  GestureDetector(
+                    onTap: () async {
+                      if (c is! Map) return;
+                      try {
+                        await widget.app.likeComment(widget.post, (c['id'] ?? '').toString());
+                        await _load();
+                      } catch (_) {}
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(
+                        children: [
+                          Wic(liked ? Ics.heartFill : Ics.heart, size: 14, color: liked ? const Color(0xFFFE2C55) : tok.muted),
+                          if (likes > 0) ...[
+                            const SizedBox(width: 4),
+                            Text(arShort(likes), style: wt(9.5, color: tok.muted, h: 1.1)),
+                          ],
+                          if (ownerLiked) ...[
+                            const SizedBox(width: 5),
+                            _avatar({'name': 'صاحب الفيديو', 'avatar': ownerAvatar}, tok, 14),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => _reportComment(c),
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+                      child: Text('إبلاغ', style: wt(9.5, color: tok.dim)),
+                    ),
+                  ),
+                ],
+              ),
+              if (replies.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                for (final r in replies) _replyRow(r, tok),
+              ],
             ],
           ),
-        );
-      },
+        ),
+      ],
+    );
+  }
+
+  Widget _replyRow(dynamic r, Tok tok) {
+    final a = (r is Map && r['author'] is Map) ? r['author'] as Map : const {};
+    final name = (a['name'] ?? 'مستخدم').toString();
+    final isOwner = r is Map && r['isOwner'] == true;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(onTap: () => _openPerson(a), child: _avatar(a, tok, 22)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(name, style: wt(10.5, color: tok.muted, w: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                    if (isOwner) ...[
+                      const SizedBox(width: 5),
+                      Text('· صاحب المنشور', style: wt(8.5, color: tok.green, w: FontWeight.w500)),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text((r is Map ? (r['text'] ?? '') : '').toString(), style: wt(11.5, color: tok.text, h: 1.5)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _reportComment(dynamic c) {
+    if (c is! Map) return;
+    final tok = widget.tok;
+    const reasons = ['سب وقذف', 'إساءة', 'محتوى غير لائق', 'أخرى'];
+    String reason = reasons.first;
+    final note = TextEditingController();
+    List<int>? photo;
+    bool busy = false;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: tok.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('إبلاغ عن التعليق', style: wt(14, color: tok.text, w: FontWeight.w600)),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final r in reasons)
+                        GestureDetector(
+                          onTap: () => setSheet(() => reason = r),
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: reason == r ? tok.green.withValues(alpha: 0.16) : tok.surface2,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: reason == r ? tok.green : tok.hair),
+                            ),
+                            child: Text(r, style: wt(11.5, color: reason == r ? tok.green : tok.text)),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: note,
+                    maxLines: 3,
+                    maxLength: 300,
+                    style: wt(12.5, color: tok.text),
+                    decoration: InputDecoration(
+                      hintText: 'اكتب تفاصيل الإبلاغ (اختياري)',
+                      hintStyle: wt(11.5, color: tok.dim),
+                      counterText: '',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: () async {
+                      final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80);
+                      if (x == null) return;
+                      final bytes = await File(x.path).readAsBytes();
+                      setSheet(() => photo = bytes);
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: tok.surface2,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: tok.hair),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Wic(Ics.gallery, size: 16, color: tok.text),
+                          const SizedBox(width: 8),
+                          Text(photo == null ? 'إرفاق صورة (اختياري)' : 'تم إرفاق صورة', style: wt(11.5, color: tok.text)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: busy
+                        ? null
+                        : () async {
+                            setSheet(() => busy = true);
+                            try {
+                              await Api.report(
+                                widget.post['id'].toString(),
+                                widget.app.uid,
+                                reason,
+                                note.text.trim(),
+                                photo: photo,
+                                commentId: (c['id'] ?? '').toString(),
+                              );
+                              if (ctx.mounted) {
+                                Navigator.of(ctx).pop();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('سيتم مراجعة بلاغك خلال 48 ساعة')),
+                                );
+                              }
+                            } catch (_) {
+                              if (ctx.mounted) setSheet(() => busy = false);
+                            }
+                          },
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 44,
+                      decoration: BoxDecoration(color: tok.green, borderRadius: BorderRadius.circular(12)),
+                      child: Center(
+                        child: busy
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : Text('إرسال البلاغ', style: wt(12.5, color: Colors.white, w: FontWeight.w600)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -233,7 +510,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                 decoration: InputDecoration(
                   isDense: true,
                   border: InputBorder.none,
-                  hintText: 'أضف تعليقاً...',
+                  hintText: _replyTo == null ? 'أضف تعليقاً...' : 'اكتب ردك...',
                   hintStyle: wt(12, color: tok.dim),
                   contentPadding: const EdgeInsets.symmetric(vertical: 11),
                 ),
