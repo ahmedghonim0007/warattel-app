@@ -9,8 +9,8 @@ import '../design/tokens.dart';
 import '../util.dart';
 import 'ic.dart';
 
-/// صفحة موهبة — نفس موك أب ورتّل المعتمد (هيدر بإضاءة، شارة توثيق، أرقام، شبكة فيديوهات).
-class ProfileView extends StatelessWidget {
+/// صفحة الموهبة — بالتصميم المعتمد: غلاف + صورة نصها على الغلاف + أرقام + تابات + شبكة.
+class ProfileView extends StatefulWidget {
   final Tok tok;
   final String name;
   final String handle;
@@ -22,6 +22,8 @@ class ProfileView extends StatelessWidget {
   final String gender;
   final String link;
   final String avatar;
+  final String cover;
+  final bool verified;
   final num followers;
   final num following;
   final num likes;
@@ -31,13 +33,16 @@ class ProfileView extends StatelessWidget {
   final VoidCallback? onBack;
   final VoidCallback? onFollow;
   final VoidCallback? onMessage;
+  final VoidCallback? onChallenge;
+  final VoidCallback? onSupport;
   final VoidCallback? onEdit;
   final ValueChanged<Map>? onOpenPost;
-  final String tab; // 'videos' | 'audio' | 'about'
   final ValueChanged<String>? onTab;
   final void Function(String kind)? onStat;
   final VoidCallback? onSettings;
   final VoidCallback? onSaved;
+  final VoidCallback? onMenu;
+  final VoidCallback? onCover;
   final ValueChanged<Map>? onPrivacy;
   final VoidCallback? onReportProfile;
 
@@ -55,6 +60,8 @@ class ProfileView extends StatelessWidget {
     this.gender = '',
     this.link = '',
     this.avatar = '',
+    this.cover = '',
+    this.verified = false,
     this.followers = 0,
     this.following = 0,
     this.likes = 0,
@@ -63,272 +70,409 @@ class ProfileView extends StatelessWidget {
     this.onBack,
     this.onFollow,
     this.onMessage,
+    this.onChallenge,
+    this.onSupport,
     this.onEdit,
     this.onOpenPost,
-    this.tab = 'videos',
     this.onTab,
     this.onStat,
     this.onSettings,
     this.onSaved,
+    this.onMenu,
+    this.onCover,
     this.onPrivacy,
     this.onReportProfile,
   });
 
   @override
-  Widget build(BuildContext context) {
-    _ctx = context;
-    return ColoredBox(
-      color: tok.bg,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // تدرّج علوي هادي + إضاءة خضراء
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 300,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0, 0.46, 1],
-                  colors: [
-                    tok.isDark ? const Color(0xFF0C1712) : tok.surface,
-                    tok.bg,
-                    tok.bg,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: -70,
-            right: -40,
-            width: 300,
-            height: 260,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    colors: [tok.green.withValues(alpha: 0.16), tok.green.withValues(alpha: 0)],
-                    stops: const [0, 0.68],
-                  ),
-                ),
-              ),
-            ),
-          ),
+  State<ProfileView> createState() => _ProfileViewState();
+}
 
-          SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 120),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: MediaQuery.of(context).padding.top + 8),
-                _topBar(context),
-                const SizedBox(height: 0),
-                _header(),
-                const SizedBox(height: 42),
-                _stats(),
-                const SizedBox(height: 18),
-                _buttons(),
-                const SizedBox(height: 18),
-                _grid(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+class _ProfileViewState extends State<ProfileView> {
+  String tab = 'all';
+  BuildContext? _ctx;
+
+  Tok get tok => widget.tok;
+
+  static const _kinds = [
+    ('all', 'الكل', ''),
+    ('tilawa', 'تلاوات', 'تلاوة'),
+    ('ibtihal', 'ابتهالات', 'ابتهال'),
+    ('adhan', 'أذان', 'أذان'),
+    ('inshuda', 'إنشاد', 'إنشودة'),
+    ('contest', 'المسابقات', 'مسابقة'),
+  ];
+
+  String _kindLabel(String k) {
+    for (final e in _kinds) {
+      if (e.$1 == k) return e.$3.isEmpty ? 'مقطع' : e.$3;
+    }
+    return 'مقطع';
   }
 
-  Widget _topBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          if (!isMe)
-            _circle(Ics.back, () {
-              if (onBack != null) {
-                onBack!();
-              } else {
-                Navigator.of(context).maybePop();
-              }
-            })
-          else
-            const SizedBox.shrink(),
-          const Spacer(),
-          if (onSettings != null) ...[
-            _circle(Ics.gear, onSettings, iconSize: 19),
-            const SizedBox(width: 8),
-          ],
-          if (onSaved != null) _circle(Ics.bookmark, onSaved, iconSize: 19),
-          if (!isMe && onReportProfile != null) ...[
-            const SizedBox(width: 8),
-            _circle(Ics.dots, onReportProfile, iconSize: 18),
-          ],
-        ],
-      ),
-    );
+  List<Map> get _all => widget.posts.whereType<Map>().toList();
+
+  List<Map> get _shown {
+    if (tab == 'all') return _all;
+    if (tab == 'contest') return _all.where((p) => (p['kind'] ?? '') == 'contest' || (p['audio'] ?? '').toString().contains('مسابق')).toList();
+    return _all.where((p) => (p['kind'] ?? 'tilawa') == tab).toList();
   }
 
-  Future<void> _shareSheet() async {
-    final url = 'https://ghonim-dml.pages.dev/app?a=warattel&u=$handle';
+  int _countOf(String key) {
+    if (key == 'all') return _all.length;
+    if (key == 'contest') return _all.where((p) => (p['kind'] ?? '') == 'contest').length;
+    return _all.where((p) => (p['kind'] ?? 'tilawa') == key).length;
+  }
+
+  static const Map<String, String> _flags = {
+    'مصر': '🇪🇬',
+    'السعودية': '🇸🇦',
+    'الإمارات': '🇦🇪',
+    'الكويت': '🇰🇼',
+    'قطر': '🇶🇦',
+    'البحرين': '🇧🇭',
+    'عمان': '🇴🇲',
+    'الأردن': '🇯🇴',
+    'فلسطين': '🇵🇸',
+    'سوريا': '🇸🇾',
+    'لبنان': '🇱🇧',
+    'العراق': '🇮🇶',
+    'اليمن': '🇾🇪',
+    'السودان': '🇸🇩',
+    'ليبيا': '🇱🇾',
+    'تونس': '🇹🇳',
+    'الجزائر': '🇩🇿',
+    'المغرب': '🇲🇦',
+    'موريتانيا': '🇲🇷',
+    'الصومال': '🇸🇴',
+    'تركيا': '🇹🇷',
+    'ماليزيا': '🇲🇾',
+  };
+
+  Future<void> _shareProfile() async {
+    final url = 'https://ghonim-dml.pages.dev/app?a=warattel&u=${widget.handle}';
     try {
-      await SharePlus.instance.share(ShareParams(text: '$url\n${name.isEmpty ? 'ورتّل' : name} على ورتّل'));
+      await SharePlus.instance.share(ShareParams(text: '$url\n${widget.name.isEmpty ? 'ورتّل' : widget.name} على ورتّل'));
     } catch (_) {}
   }
 
-  Future<void> _copyLink(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: 'https://ghonim-dml.pages.dev/app?a=warattel&u=$handle'));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نسخ رابط الصفحة')));
+  Future<void> _copyLink() async {
+    await Clipboard.setData(ClipboardData(text: 'https://ghonim-dml.pages.dev/app?a=warattel&u=${widget.handle}'));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نسخ رابط الصفحة')));
+    }
   }
 
-  void _menu(BuildContext context) {
+  void _menuSheet() {
+    final t = tok;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF0D1310),
+      backgroundColor: t.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Wic(Ics.share, size: 18, color: Colors.white),
-              title: Text('نسخ رابط الصفحة', style: wt(13.5, color: Colors.white, w: FontWeight.w500)),
+              leading: Wic(Ics.share, size: 18, color: t.text),
+              title: Text('نسخ رابط الصفحة', style: wt(13, color: t.text)),
               onTap: () {
                 Navigator.of(ctx).pop();
-                _copyLink(ctx);
+                _copyLink();
               },
             ),
-            ListTile(
-              leading: const Wic(Ics.close, size: 18, color: Colors.white54),
-              title: Text('إلغاء', style: wt(13.5, color: Colors.white54)),
-              onTap: () => Navigator.of(ctx).pop(),
-            ),
+            if (widget.onSaved != null)
+              ListTile(
+                leading: Wic(Ics.bookmark, size: 18, color: t.text),
+                title: Text('المحفوظات', style: wt(13, color: t.text)),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  widget.onSaved!();
+                },
+              ),
+            if (widget.isMe && widget.onSettings != null)
+              ListTile(
+                leading: Wic(Ics.gear, size: 18, color: t.text),
+                title: Text('الإعدادات', style: wt(13, color: t.text)),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  widget.onSettings!();
+                },
+              ),
+            if (!widget.isMe && widget.onReportProfile != null)
+              ListTile(
+                leading: Wic(Ics.dots, size: 18, color: t.danger),
+                title: Text('بلاغ عن الحساب', style: wt(13, color: t.danger)),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  widget.onReportProfile!();
+                },
+              ),
+            const SizedBox(height: 6),
           ],
         ),
       ),
     );
   }
 
-  Widget _circle(Ico ico, VoidCallback? onTap, {double iconSize = 20}) {
+  @override
+  Widget build(BuildContext context) {
+    _ctx = context;
+    return ColoredBox(
+      color: tok.bg,
+      child: RefreshIndicator(
+        color: tok.green,
+        backgroundColor: tok.surface,
+        onRefresh: () async {},
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 120),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: MediaQuery.of(context).padding.top + 6),
+              _topBar(),
+              _cover(),
+              const SizedBox(height: 4),
+              _name(),
+              const SizedBox(height: 10),
+              _chips(),
+              if (widget.verified) ...[
+                const SizedBox(height: 10),
+                _award(),
+              ],
+              if (widget.country.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _country(),
+              ],
+              const SizedBox(height: 16),
+              _stats(),
+              if (widget.bio.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                _bioText(),
+              ],
+              if (widget.link.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _linkRow(),
+              ],
+              const SizedBox(height: 16),
+              _buttons(),
+              const SizedBox(height: 16),
+              _tabs(),
+              const SizedBox(height: 8),
+              _grid(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _topBar() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        children: [
+          _circle(Ics.back, () {
+            if (widget.onBack != null) {
+              widget.onBack!();
+            } else {
+              Navigator.of(_ctx!).maybePop();
+            }
+          }),
+          const Spacer(),
+          Text('صفحة الموهبة', style: wt(13.5, color: tok.muted, w: FontWeight.w600)),
+          const Spacer(),
+          _circle(Ics.share, _shareProfile, iconSize: 18),
+          const SizedBox(width: 8),
+          _circle(Ics.dots, _menuSheet, iconSize: 18),
+        ],
+      ),
+    );
+  }
+
+  Widget _circle(Ico ico, VoidCallback? onTap, {double iconSize = 18}) {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        width: 32,
-        height: 32,
+        width: 34,
+        height: 34,
         decoration: BoxDecoration(color: tok.surface2, shape: BoxShape.circle),
         child: Center(child: Wic(ico, size: iconSize, color: tok.text)),
       ),
     );
   }
 
-  static BuildContext? _ctx;
-
-  Widget _header() {
-    final chips = <Widget>[
-      _chip(role.isEmpty ? 'قارئ' : role, on: true),
-      if (age > 0) _chip('$age سنة', on: false),
-      if (gender == 'male') _chip('ذكر', on: false, color: const Color(0xFF3B82F6)),
-      if (gender == 'female') _chip('أنثى', on: false, color: const Color(0xFFEC4899)),
-      if (country.isNotEmpty) _chip(country, on: false),
-    ];
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _cover() {
+    final coverUrl = widget.cover.isEmpty ? '' : (widget.cover.startsWith('http') ? widget.cover : kBase + widget.cover);
+    final avatarUrl = widget.avatar.isEmpty ? '' : (widget.avatar.startsWith('http') ? widget.avatar : kBase + widget.avatar);
+    return SizedBox(
+      height: 186,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          // الأفاتار
-          SizedBox(
-            width: 86,
-            height: 86,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: 86,
-                  height: 86,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: tok.surface2,
-                    border: Border.all(color: tok.isDark ? tok.bg : tok.surface2, width: 2.5),
-                    boxShadow: [BoxShadow(color: tok.green.withValues(alpha: 0.55), spreadRadius: 2, blurRadius: 0)],
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 126,
+            child: GestureDetector(
+              onTap: widget.onCover,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [tok.green.withValues(alpha: 0.20), tok.surface2, tok.green.withValues(alpha: 0.05)],
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: avatar.isEmpty
-                      ? _initial()
-                      : Image.network(avatar.startsWith('http') ? avatar : kBase + avatar, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _initial()),
+                  border: Border(bottom: BorderSide(color: tok.green.withValues(alpha: 0.25), width: 1)),
                 ),
-                const Positioned(bottom: 0, left: -4, child: VerifiedSeal(size: 19)),
+                child: coverUrl.isEmpty
+                    ? CustomPaint(size: Size.infinite, painter: _PatternPainter(tok.green.withValues(alpha: 0.18)))
+                    : Image.network(coverUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => CustomPaint(size: Size.infinite, painter: _PatternPainter(tok.green.withValues(alpha: 0.18)))),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 74,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: tok.surface2,
+                  border: Border.all(color: tok.bg, width: 3),
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 4))],
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: avatarUrl.isEmpty
+                    ? Center(child: Text(_initial(), style: wt(30, color: tok.text, w: FontWeight.w600)))
+                    : Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Center(child: Text(_initial(), style: wt(30, color: tok.text, w: FontWeight.w600)))),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _initial() => widget.name.trim().isEmpty ? 'و' : String.fromCharCode(widget.name.trim().runes.first);
+
+  Widget _name() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: Text(
+            widget.name.isEmpty ? 'موهبة ورتّل' : widget.name,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: wt(18, color: tok.text, w: FontWeight.w700, h: 1.25),
+          ),
+        ),
+        const SizedBox(width: 6),
+        const VerifiedSeal(size: 16),
+      ],
+    );
+  }
+
+  Widget _chips() {
+    final kinds = <String>{};
+    for (final p in _all) {
+      final k = (p['kind'] ?? 'tilawa').toString();
+      if (k != 'all') kinds.add(k);
+    }
+    final list = kinds.isEmpty ? ['tilawa'] : kinds.take(2).toList();
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final k in list)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: tok.green.withValues(alpha: tok.isDark ? 0.14 : 0.18),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Wic(Ics.audio, size: 13, color: tok.isDark ? tok.green : const Color(0xFF0E8A63)),
+                const SizedBox(width: 6),
+                Text(
+                  k == 'ibtihal' ? 'ابتهال ومديح' : (k == 'adhan' ? 'أذان' : (k == 'inshuda' ? 'إنشاد' : 'تلاوة قرآن')),
+                  style: wt(11, color: tok.isDark ? tok.green : const Color(0xFF0E8A63), w: FontWeight.w600, h: 1.2),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
-          Text(
-            name.isEmpty ? 'موهبة ورتّل' : name,
-            style: wt(20, color: tok.text, w: FontWeight.w600, h: 1.25).copyWith(letterSpacing: -0.3),
-          ),
-          const SizedBox(height: 3),
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text('@${handle.isEmpty ? 'warattel' : handle}', style: wt(12.5, color: tok.muted, h: 1.3)),
+      ],
+    );
+  }
+
+  Widget _award() {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFFD8B45C).withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0xFFD8B45C).withValues(alpha: 0.4)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.emoji_events, size: 13, color: Color(0xFFD8B45C)),
+            const SizedBox(width: 6),
+            Text('موهبة موثّقة في ورتّل', style: wt(10.5, color: const Color(0xFFD8B45C), w: FontWeight.w600, h: 1.2)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _country() {
+    final flag = _flags[widget.country] ?? '🌍';
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(widget.country, style: wt(11.5, color: tok.muted, h: 1.2)),
+        const SizedBox(width: 6),
+        Text(flag, style: const TextStyle(fontSize: 13, height: 1.1)),
+      ],
+    );
+  }
+
+  Widget _stats() {
+    Widget cell(String value, String label, String kind) => Expanded(
+          child: GestureDetector(
+            onTap: kind == 'following' ? null : () => widget.onStat?.call(kind),
+            behavior: HitTestBehavior.opaque,
+            child: Column(
+              children: [
+                Text(value, style: wt(15, color: tok.text, w: FontWeight.w700, h: 1.2)),
+                const SizedBox(height: 3),
+                Text(label, style: wt(10.5, color: tok.muted, h: 1.2)),
+              ],
             ),
           ),
-          if (code.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            GestureDetector(
-              onTap: () async {
-                await Clipboard.setData(ClipboardData(text: code));
-                if (_ctx != null && _ctx!.mounted) {
-                  ScaffoldMessenger.of(_ctx!).showSnackBar(const SnackBar(content: Text('تم نسخ الآي دي')));
-                }
-              },
-              behavior: HitTestBehavior.opaque,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('ID: $code', style: wt(10.5, color: tok.dim, h: 1.2).copyWith(letterSpacing: 0.3)),
-                  const SizedBox(width: 5),
-                  Wic(Ics.copy, size: 12, color: tok.dim),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: 10),
-          Row(children: chips.map((c) => Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: c)).toList()),
-          if (bio.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            _bioText(),
-          ],
-          if (link.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: () => _open(link),
-              behavior: HitTestBehavior.opaque,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Wic(Ics.share, size: 12, color: Color(0xFF7FD9B4)),
-                  const SizedBox(width: 5),
-                  Flexible(
-                    child: Text(
-                      link,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: wt(11.5, color: tok.isDark ? const Color(0xFF7FD9B4) : const Color(0xFF0E8A63), w: FontWeight.w600, h: 1.2),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        );
+    Widget sep() => Container(width: 1, height: 22, color: tok.hair);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Row(
+        children: [
+          cell(arShort(widget.followers), 'متابع', 'followers'),
+          sep(),
+          cell(arShort(widget.likes), 'إعجاب', 'likers'),
+          sep(),
+          cell(arShort(_all.length), 'مقطع', 'posts'),
         ],
       ),
     );
@@ -347,7 +491,7 @@ class ProfileView extends StatelessWidget {
   }
 
   Widget _bioText() {
-    final parts = bio.split(RegExp(r'\s+'));
+    final parts = widget.bio.split(RegExp(r'\s+'));
     final spans = <InlineSpan>[];
     for (var i = 0; i < parts.length; i++) {
       final w = parts[i];
@@ -355,228 +499,189 @@ class ProfileView extends StatelessWidget {
       spans.add(TextSpan(
         text: i == parts.length - 1 ? w : w + ' ',
         style: isUrl
-            ? wt(12.5, color: tok.isDark ? const Color(0xFF7FD9B4) : const Color(0xFF0E8A63), w: FontWeight.w600, h: 1.6)
-            : wt(12.5, color: tok.muted, h: 1.6),
+            ? wt(11.5, color: tok.isDark ? const Color(0xFF7FD9B4) : const Color(0xFF0E8A63), w: FontWeight.w600, h: 1.7)
+            : wt(11.5, color: tok.muted, h: 1.7),
         recognizer: isUrl ? (TapGestureRecognizer()..onTap = () => _open(w)) : null,
       ));
     }
-    return RichText(textDirection: TextDirection.rtl, text: TextSpan(children: spans));
-  }
-
-  Widget _initial() => Center(
-        child: Text(
-          name.trim().isEmpty ? 'و' : String.fromCharCode(name.trim().runes.first),
-          style: wt(30, color: tok.text, w: FontWeight.w600),
-        ),
-      );
-
-  Widget _chip(String label, {required bool on, Color? color}) {
-    final c = color ?? (on ? (tok.isDark ? tok.green : const Color(0xFF0E8A63)) : tok.muted);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: on ? tok.green.withValues(alpha: tok.isDark ? 0.12 : 0.18) : (color != null ? color.withValues(alpha: 0.14) : tok.surface2),
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (color != null) ...[
-            Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: 5),
-          ],
-          Text(label, style: wt(11, color: c, w: FontWeight.w500, h: 1.2)),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 26),
+      child: RichText(textAlign: TextAlign.center, textDirection: TextDirection.rtl, text: TextSpan(children: spans)),
     );
   }
 
-  Widget _stats() {
-    Widget cell(String value, String label, String kind) => Expanded(
-          child: GestureDetector(
-            onTap: kind == 'following' ? null : () => onStat?.call(kind),
-            behavior: HitTestBehavior.opaque,
-            child: Column(
-            children: [
-              Text(value, style: wt(15.5, color: tok.text, w: FontWeight.w600, h: 1.2)),
-              const SizedBox(height: 3),
-              Text(label, style: wt(10.5, color: tok.muted, h: 1.2)),
-            ],
-          ),
-          ),
-        );
-    Widget sep() => Container(width: 1, height: 24, color: tok.hair);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Row(
-        children: [
-          cell(arCount(followers), 'متابع', 'followers'),
-          sep(),
-          cell(arCount(following), 'يتابع', 'following'),
-          sep(),
-          cell(arCount(likes), 'إعجاب', 'likers'),
-        ],
+  Widget _linkRow() {
+    return Center(
+      child: GestureDetector(
+        onTap: () => _open(widget.link),
+        behavior: HitTestBehavior.opaque,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Wic(Ics.share, size: 12, color: Color(0xFF7FD9B4)),
+            const SizedBox(width: 5),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 240),
+              child: Text(
+                widget.link,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: wt(11, color: tok.isDark ? const Color(0xFF7FD9B4) : const Color(0xFF0E8A63), w: FontWeight.w600, h: 1.2),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buttons() {
+    Widget outline(Ico ico, String label, VoidCallback? onTap) => GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            height: 38,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: tok.hair),
+              color: tok.surface,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Wic(ico, size: 14, color: tok.text),
+                const SizedBox(width: 6),
+                Text(label, style: wt(11.5, color: tok.text, w: FontWeight.w600)),
+              ],
+            ),
+          ),
+        );
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           Expanded(
             child: GestureDetector(
-              onTap: isMe ? onEdit : onFollow,
+              onTap: widget.isMe ? widget.onEdit : widget.onFollow,
               behavior: HitTestBehavior.opaque,
               child: Container(
                 height: 38,
                 decoration: BoxDecoration(
-                  color: isMe ? (tok.isDark ? tok.surface2 : Colors.white) : tok.green,
-                  borderRadius: BorderRadius.circular(11),
-                  border: isMe ? Border.all(color: tok.isDark ? tok.line2 : const Color(0xFFDCE3DF)) : null,
+                  color: widget.isMe ? tok.surface2 : tok.green,
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Center(
                   child: Text(
-                    isMe ? 'تعديل الملف' : (following_ ? 'متابَع' : 'متابعة'),
-                    style: wt(13, color: isMe ? tok.text : const Color(0xFF04150F), w: FontWeight.w600, h: 1.2),
+                    widget.isMe ? 'تعديل' : (widget.following_ ? 'متابَع' : 'متابعة'),
+                    style: wt(12.5, color: widget.isMe ? tok.text : Colors.white, w: FontWeight.w700),
                   ),
                 ),
               ),
             ),
           ),
+          if (!widget.isMe) ...[
+          const SizedBox(width: 8),
+          outline(Ics.heart, 'دعم وتصويت', widget.onSupport),
+          const SizedBox(width: 8),
+          outline(Ics.audio, 'تحدي', widget.onChallenge),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: _shareSheet,
+            onTap: widget.onMessage,
             behavior: HitTestBehavior.opaque,
             child: Container(
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: tok.surface2,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: tok.line2),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: tok.hair),
+                color: tok.surface,
               ),
-              child: Center(child: Wic(Ics.share, size: 17, color: tok.text)),
+              child: Center(child: Wic(Ics.share, size: 15, color: tok.text)),
             ),
           ),
+          ],
         ],
       ),
     );
   }
 
   Widget _tabs() {
-    Widget t(String key, String label) {
-      final on = tab == key;
-      return GestureDetector(
-        onTap: () => onTab?.call(key),
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(end: 22),
-          child: IntrinsicWidth(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: wt(12.5, color: on ? tok.text : tok.dim, w: on ? FontWeight.w600 : FontWeight.w500, h: 1.2),
+    final keys = ['all', 'tilawa', 'ibtihal', 'adhan', 'contest'];
+    return SizedBox(
+      height: 36,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        children: [
+          for (final k in keys)
+            GestureDetector(
+              onTap: () {
+                setState(() => tab = k);
+                widget.onTab?.call(k);
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${_labelOf(k)} (${_countOf(k)})',
+                      style: tab == k
+                          ? wt(12.5, color: tok.green, w: FontWeight.w700, h: 1.2)
+                          : wt(12, color: tok.muted, w: FontWeight.w500, h: 1.2),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      height: 2,
+                      width: tab == k ? 28 : 0,
+                      decoration: BoxDecoration(color: tok.green, borderRadius: BorderRadius.circular(2)),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 7),
-                Container(
-                  height: 2,
-                  decoration: BoxDecoration(
-                    color: on ? tok.green : Colors.transparent,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
+        ],
+      ),
+    );
+  }
+
+  String _labelOf(String k) {
+    switch (k) {
+      case 'tilawa':
+        return 'تلاوات';
+      case 'ibtihal':
+        return 'ابتهالات';
+      case 'adhan':
+        return 'أذان';
+      case 'contest':
+        return 'المسابقات';
+      default:
+        return 'الكل';
+    }
+  }
+
+  Widget _grid() {
+    final list = _shown;
+    if (list.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(18, 40, 18, 40),
+        child: Center(child: Text('لسه مفيش فيديوهات هنا', style: wt(12.5, color: tok.dim))),
       );
     }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tok.hair))),
-      child: Row(
-        children: [
-          t('videos', 'الفيديوهات'),
-          t('audio', 'صوتيات'),
-          t('about', 'عن'),
-        ],
-      ),
-    );
-  }
-
-  double _textWidth(String s) => s.length * 7.0;
-
-  Widget _content() {
-    switch (tab) {
-      case 'audio':
-        final audio = posts.whereType<Map>().where((p) {
-          final a = (p['audio'] ?? '').toString();
-          return a.contains('أذان') || a.contains('ابتهال') || a.contains('إنشاد');
-        }).toList();
-        if (audio.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(18, 40, 18, 40),
-            child: Center(child: Text('لسه مفيش صوتيات', style: wt(12.5, color: tok.dim))),
-          );
-        }
-        return _gridOf(audio);
-      case 'about':
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 40),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (bio.isNotEmpty) ...[
-                Text('نبذة', style: wt(12, color: tok.muted, w: FontWeight.w600)),
-                const SizedBox(height: 6),
-                Text(bio, style: wt(13, color: tok.text, h: 1.7)),
-                const SizedBox(height: 18),
-              ],
-              _aboutRow('الحساب', '@$handle'),
-              if (country.isNotEmpty) _aboutRow('البلد', country),
-              if (role.isNotEmpty) _aboutRow('النوع', role),
-              _aboutRow('الفيديوهات', arCount(posts.length)),
-            ],
-          ),
-        );
-      default:
-        return _grid();
-    }
-  }
-
-  Widget _aboutRow(String k, String v) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tok.hair))),
-      child: Row(
-        children: [
-          Text(k, style: wt(12.5, color: tok.muted)),
-          const Spacer(),
-          Text(v, style: wt(12.5, color: tok.text, w: FontWeight.w500)),
-        ],
-      ),
-    );
-  }
-
-  Widget _gridOf(List<Map> list) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: GridView.builder(
         padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          crossAxisSpacing: 4,
-          mainAxisSpacing: 4,
-          childAspectRatio: 3 / 4,
+          crossAxisSpacing: 6,
+          mainAxisSpacing: 6,
+          childAspectRatio: 3 / 4.2,
         ),
         itemCount: list.length,
         itemBuilder: (ctx, i) => _tile(list[i]),
@@ -584,24 +689,16 @@ class ProfileView extends StatelessWidget {
     );
   }
 
-  Widget _grid() {
-    final list = posts.whereType<Map>().toList();
-    if (list.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(18, 40, 18, 40),
-        child: Center(child: Text('لسه مفيش فيديوهات', style: wt(12.5, color: tok.dim))),
-      );
-    }
-    return _gridOf(list);
-  }
-
   Widget _tile(Map post) {
     final t = (post['thumb'] ?? '').toString();
     final url = t.isEmpty ? '' : (t.startsWith('http') ? t : kBase + t);
+    final kind = (post['kind'] ?? 'tilawa').toString();
+    final secs = (post['duration'] ?? 0) as num;
+    final dur = secs <= 0 ? '' : '${(secs ~/ 60)}:${(secs % 60).toInt().toString().padLeft(2, '0')}';
     return GestureDetector(
-      onTap: () => onOpenPost?.call(post),
+      onTap: () => widget.onOpenPost?.call(post),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(10),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -614,8 +711,8 @@ class ProfileView extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  stops: [0, 0.45],
-                  colors: [Color(0x9E000000), Color(0x00000000)],
+                  stops: [0, 0.5],
+                  colors: [Color(0xB3000000), Color(0x00000000)],
                 ),
               ),
             ),
@@ -624,7 +721,7 @@ class ProfileView extends StatelessWidget {
                 top: 5,
                 left: 5,
                 child: GestureDetector(
-                  onTap: () => onPrivacy?.call(post),
+                  onTap: () => widget.onPrivacy?.call(post),
                   behavior: HitTestBehavior.opaque,
                   child: Container(
                     padding: const EdgeInsets.all(4),
@@ -634,16 +731,25 @@ class ProfileView extends StatelessWidget {
                 ),
               ),
             Positioned(
+              top: 5,
+              right: 5,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(6)),
+                child: Text(_kindLabel(kind), style: wt(8.5, color: Colors.white, w: FontWeight.w600, h: 1.1)),
+              ),
+            ),
+            Positioned(
               bottom: 5,
               right: 6,
+              left: 6,
               child: Row(
                 children: [
                   const Wic(Ics.play, size: 9, color: Colors.white),
                   const SizedBox(width: 3),
-                  Text(
-                    arCount((post['views'] ?? post['likes'] ?? 0) as num),
-                    style: wt(10, color: Colors.white, w: FontWeight.w600, h: 1.1),
-                  ),
+                  Text(arShort((post['views'] ?? post['likes'] ?? 0) as num), style: wt(9.5, color: Colors.white, w: FontWeight.w600, h: 1.1)),
+                  const Spacer(),
+                  if (dur.isNotEmpty) Text(dur, style: wt(9.5, color: Colors.white.withValues(alpha: 0.9), h: 1.1)),
                 ],
               ),
             ),
@@ -652,4 +758,26 @@ class ProfileView extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PatternPainter extends CustomPainter {
+  final Color color;
+  _PatternPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    const step = 26.0;
+    for (var x = -step; x < size.width + step; x += step) {
+      for (var y = -step; y < size.height + step; y += step) {
+        canvas.drawCircle(Offset(x + step / 2, y + step / 2), step / 2.6, p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PatternPainter old) => old.color != color;
 }

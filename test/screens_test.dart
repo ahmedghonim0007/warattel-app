@@ -17,6 +17,7 @@ import 'package:warattel/store.dart';
 import 'package:warattel/ui/ic.dart';
 import 'package:warattel/ui/nav.dart';
 import 'package:warattel/ui/notifications_view.dart';
+import 'package:warattel/ui/fullscreen_feed.dart';
 import 'package:warattel/ui/profile_view.dart';
 import 'package:warattel/ui/talents_screen.dart';
 import 'package:warattel/widgets/reel_card.dart';
@@ -139,7 +140,9 @@ void main() {
           name: 'عبد الرحمن الحسيني',
           handle: 'abdulrahman.qari',
           bio: 'تلاوات ومقامات · بيات وصبا · المسجد الأزهر',
-          country: 'القاهرة',
+          country: 'مصر',
+          role: 'تلاوة قرآن',
+          verified: true,
           avatar: '/av.jpg',
           followers: 184200,
           following: 126,
@@ -345,6 +348,18 @@ void main() {
       dpr: 2,
     );
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/13-landscape-reel.png'));
+  });
+
+  testWidgets('17 fullscreen feed', (tester) async {
+    final app = _app();
+    final post = _post(0);
+    await _pump(
+      tester,
+      FullscreenFeed(app: app, startPost: post, tok: tokGreen),
+      size: const Size(1080, 2340),
+      dpr: 2.5,
+    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/17-fullscreen.png'));
   });
 
   testWidgets('14 edit profile', (tester) async {

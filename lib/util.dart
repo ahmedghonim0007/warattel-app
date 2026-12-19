@@ -21,6 +21,11 @@ String arDigits(String s) {
 /// 1420 -> "1420", 1420000 -> "1.4 مليون", 14200 -> "14.2 ألف"
 String arShort(num n) {
   final v = n.toDouble();
+  if (v >= 1000000) {
+    final x = v / 1000000;
+    final t = (x * 10).round() / 10;
+    return '${t % 1 == 0 ? t.toInt().toString() : t.toString()}M';
+  }
   if (v >= 1000) {
     final x = v / 1000;
     final t = (x * 10).round() / 10;

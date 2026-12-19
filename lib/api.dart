@@ -153,6 +153,16 @@ class Api {
     return _post('/api/post/' + postId + '/delete_comment', {'userId': userId, 'commentId': commentId});
   }
 
+  static Future<Map<String, dynamic>> sendMessage(String from, String to, String text) {
+    return _post('/api/message', {'from': from, 'to': to, 'text': text});
+  }
+
+  static Future<List<dynamic>> messages(String userId, String with_) async {
+    final d = await _get('/api/messages', {'userId': userId, 'with': with_});
+    final list = d['messages'];
+    return list is List ? list : [];
+  }
+
   static Future<Map<String, dynamic>> setVisibility(String postId, String userId, String visibility) {
     return _post('/api/post/' + postId + '/visibility', {'userId': userId, 'visibility': visibility});
   }

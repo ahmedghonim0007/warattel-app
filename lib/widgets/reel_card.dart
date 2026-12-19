@@ -18,6 +18,7 @@ import '../util.dart';
 import '../screens/comments_page.dart';
 import '../screens/person_page.dart';
 import '../ui/fullscreen_clip.dart';
+import '../ui/fullscreen_feed.dart';
 import '../ui/ic.dart';
 
 String firstLetter(String s) => s.trim().isEmpty ? 'و' : String.fromCharCode(s.trim().runes.first);
@@ -201,8 +202,33 @@ class _ReelCardState extends State<ReelCard> with RouteAware {
     if (_isMine) {
       _ownerMenu(post);
     } else {
-      _reportSheet(post);
+      _viewerMenu(post);
     }
+  }
+
+  void _viewerMenu(Map post) {
+    final tok = widget.tok;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: tok.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _sheetRow(ctx, Ics.reels, 'شاشة كاملة', () {
+              Navigator.of(ctx).pop();
+              _fullscreenFeed();
+            }, tok),
+            _sheetRow(ctx, Ics.dots, 'إبلاغ', () {
+              Navigator.of(ctx).pop();
+              _reportSheet(post);
+            }, tok, danger: true),
+            const SizedBox(height: 6),
+          ],
+        ),
+      ),
+    );
   }
 
   // ===== قائمة صاحب الفيديو =====
@@ -217,6 +243,12 @@ class _ReelCardState extends State<ReelCard> with RouteAware {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            _sheetRow(ctx, Ics.reels, 'شاشة كاملة', () {
+              Navigator.of(ctx).pop();
+              Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => FullscreenFeed(app: widget.app, startPost: widget.post, tok: widget.tok),
+              ));
+            }, tok),
             _sheetRow(ctx, Ics.eye, 'تعديل خصوصية الفيديو', () {
               Navigator.of(ctx).pop();
               _privacySheet(post);
@@ -450,6 +482,12 @@ class _ReelCardState extends State<ReelCard> with RouteAware {
   }
 
   // ===== إبلاغ =====
+  void _fullscreenFeed() {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => FullscreenFeed(app: widget.app, startPost: widget.post, tok: widget.tok),
+    ));
+  }
+
   void _reportSheet(Map post) {
     final tok = widget.tok;
     const reasons = ['سب وقذف', 'محتوى غير لائق', 'فيديو فيه موسيقى', 'أخرى'];

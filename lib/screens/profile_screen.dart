@@ -112,10 +112,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onSaved: () => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => Scaffold(backgroundColor: widget.tok.bg, body: SavedScreen(app: widget.app)),
       )),
-      onBack: null,
-      tab: tab,
-      onTab: (k) => setState(() => tab = k),
+      verified: true,
+      onTab: (k) {},
+      onMessage: () {},
+      onChallenge: () {},
+      onSupport: () {},
       onStat: (kind) {
+        if (kind == 'posts') return;
         final k = kind == 'likers' ? PeopleKind.likers : PeopleKind.followers;
         _openPeople(k);
       },

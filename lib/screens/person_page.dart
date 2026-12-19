@@ -8,6 +8,7 @@ import '../store.dart';
 import '../design/icons.dart';
 import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
+import 'chat_screen.dart';
 
 /// صفحة أي شخص: بتجيب بياناته من الخادم، ولو حسابه خاص بتظهر بوابة الخصوصية.
 class PersonPageScreen extends StatefulWidget {
@@ -65,6 +66,34 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
       final r = await Api.follow(widget.app.uid, u['id'].toString());
       setState(() => _following = r['following'] == true);
       await _load();
+    } catch (_) {}
+  }
+
+  void _openChat(Map u, String initial) {
+    final id = (u['id'] ?? '').toString();
+    if (id.isEmpty) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ChatScreen(
+        app: widget.app,
+        tok: widget.tok,
+        peerId: id,
+        peerName: (u['name'] ?? '').toString(),
+        peerAvatar: (u['avatar'] ?? '').toString(),
+        initialText: initial,
+      ),
+    ));
+  }
+
+  /// دعم وتصويت: بيعمل لايك على آخر فيديو ليه.
+  Future<void> _support(Map u) async {
+    final posts = _posts.whereType<Map>().toList();
+    if (posts.isEmpty) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لسه مفيش فيديو يتعمل عليه دعم')));
+      return;
+    }
+    try {
+      await widget.app.toggleLike(posts.first);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('دعمت آخر مقطع ❤️')));
     } catch (_) {}
   }
 
@@ -228,6 +257,11 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
         gender: (u['gender'] ?? '').toString(),
         link: (u['link'] ?? '').toString(),
         onReportProfile: () => _reportProfile(u),
+        verified: u['verified'] == true,
+        cover: (u['cover'] ?? '').toString(),
+        onMessage: () => _openChat(u, ''),
+        onChallenge: () => _openChat(u, 'تحدي تلاوة 🎙️ — تحب نتسابق؟'),
+        onSupport: () => _support(u),
         bio: (u['bio'] ?? '').toString(),
         country: (u['country'] ?? '').toString(),
         avatar: (u['avatar'] ?? '').toString(),

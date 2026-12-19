@@ -141,7 +141,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _row(tok, WGlyph.person, 'تعديل الملف الشخصي', onTap: () => _editProfile(tok)),
                   _row(tok, WGlyph.bell, 'الإشعارات', onTap: () {
                     Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => Scaffold(
