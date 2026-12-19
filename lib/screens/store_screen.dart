@@ -39,13 +39,6 @@ class StoreScreen extends StatelessWidget {
                   _ornament(tok),
                   const SizedBox(height: 40),
                   _shelf(tok),
-                  const SizedBox(height: 20),
-                  Center(
-                    child: Text(
-                      'ورتّل',
-                      style: wt(10.5, color: tok.dim, w: FontWeight.w500, h: 1.6),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -96,16 +89,26 @@ class StoreScreen extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(color: tok.greenSoft, shape: BoxShape.circle, border: Border.all(color: tok.green.withValues(alpha: 0.35))),
-            child: Center(child: WIcon(WGlyph.gift, size: 24, color: tok.green, stroke: 1.6)),
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [tok.green.withValues(alpha: 0.22), tok.green.withValues(alpha: 0.02)]),
+            ),
+            child: Center(
+              child: Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(color: tok.surface2, shape: BoxShape.circle, border: Border.all(color: tok.green.withValues(alpha: 0.35))),
+                child: Center(child: WIcon(WGlyph.gift, size: 23, color: tok.green, stroke: 1.6)),
+              ),
+            ),
           ),
-          const SizedBox(height: 14),
-          Text('لسه مفيش حاجة هنا', style: wt(13, color: tok.text, w: FontWeight.w600)),
-          const SizedBox(height: 6),
+          const SizedBox(height: 16),
+          Text('لسه مفيش حاجة هنا', style: wt(13.5, color: tok.text, w: FontWeight.w600)),
+          const SizedBox(height: 7),
           Text(
-            'المتجر فاضي دلوقتي، وأول ما ينزل فيه حاجة هتلاقيها في المكان ده.',
+            'أول ما ينزل جديد في المتجر هتلاقيه هنا.',
             textAlign: TextAlign.center,
             style: wt(11.5, color: tok.muted, h: 1.7),
           ),
