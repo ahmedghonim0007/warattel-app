@@ -19,6 +19,7 @@ class LiveStreamScreen extends StatefulWidget {
   final String title;
   final bool isHost;
   final bool autoPoll;
+  final List<Map> debugMembers;
   const LiveStreamScreen({
     super.key,
     required this.app,
@@ -28,6 +29,7 @@ class LiveStreamScreen extends StatefulWidget {
     this.title = '',
     this.isHost = false,
     this.autoPoll = true,
+    this.debugMembers = const [],
     this.tok = tokGreen,
   });
 
@@ -38,6 +40,8 @@ class LiveStreamScreen extends StatefulWidget {
 class _LiveStreamScreenState extends State<LiveStreamScreen> {
   final _text = TextEditingController();
   List<Map> comments = [];
+  List<Map> members = [];
+  String myRole = 'viewer';
   int viewers = 0;
   bool live = true;
   Timer? _poll;
@@ -45,6 +49,10 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.debugMembers.isNotEmpty) {
+      members = widget.debugMembers;
+      viewers = widget.debugMembers.length + 6;
+    }
     if (widget.autoPoll) {
       _poll = Timer.periodic(const Duration(seconds: 4), (_) => _tick());
       _tick();
@@ -61,13 +69,18 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
   Future<void> _tick() async {
     if (!mounted) return;
     try {
-      if (!widget.isHost) await Api.liveJoin(widget.app.uid, widget.hostId);
+      if (!widget.isHost && myRole == 'viewer') {
+        final j = await Api.liveJoin(widget.app.uid, widget.hostId);
+        myRole = (j['role'] ?? 'viewer').toString();
+      }
       final d = await Api.liveState(userId: widget.hostId);
       if (!mounted) return;
       final l = d['live'];
       setState(() {
         live = l != null;
         viewers = (d['viewers'] is num) ? (d['viewers'] as num).toInt() : 0;
+        final mem = d['members'] is List ? d['members'] as List : const [];
+        members = mem.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
         final list = d['comments'] is List ? d['comments'] as List : const [];
         comments = list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
       });
@@ -84,11 +97,159 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
     } catch (_) {}
   }
 
+  Future<void> _joinAs(String role) async {
+    try {
+      final j = await Api.liveJoin(widget.app.uid, widget.hostId);
+      if (!mounted) return;
+      setState(() => myRole = (j['role'] ?? role).toString());
+      if ((j['role'] ?? '') != role) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(role == 'video' ? 'الفيديو كامل (٤ أشخاص) — دخلت بالصوت' : 'الصوت كامل (١٠ أشخاص) — دخلت كمشاهد'),
+        ));
+      }
+      await _tick();
+    } catch (_) {}
+  }
+
   Future<void> _endLive() async {
     try {
       await Api.liveEnd(widget.app.uid);
     } catch (_) {}
     if (mounted) Navigator.of(context).maybePop();
+  }
+
+  Widget _tile(Map m, {bool big = false}) {
+    final role = (m['role'] ?? '').toString();
+    final pic = (m['picture'] ?? '').toString();
+    final url = pic.isEmpty ? '' : (pic.startsWith('http') ? pic : kBase + pic);
+    return Container(
+      margin: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: const Color(0xFF101614), borderRadius: BorderRadius.circular(12)),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (url.isEmpty)
+            Center(child: Wic(Ics.person, size: big ? 40 : 26, color: Colors.white24))
+          else
+            Opacity(opacity: 0.5, child: Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+          if (role == 'video')
+            const Center(child: Wic(Ics.play, size: 22, color: Colors.white24)),
+          Positioned(
+            bottom: 6,
+            right: 6,
+            left: 6,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    (m['name'] ?? '').toString().isEmpty ? 'موهبة' : (m['name'] ?? '').toString(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: wt(10.5, color: Colors.white, w: FontWeight.w600),
+                  ),
+                ),
+                Wic(role == 'video' ? Ics.camera : Ics.audio, size: 12, color: Colors.white70),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stage(Tok t) {
+    final videos = members.where((m) => (m['role'] ?? '') == 'video').toList();
+    final audios = members.where((m) => (m['role'] ?? '') == 'audio').toList();
+    if (videos.isEmpty) {
+      return Container(
+        decoration: BoxDecoration(color: const Color(0xFF101614), borderRadius: BorderRadius.circular(14)),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Wic(widget.isHost ? Ics.camera : Ics.play, size: 34, color: Colors.white24),
+              const SizedBox(height: 10),
+              Text(widget.isHost ? 'شغّل الكاميرا عشان تبان للناس' : 'الفيديو المباشر هنا', style: wt(12, color: Colors.white38)),
+              if (!live) ...[
+                const SizedBox(height: 8),
+                Text('البث اتقفل', style: wt(12, color: const Color(0xFFFF8A8A))),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(
+      children: [
+        Expanded(
+          child: videos.length == 1
+              ? _tile(videos.first, big: true)
+              : GridView.count(
+                  crossAxisCount: 2,
+                  childAspectRatio: 0.78,
+                  padding: EdgeInsets.zero,
+                  children: [for (final m in videos.take(4)) _tile(m)],
+                ),
+        ),
+        if (audios.isNotEmpty)
+          SizedBox(
+            height: 56,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              children: [
+                for (final m in audios)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 15,
+                          backgroundColor: const Color(0xFF1D2A25),
+                          child: Wic(Ics.person, size: 15, color: Colors.white54),
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          (m['name'] ?? '').toString().isEmpty ? 'موهبة' : (m['name'] ?? '').toString(),
+                          style: wt(10.5, color: Colors.white70),
+                        ),
+                        const SizedBox(width: 3),
+                        Wic(Ics.audio, size: 11, color: t.green),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (!widget.isHost && myRole == 'viewer')
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onTap: () => _joinAs('audio'),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(color: t.green, borderRadius: BorderRadius.circular(20)),
+                    child: Text('انضم بالصوت', style: wt(11.5, color: Colors.white, w: FontWeight.w700)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                GestureDetector(
+                  onTap: () => _joinAs('video'),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(20)),
+                    child: Text('انضم بالكاميرا', style: wt(11.5, color: Colors.white, w: FontWeight.w700)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 
   @override
@@ -135,26 +296,9 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
               ),
             ),
             Expanded(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(color: const Color(0xFF101614), borderRadius: BorderRadius.circular(14)),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Wic(widget.isHost ? Ics.camera : Ics.play, size: 34, color: Colors.white24),
-                      const SizedBox(height: 10),
-                      Text(
-                        widget.isHost ? 'الكاميرا هتشتغل هنا' : 'الفيديو المباشر هنا',
-                        style: wt(12, color: Colors.white38),
-                      ),
-                      if (!live) ...[
-                        const SizedBox(height: 8),
-                        Text('البث اتقفل', style: wt(12, color: const Color(0xFFFF8A8A))),
-                      ],
-                    ],
-                  ),
-                ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: _stage(t),
               ),
             ),
             SizedBox(

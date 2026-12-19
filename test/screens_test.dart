@@ -484,6 +484,13 @@ void main() {
         title: 'تلاوة مباشرة من المسجد الأزهر',
         isHost: true,
         autoPoll: false,
+        debugMembers: const [
+          {'userId': 'u1', 'role': 'video', 'name': 'عبد الرحمن الحسيني', 'picture': '/av.jpg'},
+          {'userId': 'u2', 'role': 'video', 'name': 'سارة عبد الله', 'picture': '/av.jpg'},
+          {'userId': 'u3', 'role': 'video', 'name': 'محمود الشيخ', 'picture': '/av.jpg'},
+          {'userId': 'u4', 'role': 'audio', 'name': 'يوسف القارئ', 'picture': ''},
+          {'userId': 'u5', 'role': 'audio', 'name': 'منى', 'picture': ''},
+        ],
       ),
       size: const Size(1080, 2340),
       dpr: 2.5,
