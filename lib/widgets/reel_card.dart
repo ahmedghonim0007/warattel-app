@@ -612,21 +612,23 @@ class _ReelCardState extends State<ReelCard> with RouteAware {
       behavior: HitTestBehavior.opaque,
       child: Container(
         color: Colors.black,
-        child: Stack(
+        child: LayoutBuilder(builder: (ctx, cons) {
+          // مكان الحد السفلي للفيديو جوه الشاشة (الفيديو في النص)
+          double videoBottomInset = 0;
+          final sz = _c?.value.size;
+          if (sz != null && sz.width > 0 && sz.height > 0) {
+            final aspect = sz.width / sz.height;
+            final shownH = cons.maxWidth / aspect;
+            videoBottomInset = shownH < cons.maxHeight ? (cons.maxHeight - shownH) / 2 : 0;
+          }
+          return Stack(
           fit: StackFit.expand,
           children: [
             if (_ready && _c != null)
               Center(
                 child: AspectRatio(
                   aspectRatio: _c!.value.size.width / _c!.value.size.height,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      VideoPlayer(_c!),
-                      if (_isLandscape)
-                        Positioned(bottom: 6, left: 0, right: 0, child: Center(child: _fullscreenPill())),
-                    ],
-                  ),
+                  child: VideoPlayer(_c!),
                 ),
               )
             else if (_thumb.isNotEmpty)
@@ -691,6 +693,13 @@ class _ReelCardState extends State<ReelCard> with RouteAware {
             _caption(title, desc, tags, name, handle, kind),
             _rail(post, name, handle),
 
+            if (_isLandscape)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: videoBottomInset + 6,
+                child: Center(child: _fullscreenPill()),
+              ),
             // شريط التقدّم فوق الشريط السفلي
             Positioned(
               left: 0,
@@ -709,7 +718,8 @@ class _ReelCardState extends State<ReelCard> with RouteAware {
               ),
             ),
           ],
-        ),
+        );
+        }),
       ),
     );
   }
@@ -912,14 +922,19 @@ class _ReelCardState extends State<ReelCard> with RouteAware {
     );
   }
 
+  void _openFullscreen() {
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => FullscreenClip(
+        videoUrl: (widget.post['video'] ?? '').toString(),
+        startAt: _pos,
+      ),
+    ));
+  }
+
   Widget _fullscreenPill() {
-    return GestureDetector(
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => FullscreenClip(
-          videoUrl: (widget.post['video'] ?? '').toString(),
-          startAt: _pos,
-        ),
-      )),
+    return Listener(
+      onPointerUp: (_) => _openFullscreen(),
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
