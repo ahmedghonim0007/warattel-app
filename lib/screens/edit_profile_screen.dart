@@ -107,7 +107,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   String _cleanHandle(String v) {
     var h = v.trim().replaceAll('@', '');
-    h = h.replaceAll(RegExp(r'[^A-Za-z0-9._]'), '');
+    h = h.replaceAll(RegExp(r'[^\p{L}\p{N}._]', unicode: true), '');
     return h;
   }
 
@@ -120,7 +120,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       return;
     }
     if (handle.length < 3) {
-      setState(() => _error = 'اليوزر لازم ٣ حروف على الأقل (حروف إنجليزي وأرقام)');
+      setState(() => _error = 'اليوزر لازم ٣ حروف على الأقل');
       return;
     }
     if (bio.length > 70) {

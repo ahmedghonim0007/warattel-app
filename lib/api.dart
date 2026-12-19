@@ -40,10 +40,10 @@ class Api {
     try {
       data = jsonDecode(body);
     } catch (_) {
-      throw ApiError('رد غير متوقع من الخادم');
+      throw ApiError('حصلت مشكلة في السيرفر، جرّب تاني');
     }
     if (data is Map) return _norm(Map<String, dynamic>.from(data));
-    throw ApiError('رد غير متوقع من الخادم');
+    throw ApiError('حصلت مشكلة في السيرفر، جرّب تاني');
   }
 
   static Future<Map<String, dynamic>> _get(String path, [Map<String, String>? q]) async {
@@ -106,7 +106,7 @@ class Api {
     String? gender,
     String? link,
   }) {
-    return _post('/user', {
+    return _post('/api/user', {
       'id': id,
       if (name != null) 'name': name,
       if (handle != null) 'handle': handle,
@@ -121,12 +121,12 @@ class Api {
   }
 
   static Future<Map<String, dynamic>> userByGoogle(String sub) {
-    return _get('/user/google/' + Uri.encodeComponent(sub));
+    return _get('/api/user/google/' + Uri.encodeComponent(sub));
   }
 
   static Future<String> uploadAvatar(List<int> bytes, String filename, {String userId = ''}) async {
     try {
-      final req = http.MultipartRequest('POST', _uri('/avatar'));
+      final req = http.MultipartRequest('POST', _uri('/api/avatar'));
       req.fields['userId'] = userId;
       req.files.add(http.MultipartFile.fromBytes('image', bytes, filename: filename, contentType: MediaType('image', 'jpeg')));
       final res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 60)));
@@ -177,7 +177,7 @@ class Api {
 
   static Future<Map<String, dynamic>> report(String postId, String userId, String reason, String note, {List<int>? photo, String commentId = ''}) async {
     try {
-      final req = http.MultipartRequest('POST', _uri('/report'));
+      final req = http.MultipartRequest('POST', _uri('/api/report'));
       req.fields['userId'] = userId;
       req.fields['postId'] = postId;
       req.fields['reason'] = reason;
@@ -197,7 +197,7 @@ class Api {
 
   static Future<Map<String, dynamic>> reportProfile(String profileId, String userId, String reason, String note, {List<int>? photo}) async {
     try {
-      final req = http.MultipartRequest('POST', _uri('/report'));
+      final req = http.MultipartRequest('POST', _uri('/api/report'));
       req.fields['userId'] = userId;
       req.fields['profileId'] = profileId;
       req.fields['reason'] = reason;
