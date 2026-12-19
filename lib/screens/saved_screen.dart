@@ -104,13 +104,17 @@ class _SavedScreenState extends State<SavedScreen> {
                             ),
                           ),
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(18, 0, 18, 96),
+                      : GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            crossAxisSpacing: 4,
+                            mainAxisSpacing: 4,
+                            childAspectRatio: 1,
+                          ),
                           itemCount: items.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
                           itemBuilder: (ctx, i) {
                             final m = items[i] is Map ? items[i] as Map : {};
-                            final author = m['author'] is Map ? m['author'] as Map : {};
                             return GestureDetector(
                               onTap: () => Navigator.of(context).push(MaterialPageRoute(
                                 builder: (_) => Scaffold(
@@ -118,64 +122,36 @@ class _SavedScreenState extends State<SavedScreen> {
                                   body: ReelCard(post: Map<String, dynamic>.from(m), app: widget.app, active: true),
                                 ),
                               )),
-                              child: Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: tk.surface,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: tk.hair),
-                                ),
-                                child: Row(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(9),
+                                child: Stack(
+                                  fit: StackFit.expand,
                                   children: [
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(10),
-                                      child: SizedBox(
-                                        width: 56,
-                                        height: 76,
-                                        child: _thumb(m, tk),
+                                    _thumb(m, tk),
+                                    const DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.bottomCenter,
+                                          end: Alignment.topCenter,
+                                          stops: [0, 0.45],
+                                          colors: [Color(0x9E000000), Color(0x00000000)],
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                    Positioned(
+                                      bottom: 5,
+                                      right: 6,
+                                      child: Row(
                                         children: [
+                                          WIcon(WGlyph.play, size: 9, color: Colors.white, filled: true),
+                                          const SizedBox(width: 3),
                                           Text(
-                                            ((m['title'] ?? '').toString().trim().isEmpty ? 'فيديو' : m['title']).toString(),
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: t(13.5, w: FontWeight.w600, h: 1.35),
-                                          ),
-                                          const SizedBox(height: 5),
-                                          Row(
-                                            children: [
-                                              _miniAvatar(author, tk),
-                                              const SizedBox(width: 6),
-                                              Expanded(
-                                                child: Text(
-                                                  (author['name'] ?? '').toString().isEmpty
-                                                      ? '@' + (author['handle'] ?? '').toString()
-                                                      : (author['name'] ?? '').toString(),
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: t(11.5, color: tk.muted),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 5),
-                                          Row(
-                                            children: [
-                                              WIcon(WGlyph.play, size: 11, color: tk.muted, filled: true),
-                                              const SizedBox(width: 4),
-                                              Text(arShort((m['views'] ?? m['likes'] ?? 0) as num), style: t(10.5, color: tk.muted)),
-                                            ],
+                                            arShort((m['views'] ?? m['likes'] ?? 0) as num),
+                                            style: t(10, color: Colors.white, w: FontWeight.w600, h: 1.1),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    Icon(Icons.chevron_left, size: 18, color: tk.muted),
                                   ],
                                 ),
                               ),
