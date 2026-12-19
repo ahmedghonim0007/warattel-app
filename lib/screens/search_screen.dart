@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api.dart';
@@ -28,6 +30,7 @@ class _SearchScreenState extends State<SearchScreen> {
   bool _busy = false;
   bool _done = false;
   int _filter = 0;
+  Timer? _debounce;
 
   Tok get tok => widget.tok ?? tokFor(widget.app.theme, platform: Theme.of(context).brightness);
 
@@ -44,6 +47,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _q.dispose();
     _focus.dispose();
     super.dispose();
@@ -91,8 +95,8 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final t = tok;
-    final showUsers = _filter != 1;
-    final showPosts = _filter != 2;
+    const showUsers = true;
+    const showPosts = true;
     return Scaffold(
       backgroundColor: t.bg,
       body: SafeArea(
@@ -127,6 +131,20 @@ class _SearchScreenState extends State<SearchScreen> {
                               focusNode: _focus,
                               textInputAction: TextInputAction.search,
                               onSubmitted: (_) => _run(),
+                              onChanged: (v) {
+                                _debounce?.cancel();
+                                final q = v.trim();
+                                if (q.isEmpty) {
+                                  setState(() {
+                                    _done = false;
+                                    _users = [];
+                                    _posts = [];
+                                  });
+                                  return;
+                                }
+                                _debounce = Timer(const Duration(milliseconds: 320), _run);
+                              },
+
                               style: wt(10.5, color: t.text),
                               decoration: InputDecoration(
                                 isDense: true,
@@ -143,57 +161,28 @@ class _SearchScreenState extends State<SearchScreen> {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  for (var i = 0; i < 3; i++) ...[
-                    GestureDetector(
-                      onTap: () => setState(() => _filter = i),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: i == _filter ? t.green : t.surface,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: i == _filter ? t.green : t.hair),
-                        ),
-                        child: Text(
-                          ['الكل', 'فيديوهات', 'مواهب'][i],
-                          style: wt(9.5, color: i == _filter ? Colors.white : t.muted, w: FontWeight.w500),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                ],
-              ),
-            ),
             const SizedBox(height: 10),
             Expanded(
               child: _busy
                   ? Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 1.6, color: t.muted)))
                   : !_done
-                      ? Align(
-                          alignment: Alignment.topCenter,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-                            child: EmptyState(
-                              tok: t,
-                              icon: WGlyph.search,
-                              title: 'ابحث عن موهبة أو فيديو',
+                      ? Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 28, 20, 16),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: Text(
+                              'اكتب اسم موهبة أو عنوان فيديو',
+                              textAlign: TextAlign.center,
+                              style: wt(12, color: t.muted),
                             ),
                           ),
                         )
                       : (_users.isEmpty && _posts.isEmpty)
-                          ? Align(
-                              alignment: Alignment.topCenter,
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-                                child: EmptyState(
-                                  tok: t,
-                                  icon: WGlyph.search,
-                                  title: 'مفيش نتائج',
-                                ),
+                          ? Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 28, 20, 16),
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: Text('مفيش نتائج', style: wt(12, color: t.muted)),
                               ),
                             )
                           : ListView(

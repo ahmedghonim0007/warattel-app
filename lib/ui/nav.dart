@@ -47,7 +47,7 @@ class WNav extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _item(0, 'فيديوهات', const _IcoOrAvatar(ico: Ics.reels)),
+          _item(0, 'ريلز', const _IcoOrAvatar(ico: Ics.reels)),
           _item(1, 'المواهب', const _IcoOrAvatar(ico: Ics.person)),
           _add(),
           _item(3, 'الإشعارات', const _IcoOrAvatar(ico: Ics.bell)),

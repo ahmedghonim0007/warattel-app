@@ -33,6 +33,17 @@ class ReelsScreen extends StatelessWidget {
   }
 
   Widget _header() {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v > 220) app.refreshFeed();
+      },
+      child: _headerRow(),
+    );
+  }
+
+  Widget _headerRow() {
     return SizedBox(
       height: 40,
       child: Stack(

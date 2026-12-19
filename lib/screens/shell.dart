@@ -23,10 +23,16 @@ class _ShellState extends State<Shell> {
   int index = 0;
   bool addOpen = false;
 
-  void _go(int i) => setState(() {
-        index = i;
-        addOpen = false;
-      });
+  void _go(int i) {
+    if (i == index && i == 0) {
+      widget.app.refreshFeed();
+      return;
+    }
+    setState(() {
+      index = i;
+      addOpen = false;
+    });
+  }
 
   Future<void> _openUpload({String? initial}) async {
     setState(() => addOpen = false);

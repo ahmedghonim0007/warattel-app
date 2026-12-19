@@ -268,20 +268,38 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             _label('نبذة قصيرة', t),
             _field(t, _bio, 'اكتب عن نفسك في سطرين (٧٠ حرف)', maxLength: 70, lines: 3, counter: true),
             if (_error != null) ...[
-              const SizedBox(height: 10),
-              Text(_error!, style: wt(11, color: t.danger)),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: t.danger.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: t.danger.withValues(alpha: 0.45)),
+                ),
+                child: Row(
+                  children: [
+                    const Wic(Ics.close, size: 14, color: Color(0xFFFF6B6B), stroke: 2.2),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(_error!, style: wt(12, color: const Color(0xFFFF8A8A), h: 1.4))),
+                  ],
+                ),
+              ),
             ],
             const SizedBox(height: 22),
             GestureDetector(
               onTap: _busy ? null : _save,
               behavior: HitTestBehavior.opaque,
               child: Container(
-                height: 44,
-                decoration: BoxDecoration(color: _busy ? t.surface2 : t.green, borderRadius: BorderRadius.circular(12)),
+                height: 50,
+                decoration: BoxDecoration(
+                  color: _busy ? t.surface2 : t.green,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: _busy ? null : [BoxShadow(color: t.green.withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 6))],
+                ),
                 child: Center(
                   child: _busy
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Text('تم', style: wt(13, color: Colors.white, w: FontWeight.w600)),
+                      : Text('تم', style: wt(15, color: Colors.white, w: FontWeight.w700)),
                 ),
               ),
             ),

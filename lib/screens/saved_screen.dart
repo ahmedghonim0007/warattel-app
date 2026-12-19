@@ -34,6 +34,29 @@ class _SavedScreenState extends State<SavedScreen> {
     }
   }
 
+  Widget _thumb(Map m, Tok tk) {
+    final t = (m['thumb'] ?? '').toString();
+    final url = t.isEmpty ? '' : (t.startsWith('http') ? t : kBase + t);
+    if (url.isEmpty) {
+      return ColoredBox(color: tk.surface2, child: Center(child: WIcon(WGlyph.play, size: 20, color: tk.muted)));
+    }
+    return Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: tk.surface2));
+  }
+
+  Widget _miniAvatar(Map a, Tok tk) {
+    final av = (a['avatar'] ?? '').toString();
+    final url = av.isEmpty ? '' : (av.startsWith('http') ? av : kBase + av);
+    return Container(
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: tk.surface2),
+      clipBehavior: Clip.antiAlias,
+      child: url.isEmpty
+          ? Center(child: Text(((a['name'] ?? 'و').toString().trim().isEmpty ? 'و' : (a['name'] ?? 'و').toString().substring(0, 1)), style: t(8, color: tk.text)))
+          : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: tk.surface2)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tk = tokFor(widget.app.theme, platform: Theme.of(context).brightness);
@@ -96,7 +119,7 @@ class _SavedScreenState extends State<SavedScreen> {
                                 ),
                               )),
                               child: Container(
-                                padding: const EdgeInsets.all(12),
+                                padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   color: tk.surface,
                                   borderRadius: BorderRadius.circular(14),
@@ -104,28 +127,55 @@ class _SavedScreenState extends State<SavedScreen> {
                                 ),
                                 child: Row(
                                   children: [
-                                    Container(
-                                      width: 40,
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(10),
-                                        color: tk.surface2,
-                                        border: Border.all(color: tk.hair),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: SizedBox(
+                                        width: 56,
+                                        height: 76,
+                                        child: _thumb(m, tk),
                                       ),
-                                      child: WIcon(WGlyph.play, size: 20, color: tk.text, filled: true),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
+                                        mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
-                                          Text((m['title'] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: t(13.5, w: FontWeight.w500)),
-                                          const SizedBox(height: 2),
-                                          Text('@' + (author['handle'] ?? '').toString(), style: t(11.5, color: tk.muted)),
+                                          Text(
+                                            ((m['title'] ?? '').toString().trim().isEmpty ? 'فيديو' : m['title']).toString(),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: t(13.5, w: FontWeight.w600, h: 1.35),
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Row(
+                                            children: [
+                                              _miniAvatar(author, tk),
+                                              const SizedBox(width: 6),
+                                              Expanded(
+                                                child: Text(
+                                                  (author['name'] ?? '').toString().isEmpty
+                                                      ? '@' + (author['handle'] ?? '').toString()
+                                                      : (author['name'] ?? '').toString(),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: t(11.5, color: tk.muted),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Row(
+                                            children: [
+                                              WIcon(WGlyph.play, size: 11, color: tk.muted, filled: true),
+                                              const SizedBox(width: 4),
+                                              Text(arShort((m['views'] ?? m['likes'] ?? 0) as num), style: t(10.5, color: tk.muted)),
+                                            ],
+                                          ),
                                         ],
                                       ),
                                     ),
-                                    Text(arCount((m['likes'] ?? 0) as num), style: t(11, color: tk.muted)),
+                                    Icon(Icons.chevron_left, size: 18, color: tk.muted),
                                   ],
                                 ),
                               ),

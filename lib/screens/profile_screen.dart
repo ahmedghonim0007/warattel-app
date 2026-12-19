@@ -84,7 +84,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final me = widget.app.me ?? const {};
-    return ProfileView(
+    return RefreshIndicator(
+      color: widget.tok.green,
+      backgroundColor: widget.tok.surface,
+      onRefresh: () => widget.app.refreshProfile(),
+      child: ProfileView(
       tok: widget.tok,
       name: (me['name'] ?? '').toString(),
       handle: (me['handle'] ?? '').toString(),
@@ -115,9 +119,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final k = kind == 'likers' ? PeopleKind.likers : PeopleKind.followers;
         _openPeople(k);
       },
-      onOpenPost: (post) => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => PostViewer(app: widget.app, post: Map<String, dynamic>.from(post), tok: widget.tok),
-      )),
+        onOpenPost: (post) => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => PostViewer(app: widget.app, post: Map<String, dynamic>.from(post), tok: widget.tok),
+        )),
+      ),
     );
   }
 }
