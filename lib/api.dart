@@ -107,6 +107,8 @@ class Api {
     String? link,
     String? cover,
     double? coverScale,
+    double? coverOffsetX,
+    double? coverOffsetY,
     List<String>? kinds,
   }) {
     return _post('/api/user', {
@@ -122,6 +124,8 @@ class Api {
       if (link != null) 'link': link,
       if (cover != null) 'cover': cover,
       if (coverScale != null) 'coverScale': coverScale,
+      if (coverOffsetX != null) 'coverOffsetX': coverOffsetX,
+      if (coverOffsetY != null) 'coverOffsetY': coverOffsetY,
       if (kinds != null) 'kinds': kinds,
     });
   }

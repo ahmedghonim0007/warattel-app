@@ -15,7 +15,9 @@ class CoverEditorScreen extends StatefulWidget {
   final Tok tok;
   final String url;
   final double scale;
-  const CoverEditorScreen({super.key, required this.app, required this.url, this.scale = 1, this.tok = tokGreen});
+  final double offsetX;
+  final double offsetY;
+  const CoverEditorScreen({super.key, required this.app, required this.url, this.scale = 1, this.offsetX = 0, this.offsetY = 0, this.tok = tokGreen});
 
   @override
   State<CoverEditorScreen> createState() => _CoverEditorScreenState();
@@ -23,8 +25,19 @@ class CoverEditorScreen extends StatefulWidget {
 
 class _CoverEditorScreenState extends State<CoverEditorScreen> {
   late double _scale = widget.scale <= 0 ? 1 : widget.scale;
+  double _dx = 0;
+  double _dy = 0;
+  double _startScale = 1;
+  Offset _startOffset = Offset.zero;
   bool _busy = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _dx = widget.offsetX;
+    _dy = widget.offsetY;
+  }
 
   Future<void> _save() async {
     setState(() {
@@ -32,7 +45,12 @@ class _CoverEditorScreenState extends State<CoverEditorScreen> {
       _error = null;
     });
     try {
-      await widget.app.updateProfile(cover: widget.url, coverScale: double.parse(_scale.toStringAsFixed(2)));
+      await widget.app.updateProfile(
+        cover: widget.url,
+        coverScale: double.parse(_scale.toStringAsFixed(2)),
+        coverOffsetX: double.parse(_dx.toStringAsFixed(3)),
+        coverOffsetY: double.parse(_dy.toStringAsFixed(3)),
+      );
       if (mounted) Navigator.of(context).maybePop();
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('ApiError: ', ''));
@@ -81,19 +99,36 @@ class _CoverEditorScreenState extends State<CoverEditorScreen> {
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
                     color: t.surface2,
-                    child: ClipRect(
-                      child: Transform.scale(
-                        scale: _scale,
-                        alignment: Alignment.center,
-                        child: Image.network(
-                          url,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          height: double.infinity,
-                          errorBuilder: (_, __, ___) => Center(child: Wic(Ics.gallery, size: 26, color: t.muted)),
+                      child: LayoutBuilder(
+                    builder: (ctx, box) => GestureDetector(
+                      onScaleStart: (d) {
+                        _startScale = _scale;
+                      },
+                      onScaleUpdate: (d) {
+                        setState(() {
+                          _scale = (_startScale * d.scale).clamp(1.0, 4.0);
+                          _dx = (_dx + d.focalPointDelta.dx / box.maxWidth).clamp(-1.0, 1.0);
+                          _dy = (_dy + d.focalPointDelta.dy / box.maxHeight).clamp(-1.0, 1.0);
+                        });
+                      },
+                      child: ClipRect(
+                        child: Transform.translate(
+                          offset: Offset(_dx * box.maxWidth, _dy * box.maxHeight),
+                          child: Transform.scale(
+                            scale: _scale,
+                            alignment: Alignment.center,
+                            child: Image.network(
+                              url,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: double.infinity,
+                              errorBuilder: (_, __, ___) => Center(child: Wic(Ics.gallery, size: 26, color: t.muted)),
+                            ),
+                          ),
                         ),
                       ),
                     ),
+                  ),
                   ),
                 ),
               ),
@@ -101,7 +136,7 @@ class _CoverEditorScreenState extends State<CoverEditorScreen> {
             const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Text('كبّر أو صغّر الصورة لحد ما تظبط مع الإطار', style: wt(11, color: t.muted, h: 1.4)),
+              child: Text('اسحب الصورة بصباعك في أي اتجاه، وقرّب/بعّد بإصبعين — أو استخدم الشريط', style: wt(11, color: t.muted, h: 1.4)),
             ),
             const SizedBox(height: 4),
             Padding(
@@ -111,9 +146,9 @@ class _CoverEditorScreenState extends State<CoverEditorScreen> {
                   Wic(Ics.close, size: 14, color: t.muted),
                   Expanded(
                     child: Slider(
-                      value: _scale.clamp(1.0, 3.0),
+                      value: _scale.clamp(1.0, 4.0),
                       min: 1,
-                      max: 3,
+                      max: 4,
                       divisions: 40,
                       activeColor: t.green,
                       inactiveColor: t.hair,

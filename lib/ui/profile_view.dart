@@ -25,6 +25,8 @@ class ProfileView extends StatefulWidget {
   final String avatar;
   final String cover;
   final double coverScale;
+  final double coverOffsetX;
+  final double coverOffsetY;
   final List<String> kinds;
   final bool verified;
   final num followers;
@@ -65,6 +67,8 @@ class ProfileView extends StatefulWidget {
     this.avatar = '',
     this.cover = '',
     this.coverScale = 1,
+    this.coverOffsetX = 0,
+    this.coverOffsetY = 0,
     this.kinds = const [],
     this.verified = false,
     this.followers = 0,
@@ -303,15 +307,18 @@ class _ProfileViewState extends State<ProfileView> {
                 child: coverUrl.isEmpty
                     ? const SizedBox.expand()
                     : ClipRect(
-                        child: Transform.scale(
-                          scale: widget.coverScale <= 0 ? 1 : widget.coverScale,
-                          alignment: Alignment.center,
-                          child: Image.network(
-                            coverUrl,
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            height: double.infinity,
-                            errorBuilder: (_, __, ___) => const SizedBox.expand(),
+                        child: Transform.translate(
+                          offset: Offset(widget.coverOffsetX * 360, widget.coverOffsetY * 126),
+                          child: Transform.scale(
+                            scale: widget.coverScale <= 0 ? 1 : widget.coverScale,
+                            alignment: Alignment.center,
+                            child: Image.network(
+                              coverUrl,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: double.infinity,
+                              errorBuilder: (_, __, ___) => const SizedBox.expand(),
+                            ),
                           ),
                         ),
                       ),

@@ -78,7 +78,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (action == 'zoom') {
       if (!mounted) return;
       Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => CoverEditorScreen(app: widget.app, url: cur, scale: curScale, tok: t),
+        builder: (_) => CoverEditorScreen(
+          app: widget.app,
+          url: cur,
+          scale: curScale,
+          offsetX: ((me['coverOffsetX'] ?? 0) as num).toDouble(),
+          offsetY: ((me['coverOffsetY'] ?? 0) as num).toDouble(),
+          tok: t,
+        ),
       ));
       return;
     }
@@ -173,6 +180,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       avatar: (me['avatar'] ?? '').toString(),
       cover: (me['cover'] ?? '').toString(),
       coverScale: ((me['coverScale'] ?? 1) as num).toDouble(),
+      coverOffsetX: ((me['coverOffsetX'] ?? 0) as num).toDouble(),
+      coverOffsetY: ((me['coverOffsetY'] ?? 0) as num).toDouble(),
       kinds: me['kinds'] is List ? (me['kinds'] as List).map((e) => e.toString()).toList() : const [],
       followers: (me['followers'] ?? 0) as num,
       following: (me['following'] ?? 0) as num,

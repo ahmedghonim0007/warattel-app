@@ -121,7 +121,7 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> updateProfile({String? name, String? bio, String? country, String? handle, String? picture, String? birthDate, String? gender, String? link, String? cover, double? coverScale, List<String>? kinds}) async {
+  Future<void> updateProfile({String? name, String? bio, String? country, String? handle, String? picture, String? birthDate, String? gender, String? link, String? cover, double? coverScale, double? coverOffsetX, double? coverOffsetY, List<String>? kinds}) async {
     if (me == null) return;
     final res = await Api.updateUser(
       id: uid,
@@ -135,6 +135,8 @@ class AppState extends ChangeNotifier {
       link: link,
       cover: cover,
       coverScale: coverScale,
+      coverOffsetX: coverOffsetX,
+      coverOffsetY: coverOffsetY,
       kinds: kinds,
     );
     final u = res['user'] ?? res['me'];

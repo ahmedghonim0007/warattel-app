@@ -260,6 +260,8 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
         verified: u['verified'] == true,
         cover: (u['cover'] ?? '').toString(),
         coverScale: ((u['coverScale'] ?? 1) as num).toDouble(),
+        coverOffsetX: ((u['coverOffsetX'] ?? 0) as num).toDouble(),
+        coverOffsetY: ((u['coverOffsetY'] ?? 0) as num).toDouble(),
         kinds: u['kinds'] is List ? (u['kinds'] as List).map((e) => e.toString()).toList() : const [],
         onMessage: () => _openChat(u, ''),
         onChallenge: () => _openChat(u, 'تحدي تلاوة 🎙️ — تحب نتسابق؟'),
