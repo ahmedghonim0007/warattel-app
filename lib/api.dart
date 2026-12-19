@@ -106,7 +106,9 @@ class Api {
     return _post('/api/privacy', {'userId': userId, 'private': value});
   }
 
-  static Future<Map<String, dynamic>> follow(String from, String to) {
+  static Future<Map<String, dynamic>> follow(String from, String to) async {
+    // مفيش متابعة لنفسك
+    if (from.isEmpty || to.isEmpty || from == to) return {'following': false};
     return _post('/api/follow', {'from': from, 'to': to});
   }
 

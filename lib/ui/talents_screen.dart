@@ -177,6 +177,7 @@ class _TalentsScreenState extends State<TalentsScreen> {
               ),
             ),
             const SizedBox(width: 10),
+            if (handle != widget.app.handle)
             GestureDetector(
               onTap: isFollowed ? null : () => _follow(u),
               behavior: HitTestBehavior.opaque,

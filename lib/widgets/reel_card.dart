@@ -35,6 +35,8 @@ class _ReelCardState extends State<ReelCard> {
   double _dur = 1;
   bool _viewed = false;
   bool _followed = false;
+  bool _bigHeart = false;
+  Timer? _heartTimer;
 
   @override
   void initState() {
@@ -71,9 +73,21 @@ class _ReelCardState extends State<ReelCard> {
 
   @override
   void dispose() {
+    _heartTimer?.cancel();
     _tick?.cancel();
     _c?.dispose();
     super.dispose();
+  }
+
+  void _doubleTapLike() {
+    if (widget.post['liked'] != true) {
+      widget.app.toggleLike(widget.post);
+    }
+    setState(() => _bigHeart = true);
+    _heartTimer?.cancel();
+    _heartTimer = Timer(const Duration(milliseconds: 700), () {
+      if (mounted) setState(() => _bigHeart = false);
+    });
   }
 
   void _togglePlay() {
@@ -158,6 +172,7 @@ class _ReelCardState extends State<ReelCard> {
 
     return GestureDetector(
       onTap: _togglePlay,
+      onDoubleTap: _doubleTapLike,
       behavior: HitTestBehavior.opaque,
       child: Container(
         color: Colors.black,
@@ -165,20 +180,19 @@ class _ReelCardState extends State<ReelCard> {
           fit: StackFit.expand,
           children: [
             if (_ready && _c != null)
-              FittedBox(
-                fit: BoxFit.cover,
-                clipBehavior: Clip.hardEdge,
-                child: SizedBox(
-                  width: _c!.value.size.width,
-                  height: _c!.value.size.height,
+              Center(
+                child: AspectRatio(
+                  aspectRatio: _c!.value.size.width / _c!.value.size.height,
                   child: VideoPlayer(_c!),
                 ),
               )
             else if (_thumb.isNotEmpty)
-              Image.network(
-                _thumb,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF070A09)),
+              Center(
+                child: Image.network(
+                  _thumb,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF070A09)),
+                ),
               )
             else
               const ColoredBox(color: Color(0xFF070A09)),
@@ -221,6 +235,16 @@ class _ReelCardState extends State<ReelCard> {
                 ),
               ),
 
+            if (_bigHeart)
+              Center(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.4, end: 1),
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutBack,
+                  builder: (ctx, v, child) => Transform.scale(scale: v, child: Opacity(opacity: v.clamp(0.0, 1.0), child: child)),
+                  child: const Icon(Icons.favorite, size: 96, color: Color(0xFFFE2C55)),
+                ),
+              ),
             _caption(title, desc, tags, name, handle, kind),
             _rail(post, name, handle),
 
@@ -384,9 +408,9 @@ class _ReelCardState extends State<ReelCard> {
           ),
           const SizedBox(height: 17),
           _act(
-            Ics.heart,
+            liked ? Ics.heartFill : Ics.heart,
             arCount((post['likes'] ?? 0) as num),
-            liked ? widget.tok.green : Colors.white,
+            liked ? const Color(0xFFFE2C55) : Colors.white,
             () => widget.app.toggleLike(post),
             shadow,
           ),
@@ -449,8 +473,6 @@ class _ReelCardState extends State<ReelCard> {
   }
 
   Future<void> _openComments(Map post) async {
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => CommentsPage(app: widget.app, post: post, tok: widget.tok),
-    ));
+    await showCommentsSheet(context, widget.app, post, widget.tok);
   }
 }

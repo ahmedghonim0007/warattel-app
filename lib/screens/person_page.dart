@@ -124,7 +124,7 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
         following: (u['following'] ?? 0) as num,
         likes: (u['totalLikes'] ?? 0) as num,
         posts: _posts,
-        isMe: false,
+        isMe: widget.app.handle.isNotEmpty && widget.handle == widget.app.handle,
         following_: _following,
         onFollow: _toggleFollow,
         onOpenPost: (post) => Navigator.of(context).push(MaterialPageRoute(
