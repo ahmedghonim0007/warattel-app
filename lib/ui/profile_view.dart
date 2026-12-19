@@ -121,6 +121,7 @@ class ProfileView extends StatelessWidget {
           ),
 
           SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(bottom: 120),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -71,54 +71,19 @@ class _CommentsSheetState extends State<CommentsSheet> {
     final v = _text.text.trim();
     if (v.isEmpty) return;
     final target = _replyTo;
-    final me = widget.app.me ?? const {};
-    final authorId = (widget.post['author'] is Map) ? (widget.post['author']['id'] ?? '').toString() : '';
-    // بنضيف التعليق على الشاشة فوراً، وبعدها بنأكد من السيرفر
-    final optimistic = <String, dynamic>{
-      'id': 'local-${DateTime.now().microsecondsSinceEpoch}',
-      'text': v,
-      'author': {'name': (me['name'] ?? 'أنا').toString(), 'avatar': (me['avatar'] ?? '').toString()},
-      'isOwner': authorId.isNotEmpty && authorId == widget.app.uid,
-      'likes': 0,
-      'liked': false,
-      'ownerLiked': false,
-      'ownerAvatar': '',
-      'replies': <dynamic>[],
-    };
-    final before = _items;
-    if (target == null) {
-      setState(() {
-        _items = [...(_items ?? []), optimistic];
-        _text.clear();
-        _busy = true;
-      });
-    } else {
-      final list = (_items ?? []).map((c) {
-        if (c is Map && c['id'] == target['id']) {
-          final copy = Map<String, dynamic>.from(c);
-          copy['replies'] = [...((c['replies'] as List?) ?? const []), optimistic];
-          return copy;
-        }
-        return c;
-      }).toList();
-      setState(() {
-        _items = list;
-        _text.clear();
-        _replyTo = null;
-        _busy = true;
-      });
-    }
+    setState(() => _busy = true);
     try {
       if (target == null) {
         await widget.app.addComment(widget.post, v);
       } else {
         await widget.app.replyToComment(widget.post, (target['id'] ?? '').toString(), v);
       }
+      _text.clear();
+      if (mounted) setState(() => _replyTo = null);
       await _load();
     } catch (_) {
       if (mounted) {
-        setState(() => _items = before);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('التعليق مبعتهوش، جرّب تاني')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('مبعتهوش، جرّب تاني')));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -279,7 +244,11 @@ class _CommentsSheetState extends State<CommentsSheet> {
     final ownerAvatar = (c is Map ? (c['ownerAvatar'] ?? '') : '').toString();
     final replies = (c is Map && c['replies'] is List) ? c['replies'] as List : const [];
 
-    return Row(
+    final canDelete = _isPostOwner;
+    return GestureDetector(
+      onLongPress: canDelete && c is Map ? () => _confirmDeleteComment(c) : null,
+      behavior: HitTestBehavior.opaque,
+      child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(onTap: () => _openPerson(author), child: _avatar(author, tok, 32)),
@@ -305,18 +274,18 @@ class _CommentsSheetState extends State<CommentsSheet> {
               ),
               const SizedBox(height: 3),
               Text(text, style: wt(12.5, color: tok.text, h: 1.6)),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Row(
                 children: [
                   GestureDetector(
                     onTap: () => setState(() => _replyTo = c is Map ? c : null),
                     behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 4, top: 2, bottom: 2),
-                      child: Text('رد', style: wt(10.5, color: tok.muted, w: FontWeight.w600)),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      child: Text('رد', style: wt(12, color: tok.muted, w: FontWeight.w600)),
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 4),
                   GestureDetector(
                     onTap: () async {
                       if (c is! Map) return;
@@ -326,18 +295,18 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       } catch (_) {}
                     },
                     behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       child: Row(
                         children: [
-                          Wic(liked ? Ics.heartFill : Ics.heart, size: 14, color: liked ? const Color(0xFFFE2C55) : tok.muted),
+                          Wic(liked ? Ics.heartFill : Ics.heart, size: 18, color: liked ? const Color(0xFFFE2C55) : tok.muted),
                           if (likes > 0) ...[
-                            const SizedBox(width: 4),
-                            Text(arShort(likes), style: wt(9.5, color: tok.muted, h: 1.1)),
+                            const SizedBox(width: 5),
+                            Text(arShort(likes), style: wt(11, color: tok.muted, h: 1.1)),
                           ],
                           if (ownerLiked) ...[
-                            const SizedBox(width: 5),
-                            _avatar({'name': 'صاحب الفيديو', 'avatar': ownerAvatar}, tok, 14),
+                            const SizedBox(width: 6),
+                            _avatar({'name': 'صاحب الفيديو', 'avatar': ownerAvatar}, tok, 16),
                           ],
                         ],
                       ),
@@ -347,9 +316,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   GestureDetector(
                     onTap: () => _reportComment(c),
                     behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
-                      child: Text('إبلاغ', style: wt(9.5, color: tok.dim)),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+                      child: Text('إبلاغ', style: wt(11.5, color: tok.dim)),
                     ),
                   ),
                 ],
@@ -362,7 +331,49 @@ class _CommentsSheetState extends State<CommentsSheet> {
           ),
         ),
       ],
+      ),
     );
+  }
+
+  bool get _isPostOwner {
+    final a = widget.post['author'];
+    if (a is! Map) return false;
+    final id = (a['id'] ?? '').toString();
+    return id.isNotEmpty && id == widget.app.uid;
+  }
+
+  Future<void> _confirmDeleteComment(Map c) async {
+    final tok = widget.tok;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: tok.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Wic(Ics.close, size: 18, color: tok.danger),
+              title: Text('حذف التعليق', style: wt(13, color: tok.danger, w: FontWeight.w600)),
+              onTap: () => Navigator.of(ctx).pop(true),
+            ),
+            ListTile(
+              title: Text('إلغاء', style: wt(13, color: tok.muted)),
+              onTap: () => Navigator.of(ctx).pop(false),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await widget.app.deleteComment(widget.post, (c['id'] ?? '').toString());
+      await _load();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('مش قادر أحذف التعليق دلوقتي')));
+      }
+    }
   }
 
   Widget _replyRow(dynamic r, Tok tok) {

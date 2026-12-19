@@ -241,6 +241,12 @@ class AppState extends ChangeNotifier {
     if (p is Map) mergePost(Map<String, dynamic>.from(p));
   }
 
+  Future<void> deleteComment(Map post, String commentId) async {
+    final res = await Api.deleteComment(post['id'].toString(), commentId, uid);
+    final p = res['post'];
+    if (p is Map) mergePost(Map<String, dynamic>.from(p));
+  }
+
   Future<void> replyToComment(Map post, String commentId, String text) async {
     final res = await Api.replyComment(post['id'].toString(), commentId, text, uid);
     final p = res['post'];

@@ -149,6 +149,10 @@ class Api {
     return _post('/api/post/' + postId + '/reply', {'userId': userId, 'commentId': commentId, 'text': text});
   }
 
+  static Future<Map<String, dynamic>> deleteComment(String postId, String commentId, String userId) {
+    return _post('/api/post/' + postId + '/delete_comment', {'userId': userId, 'commentId': commentId});
+  }
+
   static Future<Map<String, dynamic>> setVisibility(String postId, String userId, String visibility) {
     return _post('/api/post/' + postId + '/visibility', {'userId': userId, 'visibility': visibility});
   }

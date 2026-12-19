@@ -116,14 +116,20 @@ class ReelsScreen extends StatelessWidget {
             : Text('لسه مفيش فيديوهات', style: wt(13, color: Colors.white.withValues(alpha: 0.55))),
       );
     }
-    return PageView.builder(
+    return RefreshIndicator(
+      color: Colors.white,
+      backgroundColor: const Color(0xFF1A1A1A),
+      onRefresh: () => app.refreshFeed(),
+      child: PageView.builder(
       scrollDirection: Axis.vertical,
+      physics: const BouncingScrollPhysics(),
       itemCount: app.posts.length,
       itemBuilder: (ctx, i) {
         final post = app.posts[i];
         if (post is! Map) return const SizedBox.shrink();
         return ReelCard(post: Map<String, dynamic>.from(post), app: app, active: visible, tok: tok);
       },
+      ),
     );
   }
 }
