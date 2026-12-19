@@ -46,6 +46,9 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
   String myRole = 'viewer';
   LiveRtc? _rtc;
   final Set<String> _called = {};
+  bool _micOn = true;
+  int _requests = 0;
+  bool _wantsJoin = false;
   int viewers = 0;
   bool live = true;
   Timer? _poll;
@@ -80,6 +83,12 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
       if (!widget.isHost && myRole == 'viewer') {
         final j = await Api.liveJoin(widget.app.uid, widget.hostId);
         myRole = (j['role'] ?? 'viewer').toString();
+      }
+      if (widget.isHost) {
+        try {
+          final rq = await Api.liveRequests(widget.hostId);
+          if (mounted) setState(() => _requests = rq.length);
+        } catch (_) {}
       }
       final d = await Api.liveState(userId: widget.hostId);
       if (!mounted) return;
@@ -143,6 +152,137 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
       }
       await _tick();
     } catch (_) {}
+  }
+
+  Future<void> _toggleMic() async {
+    setState(() => _micOn = !_micOn);
+    _rtc?.setMic(_micOn);
+  }
+
+  Future<void> _switchVideoMode() async {
+    final my = members.firstWhere((m) => (m['userId'] ?? '') == widget.app.uid, orElse: () => const {});
+    final cur = (my['role'] ?? (widget.isHost ? 'video' : 'audio')).toString();
+    final next = cur == 'video' ? 'audio' : 'video';
+    try {
+      final r = await Api.liveMode(widget.hostId, widget.app.uid, next);
+      if (r['error'] == 'video_full' && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('٤ أشخاص بالفيديو بالفعل')));
+      }
+      await _tick();
+    } catch (_) {}
+  }
+
+  Future<void> _askJoin() async {
+    try {
+      await Api.liveRequest(widget.app.uid, widget.hostId, 'audio');
+      if (mounted) setState(() => _wantsJoin = true);
+    } catch (_) {}
+  }
+
+  Future<void> _openRequests() async {
+    final t = widget.tok;
+    final list = await Api.liveRequests(widget.hostId);
+    if (!mounted) return;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: t.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+              child: Row(
+                children: [
+                  Text('الطلبات', style: wt(13.5, color: t.text, w: FontWeight.w700)),
+                  const Spacer(),
+                  Text('${list.length}', style: wt(12, color: t.muted)),
+                ],
+              ),
+            ),
+            if (list.isEmpty)
+              Padding(padding: const EdgeInsets.all(18), child: Text('مفيش طلبات دلوقتي', style: wt(12, color: t.muted)))
+            else
+              for (final r in list.whereType<Map>())
+                ListTile(
+                  title: Text((r['name'] ?? '').toString(), style: wt(12.5, color: t.text)),
+                  subtitle: Text((r['role'] ?? '') == 'video' ? 'طالب كاميرا' : 'طالب صوت', style: wt(10.5, color: t.muted)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GestureDetector(
+                        onTap: () async {
+                          await Api.liveApprove(widget.hostId, (r['userId'] ?? '').toString(), 'audio');
+                          if (ctx.mounted) Navigator.of(ctx).pop();
+                          await _tick();
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                          decoration: BoxDecoration(color: t.green, borderRadius: BorderRadius.circular(10)),
+                          child: Text('قبول', style: wt(11.5, color: Colors.white, w: FontWeight.w700)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _removeGuest(String userId) async {
+    try {
+      await Api.liveRemove(widget.hostId, userId);
+      await _tick();
+    } catch (_) {}
+  }
+
+  Future<void> _invite() async {
+    final t = widget.tok;
+    List<dynamic> lives = [];
+    try {
+      lives = await Api.liveActive();
+    } catch (_) {}
+    if (!mounted) return;
+    final others = lives.whereType<Map>().where((l) => (l['userId'] ?? '') != widget.hostId).toList();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: t.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text('ضيف حد للبث', style: wt(13.5, color: t.text, w: FontWeight.w700)),
+              ),
+            ),
+            if (others.isEmpty)
+              Padding(padding: const EdgeInsets.all(18), child: Text('مفيش حد بيبث دلوقتي', style: wt(12, color: t.muted)))
+            else
+              for (final l in others)
+                ListTile(
+                  leading: const Wic(Ics.person, size: 18, color: Colors.grey),
+                  title: Text((l['name'] ?? '').toString(), style: wt(12.5, color: t.text)),
+                  subtitle: Text((l['title'] ?? '').toString(), style: wt(10.5, color: t.muted)),
+                  trailing: Text('دعوة', style: wt(11.5, color: t.green, w: FontWeight.w700)),
+                  onTap: () async {
+                    await Api.liveApprove(widget.hostId, (l['userId'] ?? '').toString(), 'video');
+                    if (ctx.mounted) Navigator.of(ctx).pop();
+                    await _tick();
+                  },
+                ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _endLive() async {
@@ -323,124 +463,250 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
   @override
   Widget build(BuildContext context) {
     final t = widget.tok;
+    final videos = members.where((m) => (m['role'] ?? '') == 'video').toList();
+    final audios = members.where((m) => (m['role'] ?? '') == 'audio').toList();
+    Map spotlight = {};
+    if (videos.isNotEmpty) {
+      spotlight = videos.firstWhere((m) => (m['userId'] ?? '') == widget.hostId, orElse: () => videos.first);
+    }
+    final side = [...videos.where((m) => m != spotlight), ...audios];
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
-              child: Row(
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: spotlight.isEmpty
+                ? Container(
+                    color: const Color(0xFF101614),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Wic(widget.isHost ? Ics.camera : Ics.play, size: 40, color: Colors.white24),
+                          const SizedBox(height: 10),
+                          Text(widget.isHost ? 'شغّل الكاميرا عشان تبان للناس' : 'الفيديو المباشر هنا', style: wt(12, color: Colors.white38)),
+                          if (!live) ...[
+                            const SizedBox(height: 8),
+                            Text('البث اتقفل', style: wt(12, color: const Color(0xFFFF8A8A))),
+                          ],
+                        ],
+                      ),
+                    ),
+                  )
+                : _videoFor(spotlight, big: true),
+          ),
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 6,
+            left: 10,
+            right: 10,
+            child: _topBar(t),
+          ),
+          if (side.isNotEmpty)
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 64,
+              right: 8,
+              child: Column(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: const Color(0xFFE53935), borderRadius: BorderRadius.circular(6)),
-                    child: Text('مباشر', style: wt(10.5, color: Colors.white, w: FontWeight.w700)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      widget.title.isEmpty ? 'بث مباشر' : widget.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: wt(13, color: Colors.white, w: FontWeight.w600),
-                    ),
-                  ),
-                  Wic(Ics.eye, size: 15, color: Colors.white70),
-                  const SizedBox(width: 4),
-                  Text('$viewers', style: wt(12, color: Colors.white70)),
-                  const SizedBox(width: 10),
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).maybePop(),
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), shape: BoxShape.circle),
-                      child: const Center(child: Wic(Ics.close, size: 15, color: Colors.white)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: _stage(t),
-              ),
-            ),
-            SizedBox(
-              height: 150,
-              child: ListView.builder(
-                reverse: true,
-                padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
-                itemCount: comments.length,
-                itemBuilder: (_, i) {
-                  final c = comments[comments.length - 1 - i];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: RichText(
-                      text: TextSpan(children: [
-                        TextSpan(text: '${c['name'] ?? ''}  ', style: wt(11.5, color: t.green, w: FontWeight.w700)),
-                        TextSpan(text: '${c['text'] ?? ''}', style: wt(11.5, color: Colors.white)),
-                      ]),
-                    ),
-                  );
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 40,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(20)),
-                      child: TextField(
-                        controller: _text,
-                        style: wt(12, color: Colors.white),
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => _send(),
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          hintText: 'اكتب تعليق…',
-                          hintStyle: wt(12, color: Colors.white38),
+                  for (final m in side.take(4))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: SizedBox(
+                        width: 78,
+                        height: 104,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(child: ClipRRect(borderRadius: BorderRadius.circular(12), child: _tile(m))),
+                            if (widget.isHost && (m['role'] ?? '') != 'viewer')
+                              Positioned(
+                                top: 2,
+                                left: 2,
+                                child: GestureDetector(
+                                  onTap: () => _removeGuest((m['userId'] ?? '').toString()),
+                                  child: Container(
+                                    width: 18,
+                                    height: 18,
+                                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(9)),
+                                    child: const Center(child: Wic(Ics.close, size: 10, color: Colors.white)),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: _send,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(color: t.green, shape: BoxShape.circle),
-                      child: const Center(child: Wic(Ics.share, size: 17, color: Colors.white)),
-                    ),
-                  ),
-                  if (widget.isHost) ...[
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: _endLive,
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        decoration: BoxDecoration(color: const Color(0xFFE53935), borderRadius: BorderRadius.circular(20)),
-                        child: Center(child: Text('إنهاء', style: wt(12, color: Colors.white, w: FontWeight.w700))),
-                      ),
-                    ),
-                  ],
                 ],
+              ),
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 120,
+                  child: ListView.builder(
+                    reverse: true,
+                    padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+                    itemCount: comments.length,
+                    itemBuilder: (_, i) {
+                      final c = comments[comments.length - 1 - i];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: RichText(
+                          text: TextSpan(children: [
+                            TextSpan(text: '${c['name'] ?? ''}  ', style: wt(11.5, color: t.green, w: FontWeight.w700)),
+                            TextSpan(text: '${c['text'] ?? ''}', style: wt(11.5, color: Colors.white)),
+                          ]),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                _controls(t),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(20)),
+                          child: TextField(
+                            controller: _text,
+                            style: wt(12, color: Colors.white),
+                            textInputAction: TextInputAction.send,
+                            onSubmitted: (_) => _send(),
+                            decoration: InputDecoration(
+                              border: InputBorder.none,
+                              hintText: 'اكتب تعليق…',
+                              hintStyle: wt(12, color: Colors.white38),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: _send,
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(color: t.green, shape: BoxShape.circle),
+                          child: const Center(child: Wic(Ics.share, size: 17, color: Colors.white)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _topBar(Tok t) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(color: const Color(0xFFE53935), borderRadius: BorderRadius.circular(6)),
+          child: Text('مباشر', style: wt(10.5, color: Colors.white, w: FontWeight.w700)),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            widget.title.isEmpty ? 'بث مباشر' : widget.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: wt(13, color: Colors.white, w: FontWeight.w600),
+          ),
+        ),
+        Wic(Ics.eye, size: 15, color: Colors.white70),
+        const SizedBox(width: 4),
+        Text('$viewers', style: wt(12, color: Colors.white70)),
+        const SizedBox(width: 10),
+        GestureDetector(
+          onTap: () => Navigator.of(context).maybePop(),
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), shape: BoxShape.circle),
+            child: const Center(child: Wic(Ics.close, size: 15, color: Colors.white)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _round(Ico ico, VoidCallback? onTap, {Color? bg, bool on = false}) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 40,
+        height: 40,
+        margin: const EdgeInsets.only(left: 8),
+        decoration: BoxDecoration(
+          color: bg ?? Colors.white.withValues(alpha: on ? 0.28 : 0.14),
+          shape: BoxShape.circle,
+        ),
+        child: Center(child: Wic(ico, size: 17, color: Colors.white)),
+      ),
+    );
+  }
+
+  Widget _controls(Tok t) {
+    if (widget.isHost) {
+      final my = members.firstWhere((m) => (m['userId'] ?? '') == widget.app.uid, orElse: () => const {});
+      final isVideo = (my['role'] ?? 'video') == 'video';
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          children: [
+            if (isVideo) _round(Ics.flip, _rtc?.switchCamera),
+            _round(_micOn ? Ics.audio : Ics.close, _toggleMic, bg: _micOn ? null : const Color(0xFFE53935)),
+            _round(isVideo ? Ics.camera : Ics.audio, _switchVideoMode),
+            _round(Ics.person, _openRequests, on: _requests > 0),
+            if (_requests > 0)
+              Text('$_requests', style: wt(11, color: Colors.white, w: FontWeight.w700)),
+            _round(Ics.plus, _invite),
+            GestureDetector(
+              onTap: _endLive,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                height: 40,
+                margin: const EdgeInsets.only(left: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(color: const Color(0xFFE53935), borderRadius: BorderRadius.circular(20)),
+                child: Center(child: Text('إنهاء', style: wt(12, color: Colors.white, w: FontWeight.w700))),
               ),
             ),
           ],
         ),
-      ),
-    );
+      );
+    }
+    if (myRole == 'viewer') {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          GestureDetector(
+            onTap: _wantsJoin ? null : _askJoin,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(color: _wantsJoin ? Colors.white24 : t.green, borderRadius: BorderRadius.circular(20)),
+              child: Text(_wantsJoin ? 'طلبك اتبعت' : 'طلب الانضمام', style: wt(11.5, color: Colors.white, w: FontWeight.w700)),
+            ),
+          ),
+        ],
+      );
+    }
+    return const SizedBox(height: 8);
   }
 }

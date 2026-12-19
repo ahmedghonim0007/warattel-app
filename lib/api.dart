@@ -206,6 +206,28 @@ class Api {
     return l is List ? l : <dynamic>[];
   }
 
+  static Future<Map<String, dynamic>> liveRequest(String userId, String hostId, String role) {
+    return _post('/api/live/request', {'userId': userId, 'hostId': hostId, 'role': role});
+  }
+
+  static Future<List<dynamic>> liveRequests(String hostId) async {
+    final d = await _get('/api/live/requests', {'hostId': hostId});
+    final l = d['requests'];
+    return l is List ? l : <dynamic>[];
+  }
+
+  static Future<Map<String, dynamic>> liveApprove(String hostId, String userId, String role) {
+    return _post('/api/live/approve', {'hostId': hostId, 'userId': userId, 'role': role});
+  }
+
+  static Future<Map<String, dynamic>> liveRemove(String hostId, String userId) {
+    return _post('/api/live/remove', {'hostId': hostId, 'userId': userId});
+  }
+
+  static Future<Map<String, dynamic>> liveMode(String hostId, String userId, String role) {
+    return _post('/api/live/mode', {'hostId': hostId, 'userId': userId, 'role': role});
+  }
+
   static Future<Map<String, dynamic>> liveJoin(String userId, String hostId) {
     return _post('/api/live/join', {'userId': userId, 'hostId': hostId});
   }

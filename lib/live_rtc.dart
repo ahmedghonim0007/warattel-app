@@ -112,6 +112,24 @@ class LiveRtc {
     } catch (_) {}
   }
 
+  Future<void> switchCamera() async {
+    final l = local;
+    if (l == null) return;
+    final tracks = l.getVideoTracks();
+    if (tracks.isEmpty) return;
+    try {
+      await Helper.switchCamera(tracks.first);
+    } catch (_) {}
+  }
+
+  void setMic(bool on) {
+    final l = local;
+    if (l == null) return;
+    for (final t in l.getAudioTracks()) {
+      t.enabled = on;
+    }
+  }
+
   Future<void> dispose() async {
     _poll?.cancel();
     for (final pc in peers.values) {
