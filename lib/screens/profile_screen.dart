@@ -88,6 +88,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       tok: widget.tok,
       name: (me['name'] ?? '').toString(),
       handle: (me['handle'] ?? '').toString(),
+      code: (me['code'] ?? '').toString(),
       bio: (me['bio'] ?? '').toString(),
       country: (me['country'] ?? '').toString(),
       avatar: (me['avatar'] ?? '').toString(),

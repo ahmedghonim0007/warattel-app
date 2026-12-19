@@ -189,6 +189,25 @@ class Api {
     }
   }
 
+  static Future<Map<String, dynamic>> reportProfile(String profileId, String userId, String reason, String note, {List<int>? photo}) async {
+    try {
+      final req = http.MultipartRequest('POST', _uri('/report'));
+      req.fields['userId'] = userId;
+      req.fields['profileId'] = profileId;
+      req.fields['reason'] = reason;
+      req.fields['note'] = note;
+      if (photo != null) {
+        req.files.add(http.MultipartFile.fromBytes('photo', photo, filename: 'report.jpg', contentType: MediaType('image', 'jpeg')));
+      }
+      final res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 90)));
+      return _decode(res);
+    } on ApiError {
+      rethrow;
+    } catch (_) {
+      throw ApiError('مفيش اتصال بالإنترنت');
+    }
+  }
+
   static Future<Map<String, dynamic>> action(String postId, String action, {String userId = '', String? text}) {
     return _post('/api/post/$postId/$action', {
       'userId': userId,

@@ -68,6 +68,112 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
     } catch (_) {}
   }
 
+  void _reportProfile(Map u) {
+    final tok = widget.tok;
+    const reasons = ['صورة الملف الشخصي', 'سب وقذف', 'فيديو فيه موسيقى', 'محتوى غير لائق', 'أخرى'];
+    final picked = <String>{};
+    final note = TextEditingController();
+    bool busy = false;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: tok.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('بلاغ عن الحساب', style: wt(14, color: tok.text, w: FontWeight.w600)),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final r in reasons)
+                        GestureDetector(
+                          onTap: () => setSheet(() {
+                            if (picked.contains(r)) {
+                              picked.remove(r);
+                            } else {
+                              picked.add(r);
+                            }
+                          }),
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: picked.contains(r) ? tok.green.withValues(alpha: 0.16) : tok.surface2,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: picked.contains(r) ? tok.green : tok.hair),
+                            ),
+                            child: Text(r, style: wt(11.5, color: picked.contains(r) ? tok.green : tok.text)),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: note,
+                    maxLines: 3,
+                    maxLength: 300,
+                    style: wt(12.5, color: tok.text),
+                    decoration: InputDecoration(
+                      hintText: 'اكتب تفاصيل البلاغ (اختياري)',
+                      hintStyle: wt(11.5, color: tok.dim),
+                      counterText: '',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: busy
+                        ? null
+                        : () async {
+                            if (picked.isEmpty) return;
+                            setSheet(() => busy = true);
+                            try {
+                              await Api.reportProfile(
+                                (u['id'] ?? '').toString(),
+                                widget.app.uid,
+                                picked.join(' · '),
+                                note.text.trim(),
+                              );
+                              if (ctx.mounted) {
+                                Navigator.of(ctx).pop();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('سيتم مراجعة بلاغك خلال 48 ساعة')),
+                                );
+                              }
+                            } catch (_) {
+                              if (ctx.mounted) setSheet(() => busy = false);
+                            }
+                          },
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 44,
+                      decoration: BoxDecoration(color: tok.green, borderRadius: BorderRadius.circular(12)),
+                      child: Center(
+                        child: busy
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : Text('إرسال البلاغ', style: wt(12.5, color: Colors.white, w: FontWeight.w600)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tok = widget.tok;
@@ -117,6 +223,8 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
         tok: tok,
         name: (u['name'] ?? '').toString(),
         handle: (u['handle'] ?? '').toString(),
+        code: (u['code'] ?? '').toString(),
+        onReportProfile: () => _reportProfile(u),
         bio: (u['bio'] ?? '').toString(),
         country: (u['country'] ?? '').toString(),
         avatar: (u['avatar'] ?? '').toString(),

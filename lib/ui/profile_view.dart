@@ -17,6 +17,7 @@ class ProfileView extends StatelessWidget {
   final String bio;
   final String country;
   final String role;
+  final String code;
   final String avatar;
   final num followers;
   final num following;
@@ -35,6 +36,7 @@ class ProfileView extends StatelessWidget {
   final VoidCallback? onSettings;
   final VoidCallback? onSaved;
   final ValueChanged<Map>? onPrivacy;
+  final VoidCallback? onReportProfile;
 
   const ProfileView({
     super.key,
@@ -45,6 +47,7 @@ class ProfileView extends StatelessWidget {
     required this.country,
     required this.posts,
     this.role = 'قارئ',
+    this.code = '',
     this.avatar = '',
     this.followers = 0,
     this.following = 0,
@@ -62,10 +65,12 @@ class ProfileView extends StatelessWidget {
     this.onSettings,
     this.onSaved,
     this.onPrivacy,
+    this.onReportProfile,
   });
 
   @override
   Widget build(BuildContext context) {
+    _ctx = context;
     return ColoredBox(
       color: tok.bg,
       child: Stack(
@@ -153,6 +158,10 @@ class ProfileView extends StatelessWidget {
             const SizedBox(width: 8),
           ],
           if (onSaved != null) _circle(Ics.bookmark, onSaved, iconSize: 19),
+          if (!isMe && onReportProfile != null) ...[
+            const SizedBox(width: 8),
+            _circle(Ics.dots, onReportProfile, iconSize: 18),
+          ],
         ],
       ),
     );
@@ -212,6 +221,8 @@ class ProfileView extends StatelessWidget {
     );
   }
 
+  static BuildContext? _ctx;
+
   Widget _header() {
     final chips = <Widget>[
       _chip(role.isEmpty ? 'قارئ' : role, on: true),
@@ -261,6 +272,26 @@ class ProfileView extends StatelessWidget {
               child: Text('@${handle.isEmpty ? 'warattel' : handle}', style: wt(12.5, color: tok.muted, h: 1.3)),
             ),
           ),
+          if (code.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            GestureDetector(
+              onTap: () async {
+                await Clipboard.setData(ClipboardData(text: code));
+                if (_ctx != null && _ctx!.mounted) {
+                  ScaffoldMessenger.of(_ctx!).showSnackBar(const SnackBar(content: Text('تم نسخ الآي دي')));
+                }
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('ID: $code', style: wt(10.5, color: tok.dim, h: 1.2).copyWith(letterSpacing: 0.3)),
+                  const SizedBox(width: 5),
+                  Wic(Ics.copy, size: 12, color: tok.dim),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           Row(children: chips.map((c) => Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: c)).toList()),
           if (bio.isNotEmpty) ...[
