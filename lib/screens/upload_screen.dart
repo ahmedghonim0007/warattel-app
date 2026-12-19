@@ -53,7 +53,7 @@ class _UploadScreenState extends State<UploadScreen> {
   String status = '';
   List<String> reasons = [];
   String progress = '';
-  double? uploadPct;
+  bool publishing = false;
 
   VideoPlayerController? _vc;
   final GlobalKey _boundKey = GlobalKey();
@@ -224,8 +224,7 @@ class _UploadScreenState extends State<UploadScreen> {
     if (videoPath == null) return;
     setState(() {
       error = null;
-      uploadPct = 0;
-      progress = 'جاري الرفع…';
+      publishing = true;
     });
     try {
       final res = await Api.upload(
@@ -241,28 +240,25 @@ class _UploadScreenState extends State<UploadScreen> {
         audioB64: '',
         rms: 0,
         skin: 0,
-        onProgress: (p) {
-          if (mounted) setState(() => uploadPct = p);
-        },
       );
       final p = res['post'];
       if (p is Map) {
         widget.app.pushPost(Map<String, dynamic>.from(p));
         if (mounted) {
-          setState(() => uploadPct = null);
+          setState(() => publishing = false);
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نشر الفيديو')));
           Navigator.of(context).pop(true);
         }
         return;
       }
       setState(() {
-        uploadPct = null;
+        publishing = false;
         error = (res['error'] ?? 'الرفع مكملش — جرب تاني').toString();
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        uploadPct = null;
+        publishing = false;
         error = e.toString();
       });
     }
@@ -381,7 +377,6 @@ class _UploadScreenState extends State<UploadScreen> {
             ),
           ),
         ),
-        if (uploadPct != null) _uploadBar(t),
         Expanded(
           child: ListView(
             padding: EdgeInsets.zero,
@@ -416,57 +411,31 @@ class _UploadScreenState extends State<UploadScreen> {
             ),
           ),
           child: GestureDetector(
-            onTap: _publish,
+            onTap: publishing ? null : _publish,
             behavior: HitTestBehavior.opaque,
             child: Container(
               height: 48,
               decoration: BoxDecoration(
-                color: t.green,
+                color: t.green.withValues(alpha: publishing ? 0.6 : 1),
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [BoxShadow(color: t.green.withValues(alpha: 0.22), blurRadius: 22, offset: const Offset(0, 8))],
               ),
               child: Center(
-                child: Text('نشر', style: wt(14, color: const Color(0xFF04150F), w: FontWeight.w600, h: 1.2)),
+                child: publishing
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF04150F))),
+                          const SizedBox(width: 10),
+                          Text('جاري النشر…', style: wt(14, color: const Color(0xFF04150F), w: FontWeight.w600, h: 1.2)),
+                        ],
+                      )
+                    : Text('نشر', style: wt(14, color: const Color(0xFF04150F), w: FontWeight.w600, h: 1.2)),
               ),
             ),
           ),
         ),
       ],
-    );
-  }
-
-  Widget _uploadBar(Tok t) {
-    final pct = ((uploadPct ?? 0) * 100).clamp(0, 100).round();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text('جاري الرفع', style: wt(11.5, color: t.text, w: FontWeight.w600, h: 1.2)),
-              const Spacer(),
-              Text('$pct%', style: wt(11.5, color: t.green, w: FontWeight.w600, h: 1.2)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: SizedBox(
-              height: 4,
-              child: Stack(
-                children: [
-                  Container(color: t.surface2),
-                  FractionallySizedBox(
-                    widthFactor: (uploadPct ?? 0).clamp(0.0, 1.0),
-                    child: Container(color: t.green),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 

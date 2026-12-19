@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
@@ -136,98 +135,39 @@ class Api {
     required double skin,
     void Function(double)? onProgress,
   }) async {
-    final fields = <String, String>{
-      'userId': userId,
-      'title': title,
-      'desc': desc,
-      'tags': tags,
-      'kind': kind,
-      'duration': durationSec.toString(),
-      'audioLabel': kind == 'adhan' ? 'أذان' : (kind == 'ibtihal' ? 'ابتهال' : 'تلاوة'),
-      'audio': audioB64,
-      'rms': rms.toStringAsFixed(5),
-      'skin': skin.toStringAsFixed(3),
-      'visibility': visibility,
-    };
-
-    const boundary = '----warattelFormBoundary7MA4YWxkTrZu0gW';
-    final head = StringBuffer();
-    fields.forEach((k, v) {
-      head.write('--$boundary\r\n');
-      head.write('Content-Disposition: form-data; name="$k"\r\n\r\n');
-      head.write('$v\r\n');
-    });
-
-    final files = <(String, String, String, List<int>)>[];
-    if (thumbBytes.isNotEmpty) files.add(('thumb', 'thumb.png', 'image/png', thumbBytes));
-
-    final video = File(videoPath);
-    final videoLen = await video.length();
-
-    var thumbLen = 0;
-    for (final f in files) {
-      thumbLen += f.$4.length;
+    final req = http.MultipartRequest('POST', Uri.parse(kBase + '/api/upload'));
+    req.fields['userId'] = userId;
+    req.fields['title'] = title;
+    req.fields['desc'] = desc;
+    req.fields['tags'] = tags;
+    req.fields['kind'] = kind;
+    req.fields['duration'] = durationSec.toString();
+    req.fields['audioLabel'] = kind == 'adhan' ? 'أذان' : (kind == 'ibtihal' ? 'ابتهال' : 'تلاوة');
+    req.fields['audio'] = audioB64;
+    req.fields['rms'] = rms.toStringAsFixed(5);
+    req.fields['skin'] = skin.toStringAsFixed(3);
+    req.fields['visibility'] = visibility;
+    req.files.add(await http.MultipartFile.fromPath(
+      'video',
+      videoPath,
+      contentType: MediaType('video', 'mp4'),
+    ));
+    if (thumbBytes.isNotEmpty) {
+      req.files.add(http.MultipartFile.fromBytes(
+        'thumb',
+        thumbBytes,
+        filename: 'thumb.png',
+        contentType: MediaType('image', 'png'),
+      ));
     }
-    // حجم جسم الريكوست كامل قبل ما نبعته (عشان نقدر نعرض نسبة حقيقية)
-    var total = utf8.encode(head.toString()).length;
-    total += ('--$boundary\r\nContent-Disposition: form-data; name="video"; filename="video.mp4"\r\nContent-Type: video/mp4\r\n\r\n').length;
-    total += videoLen + 2;
-    for (final f in files) {
-      total += ('--$boundary\r\nContent-Disposition: form-data; name="${f.$1}"; filename="${f.$2}"\r\nContent-Type: ${f.$3}\r\n\r\n').length;
-      total += f.$4.length + 2;
-    }
-    total += ('--$boundary--\r\n').length;
-
-    final client = http.Client();
     try {
-      final req = http.StreamedRequest('POST', Uri.parse(kBase + '/api/upload'));
-      req.headers['content-type'] = 'multipart/form-data; boundary=$boundary';
-      req.contentLength = total;
-
-      var sent = 0;
-      void report(int n) {
-        sent += n;
-        if (onProgress != null && total > 0) onProgress((sent / total).clamp(0.0, 1.0));
-      }
-
-      final headBytes = utf8.encode(head.toString());
-      req.sink.add(headBytes);
-      report(headBytes.length);
-
-      final videoHeader = utf8.encode('--$boundary\r\nContent-Disposition: form-data; name="video"; filename="video.mp4"\r\nContent-Type: video/mp4\r\n\r\n');
-      req.sink.add(videoHeader);
-      report(videoHeader.length);
-
-      await for (final chunk in video.openRead()) {
-        req.sink.add(chunk);
-        report(chunk.length);
-      }
-      req.sink.add([13, 10]);
-      report(2);
-
-      for (final f in files) {
-        final h = utf8.encode('--$boundary\r\nContent-Disposition: form-data; name="${f.$1}"; filename="${f.$2}"\r\nContent-Type: ${f.$3}\r\n\r\n');
-        req.sink.add(h);
-        report(h.length);
-        req.sink.add(f.$4);
-        report(f.$4.length);
-        req.sink.add([13, 10]);
-        report(2);
-      }
-      final tail = utf8.encode('--$boundary--\r\n');
-      req.sink.add(tail);
-      report(tail.length);
-      await req.sink.close();
-
-      final streamed = await client.send(req).timeout(const Duration(minutes: 5));
+      final streamed = await req.send().timeout(const Duration(minutes: 4));
       final r = await http.Response.fromStream(streamed);
       return _decode(r);
     } on ApiError {
       rethrow;
     } catch (_) {
       throw ApiError('الرفع فشل — اتأكد من الاتصال وجرب تاني');
-    } finally {
-      client.close();
     }
   }
 }
