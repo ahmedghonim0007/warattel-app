@@ -9,6 +9,7 @@ import '../ui/nav.dart';
 import '../ui/talents_screen.dart';
 import 'profile_screen.dart';
 import 'notifications_screen.dart';
+import 'pre_live_screen.dart';
 import 'search_screen.dart';
 import 'upload_screen.dart';
 
@@ -98,6 +99,12 @@ class _ShellState extends State<Shell> {
                 tok: tok,
                 onCamera: () => _openUpload(initial: 'camera'),
                 onGallery: () => _openUpload(initial: 'gallery'),
+                onLive: () {
+                  setState(() => addOpen = false);
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => PreLiveScreen(app: widget.app, tok: tok),
+                  ));
+                },
                 onClose: () => setState(() => addOpen = false),
               ),
             ),

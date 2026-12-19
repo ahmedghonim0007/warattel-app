@@ -9,12 +9,14 @@ import 'ic.dart';
 class AddSheet extends StatelessWidget {
   final Tok tok;
   final VoidCallback onCamera;
+  final VoidCallback? onLive;
   final VoidCallback onGallery;
   final VoidCallback onClose;
   const AddSheet({
     super.key,
     required this.tok,
     required this.onCamera,
+    this.onLive,
     required this.onGallery,
     required this.onClose,
   });
@@ -58,6 +60,10 @@ class AddSheet extends StatelessWidget {
           _row(Ics.camera, 'تصوير فيديو', onCamera),
           const SizedBox(height: 9),
           _row(Ics.gallery, 'رفع من المعرض', onGallery),
+          if (onLive != null) ...[
+            const SizedBox(height: 9),
+            _row(Ics.play, 'بث مباشر', onLive!),
+          ],
         ],
       ),
     );
