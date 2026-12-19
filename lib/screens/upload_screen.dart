@@ -1100,6 +1100,25 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
         _err = null;
       });
     } catch (_) {
+      // لو العدسة دي فشلت (أمامية غالباً) نجرّب التانية قبل ما نستسلم
+      final alt = _cameras.where((e) => e.lensDirection != lens.lensDirection).toList();
+      if (alt.isNotEmpty) {
+        try {
+          final c2 = CameraController(alt.first, ResolutionPreset.medium, enableAudio: true);
+          await c2.initialize();
+          if (!mounted) {
+            await c2.dispose();
+            return;
+          }
+          setState(() {
+            _c = c2;
+            _lens = alt.first;
+            _ready = true;
+            _err = null;
+          });
+          return;
+        } catch (_) {}
+      }
       if (mounted) setState(() => _err = 'مش قادر أشغّل الكاميرا — اتأكد من الأذونات');
     }
   }
@@ -1241,15 +1260,7 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
           if (CameraRecordScreen.debugPreview != null)
             CameraRecordScreen.debugPreview!
           else if (_ready && _c != null)
-            FittedBox(
-              fit: BoxFit.cover,
-              clipBehavior: Clip.hardEdge,
-              child: SizedBox(
-                width: (_c!.value.previewSize?.height ?? 9) == 0 ? 1 : (_c!.value.previewSize?.height ?? 9),
-                height: (_c!.value.previewSize?.width ?? 16) == 0 ? 1 : (_c!.value.previewSize?.width ?? 16),
-                child: CameraPreview(_c!),
-              ),
-            )
+            _preview()
           else
             const ColoredBox(color: Color(0xFF0B0F0D)),
           const DecoratedBox(
@@ -1399,6 +1410,31 @@ class _CameraRecordScreenState extends State<CameraRecordScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// معاينة الكاميرا: بتتقدّم على الشاشة صح، والكاميرا الأمامية بتتعرض معكوسة زي السيلفي.
+  Widget _preview() {
+    final c = _c;
+    if (c == null) return const ColoredBox(color: Color(0xFF0B0F0D));
+    final size = c.value.previewSize;
+    final w = (size == null || size.width <= 0) ? 720.0 : size.width;
+    final h = (size == null || size.height <= 0) ? 1280.0 : size.height;
+    final long = w > h ? w : h;
+    final short = w > h ? h : w;
+    final front = _lens?.lensDirection == CameraLensDirection.front;
+    Widget view = CameraPreview(c);
+    if (front) {
+      view = Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.identity()..scale(-1.0, 1.0, 1.0),
+        child: view,
+      );
+    }
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(width: short, height: long, child: view),
     );
   }
 
