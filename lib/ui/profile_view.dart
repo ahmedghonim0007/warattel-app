@@ -352,11 +352,8 @@ class _ProfileViewState extends State<ProfileView> {
               child: Container(
                 width: 100,
                 height: 100,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: tok.surface2,
-                  border: Border.all(color: tok.bg, width: 3),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 4))],
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: avatarUrl.isEmpty
