@@ -71,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final acc = await pickGoogleAccount();
       if (acc == null) {
-        if (mounted) setState(() => _error = 'ما اخترتش حساب جوجل');
+        if (mounted) setState(() => _error = lastGoogleError.isEmpty ? 'ما اخترتش حساب جوجل' : lastGoogleError);
         return;
       }
       await widget.app.signInWithGoogle(acc);
@@ -155,30 +155,19 @@ class _LoginScreenState extends State<LoginScreen> {
         Text('اكتشف أجمل التلاوات والابتهالات', textAlign: TextAlign.center, style: wt(11, color: t.muted, h: 1.7)),
         Text('واستمع بمواهب مميزة في عالم الدين', textAlign: TextAlign.center, style: wt(11, color: t.muted, h: 1.7)),
         const SizedBox(height: 26),
-        if (googleConfigured) ...[
-          _googleButton(t),
+        _googleButton(t),
+        if (_error != null) ...[
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: Container(height: 1, color: t.hair)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text('أو', style: wt(10.5, color: t.muted)),
-              ),
-              Expanded(child: Container(height: 1, color: t.hair)),
-            ],
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: t.danger.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: t.danger.withValues(alpha: 0.45)),
+            ),
+            child: Text(_error!, textAlign: TextAlign.center, style: wt(11.5, color: const Color(0xFFFF8A8A), h: 1.5)),
           ),
-          const SizedBox(height: 10),
         ],
-        WPrimaryButton(
-          label: 'ابدأ',
-          tok: t,
-          color: t.gold,
-          fg: const Color(0xFF141008),
-          height: 42,
-          size: 12.5,
-          onTap: () => setState(() => _stage = 1),
-        ),
         const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,

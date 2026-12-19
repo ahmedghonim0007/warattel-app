@@ -17,12 +17,29 @@ class GoogleAccountInfo {
 
 bool get googleConfigured => kGoogleWebClientId.isNotEmpty;
 
+/// آخر سبب فشل — بيتعرض للمستخدم بدل ما الزرار يبان كأنه مابيعملش حاجة.
+String lastGoogleError = '';
+
+bool _inited = false;
+
 /// يفتح نافذة اختيار حساب جوجل ويرجّع بيانات الحساب.
 Future<GoogleAccountInfo?> pickGoogleAccount() async {
-  if (!googleConfigured) return null;
+  lastGoogleError = '';
+  if (!googleConfigured) {
+    lastGoogleError = 'إعداد جوجل مش موجود في التطبيق';
+    return null;
+  }
+  final g = GoogleSignIn.instance;
+  if (!_inited) {
+    try {
+      await g.initialize(serverClientId: kGoogleWebClientId);
+    } catch (e) {
+      // التهيئة بتفشل لو كانت اتعملت قبل كده — بنكمّل عادي
+      debugPrint('google init: $e');
+    }
+    _inited = true;
+  }
   try {
-    final g = GoogleSignIn.instance;
-    await g.initialize(serverClientId: kGoogleWebClientId);
     final acc = await g.authenticate();
     return GoogleAccountInfo(
       id: acc.id,
@@ -30,7 +47,12 @@ Future<GoogleAccountInfo?> pickGoogleAccount() async {
       name: (acc.displayName ?? '').trim().isEmpty ? acc.email.split('@').first : acc.displayName!,
       photo: acc.photoUrl ?? '',
     );
+  } on GoogleSignInException catch (e) {
+    lastGoogleError = 'جوجل رجّع خطأ (${e.code.name})${(e.description ?? '').isEmpty ? '' : ': ${e.description}'}';
+    debugPrint('google sign-in failed: $e');
+    return null;
   } catch (e) {
+    lastGoogleError = 'تعذّر فتح نافذة جوجل: $e';
     debugPrint('google sign-in failed: $e');
     return null;
   }
