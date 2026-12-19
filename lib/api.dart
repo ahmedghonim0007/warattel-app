@@ -166,6 +166,14 @@ class Api {
     return _post('/api/message', {'from': from, 'to': to, 'text': text});
   }
 
+  static Future<Map<String, dynamic>> notifs(String userId) {
+    return _get('/api/notifs', {'userId': userId});
+  }
+
+  static Future<Map<String, dynamic>> notifsSeen(String userId, {List<String> ids = const [], bool all = false}) {
+    return _post('/api/notifs/seen', {'userId': userId, 'ids': ids, 'all': all});
+  }
+
   static Future<Map<String, dynamic>> inbox(String userId) {
     return _get('/api/inbox', {'userId': userId});
   }

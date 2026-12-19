@@ -28,10 +28,10 @@ class NotifItem {
   });
 
   String get action => switch (kind) {
-        NotifKind.like => 'أعجب بفيديوك',
-        NotifKind.comment => 'علّق على فيديوك',
-        NotifKind.save => 'حفظ فيديوك',
-        NotifKind.follow => 'متابع جديد',
+        NotifKind.like => 'أعجب بالفيديو الخاص بك',
+        NotifKind.comment => 'علّق على الفيديو الخاص بك',
+        NotifKind.save => 'قام بحفظ الفيديو الخاص بك',
+        NotifKind.follow => 'تابعك',
       };
 }
 
@@ -46,6 +46,8 @@ class NotificationsView extends StatelessWidget {
   final int unreadMessages;
   final void Function(Map chat)? onOpenChat;
   final VoidCallback? onOpenInbox;
+  final VoidCallback? onMarkAll;
+  final int notifUnread;
   final void Function(NotifItem)? onOpen;
   final void Function(NotifItem)? onFollowBack;
   const NotificationsView({
@@ -56,6 +58,8 @@ class NotificationsView extends StatelessWidget {
     this.unreadMessages = 0,
     this.onOpenChat,
     this.onOpenInbox,
+    this.onMarkAll,
+    this.notifUnread = 0,
     this.loading = false,
     this.error,
     this.onRetry,
@@ -77,6 +81,16 @@ class NotificationsView extends StatelessWidget {
               children: [
                 Text('الإشعارات', style: wt(17, color: tok.text, w: FontWeight.w600, h: 1.2)),
                 const Spacer(),
+                if (onMarkAll != null && items.isNotEmpty)
+                  GestureDetector(
+                    onTap: onMarkAll,
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 10),
+                      child: Text('الكل', style: wt(12, color: tok.green, w: FontWeight.w600)),
+                    ),
+                  ),
+                const SizedBox(width: 10),
                 GestureDetector(
                   onTap: onOpenInbox,
                   behavior: HitTestBehavior.opaque,

@@ -33,89 +33,60 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     load();
   }
 
+  final Map<NotifItem, List<String>> _ids = {};
+
   Future<void> load() async {
     if (!mounted) return;
     setState(() {
       loading = true;
       error = null;
     });
-    // رسائل واردة
     try {
-      final d = await Api.inbox(widget.app.uid);
-      final list = d['chats'] is List ? d['chats'] as List : const [];
-      chats = list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-      unreadMessages = (d['unread'] is num) ? (d['unread'] as num).toInt() : 0;
-      widget.app.setUnread(unreadMessages);
-    } catch (_) {}
-
-    final handle = widget.app.handle;
-    final out = <NotifItem>[];
-    try {
-      // متابعين جدد
-      if (handle.isNotEmpty) {
-        try {
-          final d = await Api.followers(handle, viewerId: widget.app.uid);
-          final users = d['users'] is List ? d['users'] as List : (d['followers'] is List ? d['followers'] as List : const []);
-          for (final u in users) {
-            if (u is! Map) continue;
-            out.add(NotifItem(
-              kind: NotifKind.follow,
-              name: (u['name'] ?? '').toString(),
-              handle: (u['handle'] ?? '').toString(),
-              avatar: (u['avatar'] ?? '').toString(),
-            ));
-          }
-        } catch (_) {}
-
-        // إعجابات
-        try {
-          final d = await Api.likers(handle);
-          final users = d['users'] is List ? d['users'] as List : const [];
-          for (final u in users) {
-            if (u is! Map) continue;
-            final pid = (u['post'] ?? u['postId'] ?? '').toString();
-            Map<String, dynamic>? post;
-            for (final p in widget.app.myPosts) {
-              if (p is Map && pid.isNotEmpty && p['id'].toString() == pid) {
-                post = Map<String, dynamic>.from(p);
-              }
-            }
-            out.add(NotifItem(
-              kind: NotifKind.like,
-              name: (u['name'] ?? '').toString(),
-              handle: (u['handle'] ?? '').toString(),
-              avatar: (u['avatar'] ?? '').toString(),
-              thumb: (post?['thumb'] ?? '').toString(),
-              post: post,
-              at: (u['at'] is num) ? (u['at'] as num).toInt() : 0,
-            ));
-          }
-        } catch (_) {}
+      final d = await Api.notifs(widget.app.uid);
+      final raw = d['items'] is List ? d['items'] as List : const [];
+      final rows = raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      final out = <NotifItem>[];
+      _ids.clear();
+      // تجميع اللي عملوا نفس الحاجة على نفس الفيديو
+      final groups = <String, List<Map>>{};
+      final order = <String>[];
+      for (final r in rows) {
+        final key = '${r['kind']}|${r['postId']}';
+        if (!groups.containsKey(key)) {
+          groups[key] = [];
+          order.add(key);
+        }
+        groups[key]!.add(r);
       }
-
-      // تعليقات على مقاطعي
-      final posts = widget.app.myPosts.whereType<Map>().take(12).toList();
-      for (final p in posts) {
-        try {
-          final list = await widget.app.comments(p);
-          for (final c in list) {
-            if (c is! Map) continue;
-            final a = (c['author'] is Map) ? c['author'] as Map : const {};
-            out.add(NotifItem(
-              kind: NotifKind.comment,
-              name: (a['name'] ?? '').toString(),
-              handle: (a['handle'] ?? '').toString(),
-              avatar: (a['avatar'] ?? '').toString(),
-              text: (c['text'] ?? '').toString(),
-              thumb: (p['thumb'] ?? '').toString(),
-              post: Map<String, dynamic>.from(p),
-              at: (c['at'] is num) ? (c['at'] as num).toInt() : 0,
-            ));
-          }
-        } catch (_) {}
+      for (final key in order) {
+        final g = groups[key]!;
+        final first = g.first;
+        final kind = (first['kind'] ?? '').toString();
+        final name = (first['name'] ?? '').toString().isEmpty ? 'موهبة' : (first['name'] ?? '').toString();
+        final extra = g.length > 1 ? ' و${g.length - 1} ${g.length - 1 == 1 ? 'آخر' : 'آخرين'}' : '';
+        Map<String, dynamic>? post;
+        final pid = (first['postId'] ?? '').toString();
+        for (final p in widget.app.myPosts) {
+          if (p is Map && pid.isNotEmpty && p['id'].toString() == pid) post = Map<String, dynamic>.from(p);
+        }
+        final item = NotifItem(
+          kind: switch (kind) {
+            'like' => NotifKind.like,
+            'comment' => NotifKind.comment,
+            'save' => NotifKind.save,
+            _ => NotifKind.follow,
+          },
+          name: '$name$extra',
+          handle: (first['handle'] ?? '').toString(),
+          avatar: (first['picture'] ?? '').toString(),
+          text: (first['text'] ?? '').toString(),
+          thumb: (first['thumb'] ?? first['postThumb'] ?? '').toString(),
+          post: post,
+          at: (first['at'] is num) ? (first['at'] as num).toInt() : 0,
+        );
+        _ids[item] = g.map((e) => (e['id'] ?? '').toString()).where((e) => e.isNotEmpty).toList();
+        out.add(item);
       }
-
-      out.sort((a, b) => b.at.compareTo(a.at));
       if (!mounted) return;
       setState(() {
         items = out;
@@ -130,7 +101,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  Future<void> _markSeen(NotifItem n) async {
+    final ids = _ids[n] ?? const <String>[];
+    if (ids.isEmpty) return;
+    try {
+      await Api.notifsSeen(widget.app.uid, ids: ids);
+    } catch (_) {}
+  }
+
+  Future<void> _markAll() async {
+    try {
+      await Api.notifsSeen(widget.app.uid, all: true);
+      await load();
+    } catch (_) {}
+  }
+
   void _open(NotifItem n) {
+    _markSeen(n);
     if (n.kind == NotifKind.follow) {
       Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => PeopleListPage(
@@ -191,6 +178,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       chats: chats,
       unreadMessages: unreadMessages,
       onOpenChat: _openChat,
+      onMarkAll: _markAll,
       onOpenInbox: () => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => MessagesListScreen(app: widget.app, tok: widget.tok),
       )).then((_) => load()),
