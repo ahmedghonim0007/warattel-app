@@ -170,14 +170,6 @@ class Api {
     return _post('/api/message', {'from': from, 'to': to, 'text': text});
   }
 
-  static Future<Map<String, dynamic>> wallet(String userId) {
-    return _get('/api/wallet', {'userId': userId});
-  }
-
-  static Future<Map<String, dynamic>> redeemCode(String userId, String code) {
-    return _post('/api/store/redeem', {'userId': userId, 'code': code});
-  }
-
   static Future<Map<String, dynamic>> notifs(String userId) {
     return _get('/api/notifs', {'userId': userId});
   }
