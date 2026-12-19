@@ -53,6 +53,7 @@ class _UploadScreenState extends State<UploadScreen> {
   String status = '';
   List<String> reasons = [];
   String progress = '';
+  double? uploadPct;
 
   VideoPlayerController? _vc;
   final GlobalKey _boundKey = GlobalKey();
@@ -237,7 +238,7 @@ class _UploadScreenState extends State<UploadScreen> {
         finalKind = 'tilawa';
       }
     }
-    setState(() => progress = 'جاري فحص الفيديو…');
+    setState(() => progress = 'جاري رفع الفيديو…');
     try {
       final res = await Api.upload(
         userId: widget.app.uid,
@@ -252,6 +253,9 @@ class _UploadScreenState extends State<UploadScreen> {
         audioB64: (audio['b64'] ?? '').toString(),
         rms: (audio['rms'] as num?)?.toDouble() ?? 0,
         skin: skin,
+        onProgress: (p) {
+          if (mounted) setState(() => uploadPct = p);
+        },
       );
       final st = (res['status'] ?? 'approved').toString();
       final rs = res['reasons'];
@@ -263,10 +267,17 @@ class _UploadScreenState extends State<UploadScreen> {
       final p = res['post'];
       if (st == 'approved' && p is Map) {
         widget.app.pushPost(Map<String, dynamic>.from(p));
+        if (mounted) {
+          setState(() => uploadPct = null);
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نشر الفيديو')));
+          Navigator.of(context).pop(true);
+        }
+        return;
       }
     } catch (e) {
       setState(() {
         step = 'meta';
+        uploadPct = null;
         error = e.toString();
       });
     }
@@ -388,6 +399,7 @@ class _UploadScreenState extends State<UploadScreen> {
             ),
           ),
         ),
+        if (uploadPct != null) _uploadBar(t),
         Expanded(
           child: ListView(
             padding: EdgeInsets.zero,
@@ -438,6 +450,41 @@ class _UploadScreenState extends State<UploadScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _uploadBar(Tok t) {
+    final pct = ((uploadPct ?? 0) * 100).clamp(0, 100).round();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('جاري الرفع', style: wt(11.5, color: t.text, w: FontWeight.w600, h: 1.2)),
+              const Spacer(),
+              Text('$pct%', style: wt(11.5, color: t.green, w: FontWeight.w600, h: 1.2)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: SizedBox(
+              height: 4,
+              child: Stack(
+                children: [
+                  Container(color: t.surface2),
+                  FractionallySizedBox(
+                    widthFactor: (uploadPct ?? 0).clamp(0.0, 1.0),
+                    child: Container(color: t.green),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
