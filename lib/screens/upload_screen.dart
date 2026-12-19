@@ -223,49 +223,30 @@ class _UploadScreenState extends State<UploadScreen> {
   Future<void> _publish() async {
     if (videoPath == null) return;
     setState(() {
-      step = 'checking';
-      progress = 'بنجهّز الصوت للفحص…';
+      error = null;
+      uploadPct = 0;
+      progress = 'جاري الرفع…';
     });
-    final audio = await extractAudio(videoPath!);
-    var finalKind = kind;
-    if (kind == 'other') {
-      setState(() => progress = 'بنحدد نوع المقطع…');
-      try {
-        final c = await Api.classify((audio['b64'] ?? '').toString());
-        final k = (c['kind'] ?? '').toString();
-        if (k.isNotEmpty) finalKind = k;
-      } catch (_) {
-        finalKind = 'tilawa';
-      }
-    }
-    setState(() => progress = 'جاري رفع الفيديو…');
     try {
       final res = await Api.upload(
         userId: widget.app.uid,
         videoPath: videoPath!,
-        title: _captionTitle(finalKind),
+        title: _captionTitle(kind),
         desc: _cleanDesc,
         tags: _parsedTags.join(' '),
-        kind: finalKind,
+        kind: kind,
         durationSec: durationSec,
         thumbBytes: coverOverride ?? thumb,
         visibility: visibility,
-        audioB64: (audio['b64'] ?? '').toString(),
-        rms: (audio['rms'] as num?)?.toDouble() ?? 0,
-        skin: skin,
+        audioB64: '',
+        rms: 0,
+        skin: 0,
         onProgress: (p) {
           if (mounted) setState(() => uploadPct = p);
         },
       );
-      final st = (res['status'] ?? 'approved').toString();
-      final rs = res['reasons'];
-      setState(() {
-        status = st;
-        reasons = rs is List ? rs.map((e) => e.toString()).toList() : [];
-        step = 'result';
-      });
       final p = res['post'];
-      if (st == 'approved' && p is Map) {
+      if (p is Map) {
         widget.app.pushPost(Map<String, dynamic>.from(p));
         if (mounted) {
           setState(() => uploadPct = null);
@@ -274,9 +255,13 @@ class _UploadScreenState extends State<UploadScreen> {
         }
         return;
       }
-    } catch (e) {
       setState(() {
-        step = 'meta';
+        uploadPct = null;
+        error = (res['error'] ?? 'الرفع مكملش — جرب تاني').toString();
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
         uploadPct = null;
         error = e.toString();
       });
@@ -290,12 +275,9 @@ class _UploadScreenState extends State<UploadScreen> {
       backgroundColor: t.bg,
       body: SafeArea(
         bottom: false,
-        child: switch (step) {
-          'meta' => _meta(t),
-          'checking' => Column(children: [_topBar(t, 'فحص الفيديو'), Expanded(child: _checking(t))]),
-          'result' => Column(children: [_topBar(t, 'نتيجة الفحص'), Expanded(child: _result(t))]),
-          _ => Column(children: [_topBar(t, 'ارفع فيديو'), Expanded(child: _pick(t))]),
-        },
+        child: step == 'meta'
+            ? _meta(t)
+            : Column(children: [_topBar(t, 'ارفع فيديو'), Expanded(child: _pick(t))]),
       ),
     );
   }
