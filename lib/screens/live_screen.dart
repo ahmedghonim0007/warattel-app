@@ -49,6 +49,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
   bool _micOn = true;
   int _requests = 0;
   bool _wantsJoin = false;
+  bool _speakerOn = true;
   int viewers = 0;
   bool live = true;
   Timer? _poll;
@@ -128,6 +129,11 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
       };
       await _rtc!.start();
       if (mounted) setState(() {});
+    }
+    final me = members.firstWhere((m) => (m['userId'] ?? '') == widget.app.uid, orElse: () => const {});
+    if (me['muted'] == true && _micOn) {
+      _micOn = false;
+      _rtc?.setMic(false);
     }
     for (final m in members) {
       final id = (m['userId'] ?? '').toString();
@@ -231,6 +237,15 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _toggleGuestMute(Map m) async {
+    final id = (m['userId'] ?? '').toString();
+    if (id.isEmpty) return;
+    try {
+      await Api.liveMute(widget.hostId, id, !(m['muted'] == true));
+      await _tick();
+    } catch (_) {}
   }
 
   Future<void> _removeGuest(String userId) async {
@@ -530,6 +545,23 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
                                   ),
                                 ),
                               ),
+                            if (widget.isHost && (m['role'] ?? '') != 'viewer')
+                              Positioned(
+                                top: 2,
+                                right: 2,
+                                child: GestureDetector(
+                                  onTap: () => _toggleGuestMute(m),
+                                  child: Container(
+                                    width: 20,
+                                    height: 20,
+                                    decoration: BoxDecoration(
+                                      color: (m['muted'] == true) ? const Color(0xFFE53935) : Colors.black54,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Center(child: Wic((m['muted'] == true) ? Ics.close : Ics.audio, size: 11, color: Colors.white)),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -625,6 +657,18 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
             style: wt(13, color: Colors.white, w: FontWeight.w600),
           ),
         ),
+        GestureDetector(
+          onTap: () {
+            setState(() => _speakerOn = !_speakerOn);
+            _rtc?.setRemoteAudio(_speakerOn);
+          },
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 6, right: 2),
+            child: Wic(_speakerOn ? Ics.audio : Ics.close, size: 16, color: _speakerOn ? Colors.white70 : const Color(0xFFFF8A8A)),
+          ),
+        ),
+        const SizedBox(width: 6),
         Wic(Ics.eye, size: 15, color: Colors.white70),
         const SizedBox(width: 4),
         Text('$viewers', style: wt(12, color: Colors.white70)),
@@ -670,7 +714,26 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
         child: Row(
           children: [
             if (isVideo) _round(Ics.flip, _rtc?.switchCamera),
-            _round(_micOn ? Ics.audio : Ics.close, _toggleMic, bg: _micOn ? null : const Color(0xFFE53935)),
+            GestureDetector(
+              onTap: _toggleMic,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                height: 40,
+                margin: const EdgeInsets.only(left: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: _micOn ? Colors.white.withValues(alpha: 0.14) : const Color(0xFFE53935),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  children: [
+                    Wic(_micOn ? Ics.audio : Ics.close, size: 15, color: Colors.white),
+                    const SizedBox(width: 6),
+                    Text(_micOn ? 'الميك شغال' : 'الميك مقفول', style: wt(11, color: Colors.white, w: FontWeight.w600)),
+                  ],
+                ),
+              ),
+            ),
             _round(isVideo ? Ics.camera : Ics.audio, _switchVideoMode),
             _round(Ics.person, _openRequests, on: _requests > 0),
             if (_requests > 0)

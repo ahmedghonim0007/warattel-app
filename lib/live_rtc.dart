@@ -130,6 +130,14 @@ class LiveRtc {
     }
   }
 
+  void setRemoteAudio(bool on) {
+    for (final stream in remote.values) {
+      for (final t in stream.getAudioTracks()) {
+        t.enabled = on;
+      }
+    }
+  }
+
   Future<void> dispose() async {
     _poll?.cancel();
     for (final pc in peers.values) {

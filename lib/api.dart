@@ -224,6 +224,10 @@ class Api {
     return _post('/api/live/remove', {'hostId': hostId, 'userId': userId});
   }
 
+  static Future<Map<String, dynamic>> liveMute(String hostId, String userId, bool muted) {
+    return _post('/api/live/mute', {'hostId': hostId, 'userId': userId, 'muted': muted});
+  }
+
   static Future<Map<String, dynamic>> liveMode(String hostId, String userId, String role) {
     return _post('/api/live/mode', {'hostId': hostId, 'userId': userId, 'role': role});
   }
