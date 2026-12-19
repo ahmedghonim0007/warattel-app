@@ -98,13 +98,14 @@ class _CommentsSheetState extends State<CommentsSheet> {
     final tok = widget.tok;
     final items = _items;
     final inset = MediaQuery.of(context).viewInsets.bottom;
-    final up = inset > 0;
+    // بتفتح على نص الشاشة دايماً، والكيبورد لما يفتح الشيت بيرتفع معاه
+    const startSize = 0.52;
     return Padding(
       padding: EdgeInsets.only(bottom: inset),
       child: DraggableScrollableSheet(
-        initialChildSize: up ? 0.82 : 0.55,
-        minChildSize: 0.42,
-        maxChildSize: up ? 0.95 : 0.92,
+        initialChildSize: startSize,
+        minChildSize: 0.45,
+        maxChildSize: 0.92,
         expand: false,
         builder: (ctx, controller) => Container(
           decoration: BoxDecoration(

@@ -619,7 +619,14 @@ class _ReelCardState extends State<ReelCard> with RouteAware {
               Center(
                 child: AspectRatio(
                   aspectRatio: _c!.value.size.width / _c!.value.size.height,
-                  child: VideoPlayer(_c!),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      VideoPlayer(_c!),
+                      if (_isLandscape)
+                        Positioned(bottom: 6, left: 0, right: 0, child: Center(child: _fullscreenPill())),
+                    ],
+                  ),
                 ),
               )
             else if (_thumb.isNotEmpty)
@@ -684,39 +691,6 @@ class _ReelCardState extends State<ReelCard> with RouteAware {
             _caption(title, desc, tags, name, handle, kind),
             _rail(post, name, handle),
 
-            if (_isLandscape)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 26,
-                child: Center(
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => FullscreenClip(
-                        videoUrl: (widget.post['video'] ?? '').toString(),
-                        startAt: _pos,
-                      ),
-                    )),
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.62),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.fullscreen, size: 15, color: Colors.white),
-                          const SizedBox(width: 6),
-                          Text('شاشة كاملة', style: wt(12, color: Colors.white, w: FontWeight.w500, h: 1.2)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             // شريط التقدّم فوق الشريط السفلي
             Positioned(
               left: 0,
@@ -934,6 +908,34 @@ class _ReelCardState extends State<ReelCard> with RouteAware {
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => Center(
         child: Text(firstLetter((_author['name'] ?? '').toString()), style: wt(15, color: Colors.white, w: FontWeight.w600)),
+      ),
+    );
+  }
+
+  Widget _fullscreenPill() {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => FullscreenClip(
+          videoUrl: (widget.post['video'] ?? '').toString(),
+          startAt: _pos,
+        ),
+      )),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.62),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.fullscreen, size: 15, color: Colors.white),
+            const SizedBox(width: 6),
+            Text('شاشة كاملة', style: wt(12, color: Colors.white, w: FontWeight.w500, h: 1.2)),
+          ],
+        ),
       ),
     );
   }
