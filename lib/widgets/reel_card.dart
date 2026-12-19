@@ -2,15 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 
 import '../api.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 import '../util.dart';
-import '../ui/post_viewer.dart';
 import '../screens/comments_page.dart';
 import '../screens/person_page.dart';
+import '../ui/fullscreen_clip.dart';
 import '../ui/ic.dart';
 
 String firstLetter(String s) => s.trim().isEmpty ? 'و' : String.fromCharCode(s.trim().runes.first);
@@ -116,13 +117,42 @@ class _ReelCardState extends State<ReelCard> {
   Future<void> _share(Map post) async {
     final v = (post['video'] ?? '').toString();
     final url = v.isEmpty ? kBase : (v.startsWith('http') ? v : kBase + v);
-    await Clipboard.setData(ClipboardData(text: url));
+    final name = (_author['name'] ?? '').toString().trim();
+    final text = '$url\n${name.isEmpty ? 'ورتّل' : name} على ورتّل';
     try {
       await widget.app.share(post);
     } catch (_) {}
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نسخ رابط الفيديو')));
+    try {
+      await SharePlus.instance.share(ShareParams(text: text, subject: 'ورتّل'));
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: url));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نسخ رابط الفيديو')));
+      }
     }
+  }
+
+  Future<void> _toggleSave(Map post) async {
+    final wasSaved = post['saved'] == true;
+    try {
+      await widget.app.toggleSave(post);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text(wasSaved ? 'تم إلغاء الحفظ' : 'تم الحفظ في المحفوظات'),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('مش قادر أحفظ دلوقتي، جرّب تاني')));
+    }
+  }
+
+  bool get _isMine {
+    final me = widget.app.uid;
+    final authorId = (_author['id'] ?? '').toString();
+    return me.isNotEmpty && authorId.isNotEmpty && me == authorId;
   }
 
   void _more(Map post) {
@@ -265,7 +295,10 @@ class _ReelCardState extends State<ReelCard> {
                 child: Center(
                   child: GestureDetector(
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => PostViewer(app: widget.app, post: widget.post, tok: widget.tok),
+                      builder: (_) => FullscreenClip(
+                        videoUrl: (widget.post['video'] ?? '').toString(),
+                        startAt: _pos,
+                      ),
                     )),
                     behavior: HitTestBehavior.opaque,
                     child: Container(
@@ -424,7 +457,7 @@ class _ReelCardState extends State<ReelCard> {
                   clipBehavior: Clip.antiAlias,
                   child: _avatar(),
                 )),
-                if (!_followed)
+                if (!_followed && !_isMine)
                 Positioned(
                   bottom: -6,
                   left: 11.5,
@@ -457,10 +490,10 @@ class _ReelCardState extends State<ReelCard> {
           _act(Ics.comment, arShort((post['comments'] ?? 0) as num), Colors.white, () => _openComments(post), shadow),
           const SizedBox(height: 17),
           _act(
-            Ics.bookmark,
+            saved ? Ics.bookmarkFill : Ics.bookmark,
             arShort((post['saves'] ?? post['savedCount'] ?? 0) as num),
             saved ? widget.tok.green : Colors.white,
-            () => widget.app.toggleSave(post),
+            () => _toggleSave(post),
             shadow,
           ),
           const SizedBox(height: 17),
@@ -503,9 +536,9 @@ class _ReelCardState extends State<ReelCard> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Wic(ico, size: 28, color: color),
+          Wic(ico, size: 31, color: color),
           const SizedBox(height: 5),
-          Text(count, style: wt(10.5, color: Colors.white, w: FontWeight.w600, h: 1.1).copyWith(shadows: shadow)),
+          Text(count, style: wt(11, color: Colors.white, w: FontWeight.w600, h: 1.1).copyWith(shadows: shadow)),
         ],
       ),
     );

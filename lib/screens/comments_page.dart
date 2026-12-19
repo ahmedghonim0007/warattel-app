@@ -85,10 +85,14 @@ class _CommentsSheetState extends State<CommentsSheet> {
   Widget build(BuildContext context) {
     final tok = widget.tok;
     final items = _items;
-    return DraggableScrollableSheet(
-      initialChildSize: 0.55,
+    final inset = MediaQuery.of(context).viewInsets.bottom;
+    final up = inset > 0;
+    return Padding(
+      padding: EdgeInsets.only(bottom: inset),
+      child: DraggableScrollableSheet(
+      initialChildSize: up ? 0.82 : 0.55,
       minChildSize: 0.42,
-      maxChildSize: 0.92,
+      maxChildSize: up ? 0.95 : 0.92,
       expand: false,
       builder: (ctx, controller) => Container(
         decoration: BoxDecoration(
@@ -131,6 +135,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
             _input(tok),
           ],
         ),
+      ),
       ),
     );
   }
@@ -209,7 +214,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
   Widget _input(Tok tok) {
     return Container(
-      padding: EdgeInsets.fromLTRB(12, 8, 12, 10 + MediaQuery.of(context).viewInsets.bottom),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
       decoration: BoxDecoration(color: tok.bg, border: Border(top: BorderSide(color: tok.hair))),
       child: Row(
         children: [

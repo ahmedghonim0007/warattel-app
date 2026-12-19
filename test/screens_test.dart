@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:warattel/api.dart';
 import 'package:warattel/design/tokens.dart';
 import 'package:warattel/screens/comments_page.dart';
+import 'package:warattel/screens/edit_profile_screen.dart';
 import 'package:warattel/screens/more_screens.dart';
 import 'package:warattel/screens/shell.dart';
 import 'package:warattel/screens/upload_screen.dart';
@@ -343,6 +344,12 @@ void main() {
       dpr: 2,
     );
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/13-landscape-reel.png'));
+  });
+
+  testWidgets('14 edit profile', (tester) async {
+    final app = _app();
+    await _pump(tester, EditProfileScreen(app: app), size: const Size(1080, 2100), dpr: 2);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/14-edit-profile.png'));
   });
 
   testWidgets('06 bar', (tester) async {

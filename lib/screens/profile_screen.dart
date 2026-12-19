@@ -5,6 +5,7 @@ import '../store.dart';
 import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
 import 'more_screens.dart';
+import 'edit_profile_screen.dart';
 import 'saved_screen.dart';
 import 'people_list_page.dart';
 
@@ -53,12 +54,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       likes: (me['totalLikes'] ?? 0) as num,
       posts: widget.app.myPosts,
       isMe: true,
-      onEdit: _openSettings,
+      onEdit: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => EditProfileScreen(app: widget.app, tok: widget.tok),
+          )),
       onSettings: _openSettings,
       onSaved: () => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => Scaffold(backgroundColor: widget.tok.bg, body: SavedScreen(app: widget.app)),
       )),
-      onBack: _openSettings,
+      onBack: null,
       tab: tab,
       onTab: (k) => setState(() => tab = k),
       onStat: (kind) {

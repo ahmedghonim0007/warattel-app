@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
 import 'design/tokens.dart';
+import 'google_auth.dart';
 
 class AppState extends ChangeNotifier {
   Map<String, dynamic>? me;
@@ -104,18 +105,52 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> updateProfile({String? name, String? bio, String? country}) async {
+  Future<void> updateProfile({String? name, String? bio, String? country, String? handle, String? picture}) async {
     if (me == null) return;
-    final res = await Api.createUser(id: uid, name: name, bio: bio, country: country);
-    final u = res['user'];
+    final res = await Api.updateUser(id: uid, name: name, bio: bio, country: country, handle: handle, picture: picture);
+    final u = res['user'] ?? res['me'];
     if (u is Map) {
       me = Map<String, dynamic>.from(u);
       _sp ??= await SharedPreferences.getInstance();
+      await _sp!.setString('uid', uid);
+      await _sp!.setString('handle', (me!['handle'] ?? '').toString());
       if (name != null) await _sp!.setString('name', name);
       if (bio != null) await _sp!.setString('bio', bio);
       if (country != null) await _sp!.setString('country', country);
       notifyListeners();
+      refreshProfile();
     }
+  }
+
+  /// دخول بحساب جوجل — الهوية ثابتة من جوجل نفسها، فالحساب بيفضل بعد إعادة التثبيت.
+  Future<void> signInWithGoogle(GoogleAccountInfo info) async {
+    Map<String, dynamic>? found;
+    try {
+      final r = await Api.userByGoogle(info.id);
+      final u = r['user'];
+      if (u is Map) found = Map<String, dynamic>.from(u);
+    } catch (_) {}
+
+    Map<String, dynamic>? user = found;
+    if (user == null) {
+      // لو فيه حساب قديم على نفس الجهاز، نربطه بجوجل بدل ما نعمل حساب جديد
+      final localId = _sp?.getString('uid');
+      final id = (localId != null && localId.isNotEmpty) ? localId : 'g_' + info.id;
+      final res = await Api.updateUser(id: id, name: info.name, picture: info.photo, googleSub: info.id);
+      final u = res['user'] ?? res['me'];
+      if (u is Map) user = Map<String, dynamic>.from(u);
+    }
+    if (user == null) throw ApiError('تعذّر الدخول بجوجل');
+    me = user;
+    _sp ??= await SharedPreferences.getInstance();
+    await _sp!.setString('uid', uid);
+    await _sp!.setString('handle', (me!['handle'] ?? '').toString());
+    await _sp!.setString('name', (me!['name'] ?? '').toString());
+    await _sp!.setString('bio', (me!['bio'] ?? '').toString());
+    await _sp!.setString('country', (me!['country'] ?? '').toString());
+    notifyListeners();
+    refreshFeed();
+    refreshProfile();
   }
 
   Future<void> logout() async {

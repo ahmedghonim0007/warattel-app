@@ -1,6 +1,8 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../design/tokens.dart';
@@ -133,13 +135,16 @@ class ProfileView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          _circle(Ics.back, () {
-            if (onBack != null) {
-              onBack!();
-            } else {
-              Navigator.of(context).maybePop();
-            }
-          }),
+          if (!isMe)
+            _circle(Ics.back, () {
+              if (onBack != null) {
+                onBack!();
+              } else {
+                Navigator.of(context).maybePop();
+              }
+            })
+          else
+            const SizedBox.shrink(),
           const Spacer(),
           if (onSettings != null) ...[
             _circle(Ics.gear, onSettings, iconSize: 19),
@@ -258,11 +263,40 @@ class ProfileView extends StatelessWidget {
           Row(children: chips.map((c) => Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: c)).toList()),
           if (bio.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text(bio, style: wt(12.5, color: tok.muted, h: 1.6)),
+            _bioText(),
           ],
         ],
       ),
     );
+  }
+
+  static final RegExp _urlRe = RegExp(r'^(https?://\S+|www\.\S+|[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+/\S*|[A-Za-z0-9-]+\.(com|net|org|io|me|tv|co|app|dev|link|site|xyz|info)(/\S*)?)$', caseSensitive: false);
+
+  Future<void> _open(String raw) async {
+    var u = raw;
+    if (!u.startsWith('http://') && !u.startsWith('https://')) u = 'https://' + u;
+    final uri = Uri.tryParse(u);
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+  }
+
+  Widget _bioText() {
+    final parts = bio.split(RegExp(r'\s+'));
+    final spans = <InlineSpan>[];
+    for (var i = 0; i < parts.length; i++) {
+      final w = parts[i];
+      final isUrl = _urlRe.hasMatch(w);
+      spans.add(TextSpan(
+        text: i == parts.length - 1 ? w : w + ' ',
+        style: isUrl
+            ? wt(12.5, color: tok.isDark ? const Color(0xFF7FD9B4) : const Color(0xFF0E8A63), w: FontWeight.w600, h: 1.6)
+            : wt(12.5, color: tok.muted, h: 1.6),
+        recognizer: isUrl ? (TapGestureRecognizer()..onTap = () => _open(w)) : null,
+      ));
+    }
+    return RichText(textDirection: TextDirection.rtl, text: TextSpan(children: spans));
   }
 
   Widget _initial() => Center(

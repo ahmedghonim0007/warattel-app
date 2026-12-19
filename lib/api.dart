@@ -12,6 +12,21 @@ class ApiError implements Exception {
   String toString() => message;
 }
 
+/// الخادم بيرجّع صورة الحساب باسم picture، والتطبيق بيقراها avatar — نوحّدها هنا.
+Map<String, dynamic> _norm(Map<String, dynamic> m) {
+  if (m.containsKey('picture') && !m.containsKey('avatar')) {
+    m['avatar'] = (m['picture'] ?? '').toString();
+  }
+  for (final k in ['user', 'me', 'author', 'post', 'posts']) {
+    final v = m[k];
+    if (v is Map) m[k] = _norm(Map<String, dynamic>.from(v));
+    if (v is List) {
+      m[k] = v.map((e) => e is Map ? _norm(Map<String, dynamic>.from(e)) : e).toList();
+    }
+  }
+  return m;
+}
+
 class Api {
   static Uri _uri(String path, [Map<String, String>? q]) {
     final base = Uri.parse(kBase + path);
@@ -27,8 +42,7 @@ class Api {
     } catch (_) {
       throw ApiError('رد غير متوقع من الخادم');
     }
-    if (data is Map<String, dynamic>) return data;
-    if (data is Map) return Map<String, dynamic>.from(data);
+    if (data is Map) return _norm(Map<String, dynamic>.from(data));
     throw ApiError('رد غير متوقع من الخادم');
   }
 
@@ -78,6 +92,47 @@ class Api {
 
   static Future<Map<String, dynamic>> profile(String handle, {String userId = ''}) {
     return _get('/api/user/${Uri.encodeComponent(handle)}', {'userId': userId});
+  }
+
+  static Future<Map<String, dynamic>> updateUser({
+    required String id,
+    String? name,
+    String? handle,
+    String? bio,
+    String? picture,
+    String? country,
+    String? googleSub,
+  }) {
+    return _post('/user', {
+      'id': id,
+      if (name != null) 'name': name,
+      if (handle != null) 'handle': handle,
+      if (bio != null) 'bio': bio,
+      if (picture != null) 'picture': picture,
+      if (country != null) 'country': country,
+      if (googleSub != null) 'googleSub': googleSub,
+    });
+  }
+
+  static Future<Map<String, dynamic>> userByGoogle(String sub) {
+    return _get('/user/google/' + Uri.encodeComponent(sub));
+  }
+
+  static Future<String> uploadAvatar(List<int> bytes, String filename, {String userId = ''}) async {
+    try {
+      final req = http.MultipartRequest('POST', _uri('/avatar'));
+      req.fields['userId'] = userId;
+      req.files.add(http.MultipartFile.fromBytes('image', bytes, filename: filename, contentType: MediaType('image', 'jpeg')));
+      final res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 60)));
+      final d = _decode(res);
+      final url = (d['url'] ?? '').toString();
+      if (url.isEmpty) throw ApiError('الصورة مرفوعتش');
+      return url;
+    } on ApiError {
+      rethrow;
+    } catch (_) {
+      throw ApiError('مفيش اتصال بالإنترنت');
+    }
   }
 
   static Future<Map<String, dynamic>> action(String postId, String action, {String userId = '', String? text}) {

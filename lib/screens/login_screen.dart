@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../countries.dart';
+import '../google_auth.dart';
 import '../store.dart';
 import '../theme.dart' hide Wordmark;
 import '../design/bits.dart';
 import '../design/tokens.dart';
 import '../design/icons.dart';
+import '../design/google_mark.dart';
 
 class LoginScreen extends StatefulWidget {
   final AppState app;
@@ -61,6 +63,48 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _google() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final acc = await pickGoogleAccount();
+      if (acc == null) {
+        if (mounted) setState(() => _error = 'ما اخترتش حساب جوجل');
+        return;
+      }
+      await widget.app.signInWithGoogle(acc);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _googleButton(Tok t) {
+    return GestureDetector(
+      onTap: _busy ? null : _google,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 42,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFDADCE0)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const GoogleGMark(size: 18),
+            const SizedBox(width: 10),
+            Text('الدخول بحساب Google', style: wt(12.5, color: const Color(0xFF1F1F1F), w: FontWeight.w600, h: 1.2)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Tok get tok => tokFor(widget.app.theme, platform: Theme.of(context).brightness);
 
   @override
@@ -110,7 +154,22 @@ class _LoginScreenState extends State<LoginScreen> {
         Text('منصة فيديوهات المواهب الدينية', textAlign: TextAlign.center, style: wt(11, color: t.muted, h: 1.7)),
         Text('اكتشف أجمل التلاوات والابتهالات', textAlign: TextAlign.center, style: wt(11, color: t.muted, h: 1.7)),
         Text('واستمع بمواهب مميزة في عالم الدين', textAlign: TextAlign.center, style: wt(11, color: t.muted, h: 1.7)),
-        const SizedBox(height: 34),
+        const SizedBox(height: 26),
+        if (googleConfigured) ...[
+          _googleButton(t),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: Container(height: 1, color: t.hair)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text('أو', style: wt(10.5, color: t.muted)),
+              ),
+              Expanded(child: Container(height: 1, color: t.hair)),
+            ],
+          ),
+          const SizedBox(height: 10),
+        ],
         WPrimaryButton(
           label: 'ابدأ',
           tok: t,
