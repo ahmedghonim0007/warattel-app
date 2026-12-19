@@ -29,6 +29,9 @@ class ProfileView extends StatefulWidget {
   final double coverOffsetY;
   final List<String> kinds;
   final bool verified;
+  final bool isLive;
+  final VoidCallback? onLive;
+  final VoidCallback? onStartLive;
   final num followers;
   final num following;
   final num likes;
@@ -71,6 +74,9 @@ class ProfileView extends StatefulWidget {
     this.coverOffsetY = 0,
     this.kinds = const [],
     this.verified = false,
+    this.isLive = false,
+    this.onLive,
+    this.onStartLive,
     this.followers = 0,
     this.following = 0,
     this.likes = 0,
@@ -219,6 +225,27 @@ class _ProfileViewState extends State<ProfileView> {
               _topBar(),
               _cover(),
               const SizedBox(height: 4),
+              if (widget.isLive) ...[
+                const SizedBox(height: 4),
+                Center(
+                  child: GestureDetector(
+                    onTap: widget.onLive,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(color: const Color(0xFFE53935), borderRadius: BorderRadius.circular(20)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(width: 6, height: 6, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+                          const SizedBox(width: 6),
+                          Text('مباشر دلوقتي', style: wt(11, color: Colors.white, w: FontWeight.w700, h: 1.2)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               _name(),
               const SizedBox(height: 10),
               _chips(),
@@ -632,6 +659,29 @@ class _ProfileViewState extends State<ProfileView> {
               ),
             ),
           ),
+          if (widget.isMe && widget.onStartLive != null) ...[
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: widget.onStartLive,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: widget.isLive ? const Color(0xFFE53935) : tok.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: widget.isLive ? const Color(0xFFE53935) : tok.hair),
+                ),
+                child: Row(
+                  children: [
+                    Wic(Ics.play, size: 13, color: widget.isLive ? Colors.white : tok.text),
+                    const SizedBox(width: 6),
+                    Text(widget.isLive ? 'بث شغال' : 'ابدأ بث', style: wt(11.5, color: widget.isLive ? Colors.white : tok.text, w: FontWeight.w600)),
+                  ],
+                ),
+              ),
+            ),
+          ],
           if (!widget.isMe) ...[
           const SizedBox(width: 8),
           outline(Ics.heart, 'دعم وتصويت', widget.onSupport),

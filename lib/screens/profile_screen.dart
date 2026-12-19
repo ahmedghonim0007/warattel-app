@@ -9,6 +9,7 @@ import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
 import 'more_screens.dart';
 import 'cover_editor_screen.dart';
+import 'live_screen.dart';
 import 'edit_profile_screen.dart';
 import 'saved_screen.dart';
 import 'people_list_page.dart';
@@ -26,11 +27,79 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   String tab = 'videos';
+  bool _live = false;
+
+  Future<void> _checkLive() async {
+    try {
+      final d = await Api.liveState(userId: widget.app.uid);
+      if (!mounted) return;
+      setState(() => _live = d['live'] != null);
+    } catch (_) {}
+  }
+
+  Future<void> _startLive() async {
+    final t = widget.tok;
+    if (_live) {
+      final me = widget.app.me ?? const {};
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => LiveStreamScreen(
+          app: widget.app,
+          tok: t,
+          hostId: widget.app.uid,
+          hostName: (me['name'] ?? '').toString(),
+          hostPicture: (me['avatar'] ?? '').toString(),
+          isHost: true,
+        ),
+      ));
+      return;
+    }
+    final ctrl = TextEditingController();
+    final title = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: t.surface,
+        title: Text('بث مباشر جديد', style: wt(14, color: t.text, w: FontWeight.w700)),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          style: wt(13, color: t.text),
+          decoration: InputDecoration(hintText: 'عنوان البث (تلاوة، ابتهال…)', hintStyle: wt(12, color: t.dim)),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text('إلغاء', style: wt(12, color: t.muted))),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()), child: Text('ابدأ', style: wt(12, color: t.green, w: FontWeight.w700))),
+        ],
+      ),
+    );
+    if (title == null || !mounted) return;
+    try {
+      await Api.liveStart(widget.app.uid, title: title.isEmpty ? 'بث مباشر' : title);
+      if (!mounted) return;
+      setState(() => _live = true);
+      final me = widget.app.me ?? const {};
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => LiveStreamScreen(
+          app: widget.app,
+          tok: t,
+          hostId: widget.app.uid,
+          hostName: (me['name'] ?? '').toString(),
+          hostPicture: (me['avatar'] ?? '').toString(),
+          title: title,
+          isHost: true,
+        ),
+      ));
+      await _checkLive();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('البث مفتحش: ${e.toString().replaceFirst('ApiError: ', '')}')));
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     widget.app.refreshProfile();
+    _checkLive();
   }
 
   Future<void> _editCover() async {
@@ -197,6 +266,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         builder: (_) => Scaffold(backgroundColor: widget.tok.bg, body: SavedScreen(app: widget.app)),
       )),
       verified: me['verified'] == true,
+      isLive: _live,
+      onLive: _startLive,
+      onStartLive: _startLive,
       onCover: _editCover,
       onTab: (k) {},
       onMessage: () {},

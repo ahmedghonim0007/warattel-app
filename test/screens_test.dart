@@ -18,6 +18,7 @@ import 'package:warattel/store.dart';
 import 'package:warattel/ui/ic.dart';
 import 'package:warattel/ui/nav.dart';
 import 'package:warattel/ui/notifications_view.dart';
+import 'package:warattel/screens/live_screen.dart';
 import 'package:warattel/ui/fullscreen_feed.dart';
 import 'package:warattel/ui/profile_view.dart';
 import 'package:warattel/ui/talents_screen.dart';
@@ -469,6 +470,25 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/18-profile-cover.png'));
     })();
+  });
+
+  testWidgets('19 live screen', (tester) async {
+    final app = _app();
+    await _pump(
+      tester,
+      LiveStreamScreen(
+        app: app,
+        tok: tokGreen,
+        hostId: 'u1',
+        hostName: 'عبد الرحمن الحسيني',
+        title: 'تلاوة مباشرة من المسجد الأزهر',
+        isHost: true,
+        autoPoll: false,
+      ),
+      size: const Size(1080, 2340),
+      dpr: 2.5,
+    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/19-live.png'));
   });
 
   testWidgets('14 edit profile', (tester) async {

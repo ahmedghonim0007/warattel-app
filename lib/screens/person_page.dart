@@ -9,6 +9,7 @@ import '../design/icons.dart';
 import '../ui/post_viewer.dart';
 import '../ui/profile_view.dart';
 import 'chat_screen.dart';
+import 'live_screen.dart';
 
 /// صفحة أي شخص: بتجيب بياناته من الخادم، ولو حسابه خاص بتظهر بوابة الخصوصية.
 class PersonPageScreen extends StatefulWidget {
@@ -29,6 +30,8 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
   bool _following = false;
   String? _error;
 
+  bool _live = false;
+
   @override
   void initState() {
     super.initState();
@@ -43,6 +46,13 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
     try {
       final d = await Api.profile(widget.handle, userId: widget.app.uid);
       final u = d['user'];
+      try {
+        final lid = (u is Map) ? (u['id'] ?? '').toString() : '';
+        if (lid.isNotEmpty) {
+          final ld = await Api.liveState(userId: lid);
+          _live = ld['live'] != null;
+        }
+      } catch (_) {}
       if (!mounted) return;
       setState(() {
         _user = u is Map ? Map<String, dynamic>.from(u) : null;
@@ -258,6 +268,16 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
         link: (u['link'] ?? '').toString(),
         onReportProfile: () => _reportProfile(u),
         verified: u['verified'] == true,
+        isLive: _live,
+        onLive: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => LiveStreamScreen(
+            app: widget.app,
+            tok: widget.tok,
+            hostId: (u['id'] ?? '').toString(),
+            hostName: (u['name'] ?? '').toString(),
+            hostPicture: (u['picture'] ?? '').toString(),
+          ),
+        )),
         cover: (u['cover'] ?? '').toString(),
         coverScale: ((u['coverScale'] ?? 1) as num).toDouble(),
         coverOffsetX: ((u['coverOffsetX'] ?? 0) as num).toDouble(),

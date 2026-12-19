@@ -178,6 +178,32 @@ class Api {
     return _post('/api/notifs/seen', {'userId': userId, 'ids': ids, 'all': all});
   }
 
+  static Future<Map<String, dynamic>> liveStart(String userId, {String title = '', String kind = 'tilawa'}) {
+    return _post('/api/live/start', {'userId': userId, 'title': title, 'kind': kind});
+  }
+
+  static Future<Map<String, dynamic>> liveEnd(String userId) {
+    return _post('/api/live/end', {'userId': userId});
+  }
+
+  static Future<List<dynamic>> liveActive() async {
+    final d = await _get('/api/live/active');
+    final l = d['lives'];
+    return l is List ? l : <dynamic>[];
+  }
+
+  static Future<Map<String, dynamic>> liveState({String handle = '', String userId = ''}) {
+    return _get('/api/live/state', {'handle': handle, 'userId': userId});
+  }
+
+  static Future<Map<String, dynamic>> liveJoin(String userId, String hostId) {
+    return _post('/api/live/join', {'userId': userId, 'hostId': hostId});
+  }
+
+  static Future<Map<String, dynamic>> liveComment(String userId, String hostId, String text) {
+    return _post('/api/live/comment', {'userId': userId, 'hostId': hostId, 'text': text});
+  }
+
   static Future<Map<String, dynamic>> inbox(String userId) {
     return _get('/api/inbox', {'userId': userId});
   }
