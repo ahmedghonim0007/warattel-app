@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 /// معرّف عميل الويب من Google Cloud Console (بيتيح idToken، ومش بيمس حاجة تانية).
-const String kGoogleWebClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID', defaultValue: '');
+const String kGoogleWebClientId = String.fromEnvironment(
+  'GOOGLE_WEB_CLIENT_ID',
+  defaultValue: '534741488811-tk2m5qcpd75bsm014skrdcjlvob7n5v3.apps.googleusercontent.com',
+);
 
 class GoogleAccountInfo {
   final String id;
