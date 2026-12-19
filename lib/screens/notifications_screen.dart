@@ -6,6 +6,7 @@ import '../store.dart';
 import '../ui/notifications_view.dart';
 import '../ui/post_viewer.dart';
 import 'chat_screen.dart';
+import 'messages_list_screen.dart';
 import 'people_list_page.dart';
 import 'person_page.dart';
 
@@ -190,7 +191,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       chats: chats,
       unreadMessages: unreadMessages,
       onOpenChat: _openChat,
-      onOpenInbox: () => _openChat(chats.isNotEmpty ? chats.first : const {}),
+      onOpenInbox: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => MessagesListScreen(app: widget.app, tok: widget.tok),
+      )).then((_) => load()),
     );
   }
 }

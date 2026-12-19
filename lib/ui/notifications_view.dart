@@ -109,7 +109,6 @@ class NotificationsView extends StatelessWidget {
               ],
             ),
           ),
-          if (chats.isNotEmpty) _inbox(),
           Expanded(child: _body()),
         ],
       ),
