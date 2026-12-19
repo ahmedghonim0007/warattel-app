@@ -196,6 +196,16 @@ class Api {
     return _get('/api/live/state', {'handle': handle, 'userId': userId});
   }
 
+  static Future<Map<String, dynamic>> liveSignal(String from, String to, Map<String, dynamic> data) {
+    return _post('/api/live/signal', {'from': from, 'to': to, 'data': data});
+  }
+
+  static Future<List<dynamic>> liveSignals(String userId, int since) async {
+    final d = await _get('/api/live/signal', {'userId': userId, 'since': '$since'});
+    final l = d['messages'];
+    return l is List ? l : <dynamic>[];
+  }
+
   static Future<Map<String, dynamic>> liveJoin(String userId, String hostId) {
     return _post('/api/live/join', {'userId': userId, 'hostId': hostId});
   }

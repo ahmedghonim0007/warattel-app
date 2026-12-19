@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 import '../api.dart';
 import '../design/tokens.dart';
+import '../live_rtc.dart';
 import '../store.dart';
 import '../util.dart';
 import '../ui/ic.dart';
@@ -42,6 +44,8 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
   List<Map> comments = [];
   List<Map> members = [];
   String myRole = 'viewer';
+  LiveRtc? _rtc;
+  final Set<String> _called = {};
   int viewers = 0;
   bool live = true;
   Timer? _poll;
@@ -61,6 +65,10 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
 
   @override
   void dispose() {
+    _rtc?.dispose();
+    for (final r in _renderers.values) {
+      r.dispose();
+    }
     _poll?.cancel();
     _text.dispose();
     super.dispose();
@@ -81,6 +89,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
         viewers = (d['viewers'] is num) ? (d['viewers'] as num).toInt() : 0;
         final mem = d['members'] is List ? d['members'] as List : const [];
         members = mem.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        _syncRtc();
         final list = d['comments'] is List ? d['comments'] as List : const [];
         comments = list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
       });
@@ -95,6 +104,31 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
       await Api.liveComment(widget.app.uid, widget.hostId, t);
       await _tick();
     } catch (_) {}
+  }
+
+  Future<void> _syncRtc() async {
+    final uid = widget.app.uid;
+    if (uid.isEmpty) return;
+    final my = members.firstWhere((m) => (m['userId'] ?? '') == uid, orElse: () => const {});
+    final role = widget.isHost ? 'video' : ((my['role'] ?? myRole).toString());
+    if (role != 'video' && role != 'audio') return;
+    if (_rtc == null) {
+      _rtc = LiveRtc(myId: uid, hostId: widget.hostId, withVideo: role == 'video');
+      _rtc!.onUpdate = () {
+        if (mounted) setState(() {});
+      };
+      await _rtc!.start();
+      if (mounted) setState(() {});
+    }
+    for (final m in members) {
+      final id = (m['userId'] ?? '').toString();
+      final r = (m['role'] ?? '').toString();
+      if (id.isEmpty || id == uid) continue;
+      if (r != 'video' && r != 'audio') continue;
+      if (_called.contains(id)) continue;
+      _called.add(id);
+      _rtc!.callPeer(id);
+    }
   }
 
   Future<void> _joinAs(String role) async {
@@ -118,6 +152,45 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
     if (mounted) Navigator.of(context).maybePop();
   }
 
+  final Map<String, RTCVideoRenderer> _renderers = {};
+
+  void _ensureRenderer(String uid) {
+    final stream = (uid == widget.app.uid) ? _rtc?.local : _rtc?.remote[uid];
+    if (stream == null) return;
+    if (stream.getVideoTracks().isEmpty) return;
+    final r = _renderers[uid];
+    if (r == null) {
+      final nr = RTCVideoRenderer();
+      nr.initialize().then((_) {
+        nr.srcObject = stream;
+        if (mounted) setState(() {});
+      }).catchError((_) {});
+      _renderers[uid] = nr;
+    } else if (r.srcObject != stream) {
+      r.srcObject = stream;
+    }
+  }
+
+  Widget _videoFor(Map m, {bool big = false}) {
+    final uid = (m['userId'] ?? '').toString();
+    final role = (m['role'] ?? '').toString();
+    final pic = (m['picture'] ?? '').toString();
+    final url = pic.isEmpty ? '' : (pic.startsWith('http') ? pic : kBase + pic);
+    if (role == 'video' && uid.isNotEmpty) {
+      _ensureRenderer(uid);
+      final r = _renderers[uid];
+      if (r != null && r.srcObject != null) {
+        return RTCVideoView(
+          r,
+          objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+          mirror: uid == widget.app.uid,
+        );
+      }
+    }
+    if (url.isEmpty) return Center(child: Wic(Ics.person, size: big ? 40 : 26, color: Colors.white24));
+    return Opacity(opacity: 0.5, child: Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()));
+  }
+
   Widget _tile(Map m, {bool big = false}) {
     final role = (m['role'] ?? '').toString();
     final pic = (m['picture'] ?? '').toString();
@@ -129,12 +202,7 @@ class _LiveStreamScreenState extends State<LiveStreamScreen> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (url.isEmpty)
-            Center(child: Wic(Ics.person, size: big ? 40 : 26, color: Colors.white24))
-          else
-            Opacity(opacity: 0.5, child: Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
-          if (role == 'video')
-            const Center(child: Wic(Ics.play, size: 22, color: Colors.white24)),
+          _videoFor(m, big: big),
           Positioned(
             bottom: 6,
             right: 6,
