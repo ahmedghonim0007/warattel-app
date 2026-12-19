@@ -14,6 +14,7 @@ import 'package:warattel/screens/more_screens.dart';
 import 'package:warattel/screens/shell.dart';
 import 'package:warattel/screens/upload_screen.dart';
 import 'package:warattel/store.dart';
+import 'package:warattel/ui/ic.dart';
 import 'package:warattel/ui/nav.dart';
 import 'package:warattel/ui/notifications_view.dart';
 import 'package:warattel/ui/profile_view.dart';
@@ -350,6 +351,28 @@ void main() {
     final app = _app();
     await _pump(tester, EditProfileScreen(app: app), size: const Size(1080, 2100), dpr: 2);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/14-edit-profile.png'));
+  });
+
+  testWidgets('15 owner menu', (tester) async {
+    final app = _app();
+    final post = _post(0);
+    post['author'] = {'id': app.uid, 'name': 'عبد الرحمن الحسيني', 'handle': 'abdulrahman.qari', 'avatar': '/av.jpg'};
+    await _pump(tester, ReelCard(post: post, app: app, active: true), size: const Size(1080, 2100), dpr: 2);
+    await tester.tap(find.byKey(const ValueKey('reel-more')));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/15-owner-menu.png'));
+  });
+
+  testWidgets('16 report sheet', (tester) async {
+    final app = _app();
+    final post = _post(1);
+    post['author'] = {'id': 'other_user', 'name': 'أحمد', 'handle': 'ahmed.qari', 'avatar': '/av.jpg'};
+    await _pump(tester, ReelCard(post: post, app: app, active: true), size: const Size(1080, 2100), dpr: 2);
+    await tester.tap(find.byKey(const ValueKey('reel-more')));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/16-report-sheet.png'));
   });
 
   testWidgets('06 bar', (tester) async {

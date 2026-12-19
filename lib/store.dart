@@ -250,6 +250,25 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// تحديث نسخة الفيديو بعد تعديل/خصوصية.
+  void mergePost(Map<String, dynamic> updated) {
+    for (var i = 0; i < posts.length; i++) {
+      final cur = posts[i];
+      if (cur is Map && cur['id'] == updated['id']) posts[i] = updated;
+    }
+    for (var i = 0; i < myPosts.length; i++) {
+      final cur = myPosts[i];
+      if (cur is Map && cur['id'] == updated['id']) myPosts[i] = updated;
+    }
+    notifyListeners();
+  }
+
+  void removePost(String id) {
+    posts = posts.where((p) => !(p is Map && p['id'] == id)).toList();
+    myPosts = myPosts.where((p) => !(p is Map && p['id'] == id)).toList();
+    notifyListeners();
+  }
+
   void pushPost(Map<String, dynamic> post) {
     posts = [post, ...posts];
     myPosts = [post, ...myPosts];

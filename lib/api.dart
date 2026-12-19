@@ -135,6 +135,51 @@ class Api {
     }
   }
 
+  static Future<Map<String, dynamic>> setVisibility(String postId, String userId, String visibility) {
+    return _post('/api/post/' + postId + '/visibility', {'userId': userId, 'visibility': visibility});
+  }
+
+  static Future<Map<String, dynamic>> deletePost(String postId, String userId) {
+    return _post('/api/post/' + postId + '/delete', {'userId': userId});
+  }
+
+  static Future<Map<String, dynamic>> editPost(String postId, String userId, {String? title, String? desc, List<int>? thumb}) async {
+    try {
+      final req = http.MultipartRequest('POST', _uri('/api/post/' + postId + '/edit'));
+      req.fields['userId'] = userId;
+      if (title != null) req.fields['title'] = title;
+      if (desc != null) req.fields['desc'] = desc;
+      if (thumb != null) {
+        req.files.add(http.MultipartFile.fromBytes('thumb', thumb, filename: 'thumb.jpg', contentType: MediaType('image', 'jpeg')));
+      }
+      final res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 90)));
+      return _decode(res);
+    } on ApiError {
+      rethrow;
+    } catch (_) {
+      throw ApiError('مفيش اتصال بالإنترنت');
+    }
+  }
+
+  static Future<Map<String, dynamic>> report(String postId, String userId, String reason, String note, {List<int>? photo}) async {
+    try {
+      final req = http.MultipartRequest('POST', _uri('/report'));
+      req.fields['userId'] = userId;
+      req.fields['postId'] = postId;
+      req.fields['reason'] = reason;
+      req.fields['note'] = note;
+      if (photo != null) {
+        req.files.add(http.MultipartFile.fromBytes('photo', photo, filename: 'report.jpg', contentType: MediaType('image', 'jpeg')));
+      }
+      final res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 90)));
+      return _decode(res);
+    } on ApiError {
+      rethrow;
+    } catch (_) {
+      throw ApiError('مفيش اتصال بالإنترنت');
+    }
+  }
+
   static Future<Map<String, dynamic>> action(String postId, String action, {String userId = '', String? text}) {
     return _post('/api/post/$postId/$action', {
       'userId': userId,

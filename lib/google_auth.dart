@@ -21,7 +21,6 @@ Future<GoogleAccountInfo?> pickGoogleAccount() async {
     final g = GoogleSignIn.instance;
     await g.initialize(serverClientId: kGoogleWebClientId);
     final acc = await g.authenticate();
-    if (acc == null) return null;
     return GoogleAccountInfo(
       id: acc.id,
       email: acc.email,

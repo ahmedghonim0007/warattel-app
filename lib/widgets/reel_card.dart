@@ -2,6 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/painting.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 
@@ -156,30 +161,385 @@ class _ReelCardState extends State<ReelCard> {
   }
 
   void _more(Map post) {
+    if (_isMine) {
+      _ownerMenu(post);
+    } else {
+      _reportSheet(post);
+    }
+  }
+
+  // ===== قائمة صاحب الفيديو =====
+  void _ownerMenu(Map post) {
+    final tok = widget.tok;
+    final visibility = (post['visibility'] ?? 'everyone').toString();
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF0D1310),
+      backgroundColor: tok.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: const Wic(Ics.share, size: 18, color: Colors.white),
-              title: Text('نسخ رابط الفيديو', style: wt(13.5, color: Colors.white, w: FontWeight.w500)),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                _share(post);
-              },
-            ),
-            ListTile(
-              leading: const Wic(Ics.close, size: 18, color: Colors.white54),
-              title: Text('إلغاء', style: wt(13.5, color: Colors.white54)),
-              onTap: () => Navigator.of(ctx).pop(),
-            ),
+            _sheetRow(ctx, Ics.eye, 'تعديل خصوصية الفيديو', () {
+              Navigator.of(ctx).pop();
+              _privacySheet(post);
+            }, tok, trailing: _visLabel(visibility)),
+            _sheetRow(ctx, Ics.gear, 'تعديل الفيديو', () {
+              Navigator.of(ctx).pop();
+              _editSheet(post);
+            }, tok),
+            _sheetRow(ctx, Ics.close, 'حذف الفيديو', () {
+              Navigator.of(ctx).pop();
+              _confirmDelete(post);
+            }, tok, danger: true),
+            const SizedBox(height: 6),
           ],
         ),
       ),
+    );
+  }
+
+  String _visLabel(String v) => switch (v) {
+        'followers' => 'المتابعين فقط',
+        'me' => 'أنا فقط',
+        _ => 'الجميع',
+      };
+
+  void _privacySheet(Map post) {
+    final tok = widget.tok;
+    final cur = (post['visibility'] ?? 'everyone').toString();
+    final opts = [('everyone', 'الجميع'), ('followers', 'المتابعين فقط'), ('me', 'أنا فقط')];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: tok.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text('مين يقدر يشوف الفيديو؟', style: wt(13, color: tok.text, w: FontWeight.w600)),
+              ),
+            ),
+            for (final o in opts)
+              ListTile(
+                leading: Wic(cur == o.$1 ? Ics.check : Ics.eye, size: 17, color: cur == o.$1 ? tok.green : tok.muted),
+                title: Text(o.$2, style: wt(13, color: tok.text)),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  try {
+                    final res = await Api.setVisibility(post['id'].toString(), widget.app.uid, o.$1);
+                    final p = res['post'];
+                    if (p is Map) widget.app.mergePost(Map<String, dynamic>.from(p));
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('الخصوصية بقت: ${o.$2}')));
+                    }
+                  } catch (_) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('مش قادر أغير الخصوصية دلوقتي')));
+                    }
+                  }
+                },
+              ),
+            const SizedBox(height: 6),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _editSheet(Map post) {
+    final tok = widget.tok;
+    final title = TextEditingController(text: (post['title'] ?? '').toString());
+    final desc = TextEditingController(text: (post['desc'] ?? '').toString());
+    List<int>? thumbBytes;
+    String? thumbError;
+    bool busy = false;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: tok.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('تعديل الفيديو', style: wt(14, color: tok.text, w: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text('الكابشن والغلاف بس — الفيديو نفسه مش بيتغير', style: wt(11, color: tok.muted)),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: title,
+                    maxLength: 120,
+                    style: wt(12.5, color: tok.text),
+                    decoration: InputDecoration(
+                      labelText: 'العنوان',
+                      labelStyle: wt(11.5, color: tok.muted),
+                      counterText: '',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: desc,
+                    maxLines: 3,
+                    maxLength: 400,
+                    style: wt(12.5, color: tok.text),
+                    decoration: InputDecoration(
+                      labelText: 'الوصف',
+                      labelStyle: wt(11.5, color: tok.muted),
+                      counterText: '',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  GestureDetector(
+                    onTap: () async {
+                      final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 88);
+                      if (x == null) return;
+                      final bytes = await File(x.path).readAsBytes();
+                      final img = await decodeImageFromList(Uint8List.fromList(bytes));
+                      if (img.height <= img.width) {
+                        setSheet(() => thumbError = 'الغلاف لازم يكون طولي (أطول من عرضه)');
+                        return;
+                      }
+                      setSheet(() {
+                        thumbBytes = bytes;
+                        thumbError = null;
+                      });
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: tok.surface2,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: tok.hair),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Wic(Ics.gallery, size: 16, color: tok.text),
+                          const SizedBox(width: 8),
+                          Text(thumbBytes == null ? 'تغيير الغلاف (صورة طولية)' : 'تم اختيار غلاف جديد', style: wt(11.5, color: tok.text)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (thumbError != null) ...[
+                    const SizedBox(height: 6),
+                    Text(thumbError!, style: wt(10.5, color: tok.danger)),
+                  ],
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: busy
+                        ? null
+                        : () async {
+                            setSheet(() => busy = true);
+                            try {
+                              final res = await Api.editPost(
+                                post['id'].toString(),
+                                widget.app.uid,
+                                title: title.text.trim(),
+                                desc: desc.text.trim(),
+                                thumb: thumbBytes,
+                              );
+                              final p = res['post'];
+                              if (p is Map) widget.app.mergePost(Map<String, dynamic>.from(p));
+                              if (ctx.mounted) Navigator.of(ctx).pop();
+                            } catch (_) {
+                              if (ctx.mounted) setSheet(() => busy = false);
+                            }
+                          },
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 44,
+                      decoration: BoxDecoration(color: tok.green, borderRadius: BorderRadius.circular(12)),
+                      child: Center(
+                        child: busy
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : Text('حفظ التعديل', style: wt(12.5, color: Colors.white, w: FontWeight.w600)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _confirmDelete(Map post) {
+    final tok = widget.tok;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: tok.surface,
+        title: Text('حذف الفيديو؟', style: wt(14, color: tok.text, w: FontWeight.w600)),
+        content: Text('الفيديو هيتشال خالص ومش هيرجع.', style: wt(12, color: tok.muted)),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text('إلغاء', style: wt(12, color: tok.muted))),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              try {
+                await Api.deletePost(post['id'].toString(), widget.app.uid);
+                widget.app.removePost(post['id'].toString());
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اتحذف')));
+                }
+              } catch (_) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('مش قادر أحذف دلوقتي')));
+                }
+              }
+            },
+            child: Text('حذف', style: wt(12, color: tok.danger, w: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===== إبلاغ =====
+  void _reportSheet(Map post) {
+    final tok = widget.tok;
+    const reasons = ['سب وقذف', 'محتوى غير لائق', 'فيديو فيه موسيقى', 'أخرى'];
+    String reason = reasons.first;
+    final note = TextEditingController();
+    List<int>? photo;
+    bool busy = false;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: tok.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('إبلاغ عن الفيديو', style: wt(14, color: tok.text, w: FontWeight.w600)),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final r in reasons)
+                        GestureDetector(
+                          onTap: () => setSheet(() => reason = r),
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: reason == r ? tok.green.withValues(alpha: 0.16) : tok.surface2,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: reason == r ? tok.green : tok.hair),
+                            ),
+                            child: Text(r, style: wt(11.5, color: reason == r ? tok.green : tok.text)),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: note,
+                    maxLines: 3,
+                    maxLength: 300,
+                    style: wt(12.5, color: tok.text),
+                    decoration: InputDecoration(
+                      hintText: 'اكتب تفاصيل الإبلاغ (اختياري)',
+                      hintStyle: wt(11.5, color: tok.dim),
+                      counterText: '',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: () async {
+                      final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80);
+                      if (x == null) return;
+                      final bytes = await File(x.path).readAsBytes();
+                      setSheet(() => photo = bytes);
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: tok.surface2,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: tok.hair),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Wic(Ics.gallery, size: 16, color: tok.text),
+                          const SizedBox(width: 8),
+                          Text(photo == null ? 'إرفاق صورة (اختياري)' : 'تم إرفاق صورة', style: wt(11.5, color: tok.text)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: busy
+                        ? null
+                        : () async {
+                            setSheet(() => busy = true);
+                            try {
+                              await Api.report(post['id'].toString(), widget.app.uid, reason, note.text.trim(), photo: photo);
+                              if (ctx.mounted) {
+                                Navigator.of(ctx).pop();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('وصلنا الإبلاغ، شكراً لك')),
+                                );
+                              }
+                            } catch (_) {
+                              if (ctx.mounted) setSheet(() => busy = false);
+                            }
+                          },
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 44,
+                      decoration: BoxDecoration(color: tok.green, borderRadius: BorderRadius.circular(12)),
+                      child: Center(
+                        child: busy
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : Text('إرسال الإبلاغ', style: wt(12.5, color: Colors.white, w: FontWeight.w600)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sheetRow(BuildContext ctx, Ico ico, String label, VoidCallback onTap, Tok tok, {String? trailing, bool danger = false}) {
+    return ListTile(
+      leading: Wic(ico, size: 18, color: danger ? tok.danger : tok.text),
+      title: Text(label, style: wt(13, color: danger ? tok.danger : tok.text)),
+      trailing: trailing == null ? null : Text(trailing, style: wt(11, color: tok.muted)),
+      onTap: onTap,
     );
   }
 
@@ -368,6 +728,17 @@ class _ReelCardState extends State<ReelCard> {
               const VerifiedSeal(size: 15),
             ],
           ),
+          if (((widget.post['editedAt'] ?? 0) as num) > 0) ...[
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text('تم تعديل', style: wt(9.5, color: Colors.white.withValues(alpha: 0.85), w: FontWeight.w500, h: 1.1)),
+            ),
+          ],
           if (title.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
@@ -500,11 +871,12 @@ class _ReelCardState extends State<ReelCard> {
           _act(Ics.share, arShort((post['shares'] ?? 0) as num), Colors.white, () => _share(post), shadow),
           const SizedBox(height: 17),
           GestureDetector(
+            key: const ValueKey('reel-more'),
             onTap: () => _more(post),
             behavior: HitTestBehavior.opaque,
             child: SizedBox(
-              height: 22,
-              child: Wic(Ics.dots, size: 22, color: Colors.white),
+              height: 30,
+              child: Wic(Ics.dots, size: 24, color: Colors.white),
             ),
           ),
         ],
