@@ -22,7 +22,9 @@ class CommentsSheet extends StatefulWidget {
   final AppState app;
   final Map post;
   final Tok tok;
-  const CommentsSheet({super.key, required this.app, required this.post, required this.tok});
+  /// للاختبارات فقط
+  final List<dynamic>? debugItems;
+  const CommentsSheet({super.key, required this.app, required this.post, required this.tok, this.debugItems});
 
   @override
   State<CommentsSheet> createState() => _CommentsSheetState();
@@ -36,6 +38,11 @@ class _CommentsSheetState extends State<CommentsSheet> {
   @override
   void initState() {
     super.initState();
+    final d = widget.debugItems;
+    if (d != null) {
+      _items = d;
+      return;
+    }
     _load();
   }
 

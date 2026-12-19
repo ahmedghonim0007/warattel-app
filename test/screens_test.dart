@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:warattel/api.dart';
 import 'package:warattel/design/tokens.dart';
+import 'package:warattel/screens/comments_page.dart';
 import 'package:warattel/screens/more_screens.dart';
 import 'package:warattel/screens/shell.dart';
 import 'package:warattel/screens/upload_screen.dart';
@@ -296,6 +297,35 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/11-talents-${th.$1}.png'));
     });
   }
+
+  testWidgets('12 comments sheet', (tester) async {
+    final app = _app();
+    final items = [
+      {'text': 'ما شاء الله، تلاوة جميلة', 'author': {'name': 'سارة عبد الله', 'handle': 'sara', 'avatar': '/av.jpg'}},
+      {'text': 'ربنا يبارك فيك', 'author': {'name': 'محمود الشيخ', 'handle': 'mahmoud', 'avatar': ''}},
+    ];
+    await _pump(
+      tester,
+      Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          children: [
+            Positioned.fill(child: RawImage(image: kHeroImg, fit: BoxFit.cover)),
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  height: 780 * 0.55,
+                  child: CommentsSheet(app: app, post: _post(0), tok: tokGreen, debugItems: items),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/12-comments.png'));
+  });
 
   testWidgets('06 bar', (tester) async {
     await _pump(
