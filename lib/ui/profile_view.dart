@@ -222,7 +222,7 @@ class _ProfileViewState extends State<ProfileView> {
                 const SizedBox(height: 10),
                 _award(),
               ],
-              if (widget.country.isNotEmpty) ...[
+              if (resolveCountry(widget.country).isNotEmpty) ...[
                 const SizedBox(height: 8),
                 _country(),
               ],
@@ -395,6 +395,7 @@ class _ProfileViewState extends State<ProfileView> {
     'منشد': Ics.audio,
     'مؤذن': Ics.bell,
     'داعية إلى الله': Ics.comment,
+    'مؤثر ديني': Ics.person,
     'مؤثر': Ics.person,
     'أخرى': Ics.dots,
   };
@@ -482,11 +483,13 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Widget _country() {
-    final flag = flagOf(widget.country);
+    final name = resolveCountry(widget.country);
+    if (name.isEmpty) return const SizedBox.shrink();
+    final flag = flagOf(name);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(widget.country, style: wt(11.5, color: tok.muted, h: 1.2)),
+        Text(name, style: wt(11.5, color: tok.muted, h: 1.2)),
         if (flag.isNotEmpty) ...[
           const SizedBox(width: 6),
           Text(flag, style: const TextStyle(fontSize: 13, height: 1.1)),

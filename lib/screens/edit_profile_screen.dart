@@ -42,7 +42,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _link = TextEditingController(text: (me['link'] ?? '').toString());
     _avatar = (me['avatar'] ?? '').toString();
     _gender = (me['gender'] ?? '').toString();
-    _country = (me['country'] ?? '').toString();
+    _country = resolveCountry((me['country'] ?? '').toString());
     if (me['kinds'] is List) _kinds = (me['kinds'] as List).map((e) => e.toString()).toList();
     final bd = (me['birthDate'] ?? '').toString();
     if (bd.isNotEmpty) _birth = DateTime.tryParse(bd);
@@ -248,7 +248,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final k in const ['قارئ قرآن', 'مبتهل', 'منشد', 'مؤذن', 'داعية إلى الله', 'مؤثر'])
+                for (final k in const ['قارئ قرآن', 'مبتهل', 'منشد', 'مؤذن', 'داعية إلى الله', 'مؤثر ديني'])
                   GestureDetector(
                     onTap: _busy
                         ? null
