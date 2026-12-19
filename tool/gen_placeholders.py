@@ -29,7 +29,9 @@ def main():
     os.makedirs(out, exist_ok=True)
     for n in ['hero', 'portrait', 'thumb-mushaf', 'thumb-mosque', 'thumb-mic', 'thumb-daff', 'thumb-dua']:
         png(os.path.join(out, n + '.png'))
-    print('wrote', len(os.listdir(out)), 'images to', out)
+    png('/tmp/cover_test.jpg.png')
+    os.replace('/tmp/cover_test.jpg.png', '/tmp/cover_test.jpg')
+    print('wrote', len(os.listdir(out)), 'images to', out, '+ /tmp/cover_test.jpg')
 
 
 if __name__ == '__main__':
