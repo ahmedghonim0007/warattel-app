@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'notifications_screen.dart';
+import 'store_screen.dart';
 
 import '../design/bits.dart';
 import '../design/screens.dart';
@@ -141,6 +142,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  _row(tok, WGlyph.gift, 'المتجر', onTap: () {
+                    Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => StoreScreen(app: app),
+                    ));
+                  }),
                   _row(tok, WGlyph.bell, 'الإشعارات', onTap: () {
                     Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => Scaffold(

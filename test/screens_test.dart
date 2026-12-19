@@ -19,6 +19,7 @@ import 'package:warattel/ui/ic.dart';
 import 'package:warattel/ui/nav.dart';
 import 'package:warattel/ui/notifications_view.dart';
 import 'package:warattel/screens/live_screen.dart';
+import 'package:warattel/screens/store_screen.dart';
 import 'package:warattel/ui/fullscreen_feed.dart';
 import 'package:warattel/ui/profile_view.dart';
 import 'package:warattel/ui/talents_screen.dart';
@@ -524,6 +525,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/16-report-sheet.png'));
+  });
+
+  testWidgets('20 store', (tester) async {
+    await _pump(tester, StoreScreen(app: _app()));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/20-store.png'));
   });
 
   testWidgets('06 bar', (tester) async {
