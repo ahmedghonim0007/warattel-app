@@ -158,8 +158,29 @@ class _CoverEditorScreenState extends State<CoverEditorScreen> {
 
 /// بترفع صورة الغلاف وبترجّع لينكها.
 Future<String> uploadCoverImage(AppState app) async {
-  final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 1600, imageQuality: 85);
+  final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 1600, imageQuality: 80);
   if (x == null) return '';
   final bytes = await File(x.path).readAsBytes();
+  if (bytes.length > 6 * 1024 * 1024) throw ApiError('too_big');
   return Api.uploadAvatar(bytes, 'cover.jpg', userId: app.uid);
+}
+
+/// بيرجّع سبب مقروء بدل الرسالة العامة.
+String uploadErrorText(Object e) {
+  final m = e.toString().replaceFirst('ApiError: ', '').trim();
+  switch (m) {
+    case 'too_big':
+      return 'الصورة كبيرة أوي (أكتر من ٦ ميجا) — جرّب صورة أصغر';
+    case 'photo_rejected':
+      return 'الصورة فيها محتوى مرفوض';
+    case 'no_user':
+      return 'الحساب مش متسجل — سجّل دخول تاني';
+    case 'no_image':
+      return 'الصورة موصلتش للسيرفر — جرّب تاني';
+    case 'مفيش اتصال بالإنترنت':
+      return 'مفيش اتصال بالإنترنت — اتأكد من الشبكة وجرّب تاني';
+  }
+  if (m.contains('مفيش اتصال')) return 'مفيش اتصال بالإنترنت — اتأكد من الشبكة وجرّب تاني';
+  if (m.contains('TimeoutException')) return 'الرفع خد وقت طويل — جرّب على شبكة أسرع';
+  return 'الرفع فشل: $m';
 }

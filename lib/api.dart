@@ -138,7 +138,10 @@ class Api {
       final res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 60)));
       final d = _decode(res);
       final url = (d['url'] ?? '').toString();
-      if (url.isEmpty) throw ApiError('الصورة مرفوعتش');
+      if (url.isEmpty) {
+        final code = (d['error'] ?? '').toString();
+        throw ApiError(code.isEmpty ? 'upload_failed' : code);
+      }
       return url;
     } on ApiError {
       rethrow;

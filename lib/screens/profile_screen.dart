@@ -82,15 +82,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ));
       return;
     }
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const _UploadingDialog(),
+    );
     try {
       final url = await uploadCoverImage(widget.app);
-      if (url.isEmpty || !mounted) return;
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop();
+      if (url.isEmpty) return;
       Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => CoverEditorScreen(app: widget.app, url: url, scale: 1, tok: t),
       ));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('الصورة مرفوعتش، جرّب تاني')));
+      Navigator.of(context, rootNavigator: true).pop();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(uploadErrorText(e))));
     }
   }
 
@@ -192,6 +201,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
         onOpenPost: (post) => Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => PostViewer(app: widget.app, post: Map<String, dynamic>.from(post), tok: widget.tok),
         )),
+      ),
+    );
+  }
+}
+
+
+class _UploadingDialog extends StatelessWidget {
+  const _UploadingDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Dialog(
+      backgroundColor: Color(0xFF141C18),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Color(0xFF17C08A))),
+            SizedBox(width: 14),
+            Text('جاري رفع الصورة…', style: TextStyle(fontSize: 13, color: Colors.white)),
+          ],
+        ),
       ),
     );
   }

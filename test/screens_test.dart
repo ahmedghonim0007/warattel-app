@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -107,6 +108,62 @@ Future<void> _pump(WidgetTester tester, Widget child, {Size size = const Size(10
     ),
   );
   await tester.pump(const Duration(milliseconds: 400));
+}
+
+
+// ---- fake HTTP عشان الصورة تغطي في الرندر من غير شبكة ----
+class _FakeHttpOverrides extends HttpOverrides {
+  _FakeHttpOverrides(this.bytes);
+  final Uint8List bytes;
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => _FakeClient(bytes);
+}
+
+class _FakeClient implements HttpClient {
+  _FakeClient(this.bytes);
+  final Uint8List bytes;
+  @override
+  bool autoUncompress = true;
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async => _FakeReq(bytes);
+  @override
+  Future<HttpClientRequest> openUrl(String method, Uri url) async => _FakeReq(bytes);
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
+}
+
+class _FakeReq implements HttpClientRequest {
+  _FakeReq(this.bytes);
+  final Uint8List bytes;
+  @override
+  final HttpHeaders headers = _FakeHeaders();
+  @override
+  Future<HttpClientResponse> close() async => _FakeRes(bytes);
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
+}
+
+class _FakeHeaders implements HttpHeaders {
+  @override
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
+class _FakeRes implements HttpClientResponse {
+  _FakeRes(this.bytes);
+  final Uint8List bytes;
+  @override
+  int get statusCode => 200;
+  @override
+  int get contentLength => bytes.length;
+  @override
+  HttpClientResponseCompressionState get compressionState => HttpClientResponseCompressionState.notCompressed;
+  @override
+  HttpHeaders get headers => _FakeHeaders();
+  @override
+  StreamSubscription<List<int>> listen(void Function(List<int>)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError}) =>
+      Stream<List<int>>.value(bytes).listen(onData, onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
 }
 
 void _noop() {}
@@ -364,6 +421,46 @@ void main() {
       dpr: 2.5,
     );
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/17-fullscreen.png'));
+  });
+
+
+  testWidgets('18 profile with cover', (tester) async {
+    final app = _app();
+    final bytes = File('/tmp/cover_test.jpg').readAsBytesSync();
+    HttpOverrides.global = _FakeHttpOverrides(bytes);
+    addTearDown(() => HttpOverrides.global = null);
+    await (() async {
+      await _pump(
+        tester,
+        Scaffold(
+          backgroundColor: tokGreen.bg,
+          body: ProfileView(
+            tok: tokGreen,
+            name: 'احمد',
+            handle: 'ahmed_6',
+            bio: '',
+            country: 'مصر',
+            avatar: '/av.jpg',
+            cover: '/a/cover.jpg',
+            coverScale: 1.35,
+            followers: 0,
+            following: 0,
+            likes: 0,
+            posts: app.myPosts,
+            isMe: true,
+            onCover: _noop,
+            onSettings: _noop,
+          ),
+          bottomNavigationBar: WNav(tok: tokGreen, index: 3, onAdd: _noop, onTap: (_) {}),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pump(const Duration(milliseconds: 300));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/18-profile-cover.png'));
+    })();
   });
 
   testWidgets('14 edit profile', (tester) async {

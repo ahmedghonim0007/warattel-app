@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../api.dart';
 import '../countries.dart';
 import '../design/tokens.dart';
+import 'cover_editor_screen.dart';
 import '../store.dart';
 import '../ui/ic.dart';
 
@@ -29,6 +30,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String _gender = '';
   String _country = '';
   List<String> _kinds = [];
+  String _cover = '';
+  double _coverScale = 1;
   bool _busy = false;
   String? _error;
 
@@ -44,6 +47,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _gender = (me['gender'] ?? '').toString();
     _country = resolveCountry((me['country'] ?? '').toString());
     if (me['kinds'] is List) _kinds = (me['kinds'] as List).map((e) => e.toString()).toList();
+    _cover = (me['cover'] ?? '').toString();
+    _coverScale = ((me['coverScale'] ?? 1) as num).toDouble();
     final bd = (me['birthDate'] ?? '').toString();
     if (bd.isNotEmpty) _birth = DateTime.tryParse(bd);
   }
@@ -111,6 +116,97 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     var h = v.trim().replaceAll('@', '');
     h = h.replaceAll(RegExp(r'[^\p{L}\p{N}._]', unicode: true), '');
     return h;
+  }
+
+  Future<void> _coverSheet() async {
+    final t = widget.tok;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: t.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Wic(Ics.gallery, size: 18, color: t.text),
+              title: Text('اختار صورة من المعرض', style: wt(13, color: t.text)),
+              onTap: () => Navigator.of(ctx).pop('pick'),
+            ),
+            if (_cover.isNotEmpty)
+              ListTile(
+                leading: Wic(Ics.plus, size: 18, color: t.text),
+                title: Text('تكبير / تصغير الغلاف', style: wt(13, color: t.text)),
+                onTap: () => Navigator.of(ctx).pop('zoom'),
+              ),
+            if (_cover.isNotEmpty)
+              ListTile(
+                leading: Wic(Ics.close, size: 18, color: t.danger),
+                title: Text('إزالة الغلاف', style: wt(13, color: t.danger)),
+                onTap: () => Navigator.of(ctx).pop('remove'),
+              ),
+            const SizedBox(height: 6),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    if (action == 'remove') {
+      try {
+        await widget.app.updateProfile(cover: '');
+        if (mounted) setState(() => _cover = '');
+      } catch (_) {}
+      return;
+    }
+    if (action == 'zoom') {
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => CoverEditorScreen(app: widget.app, url: _cover, scale: _coverScale, tok: widget.tok),
+      ));
+      if (!mounted) return;
+      final me = widget.app.me ?? const {};
+      setState(() {
+        _cover = (me['cover'] ?? '').toString();
+        _coverScale = ((me['coverScale'] ?? 1) as num).toDouble();
+      });
+      return;
+    }
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Dialog(
+        backgroundColor: Color(0xFF141C18),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Color(0xFF17C08A))),
+              SizedBox(width: 14),
+              Text('جاري رفع الصورة…', style: TextStyle(fontSize: 13, color: Colors.white)),
+            ],
+          ),
+        ),
+      ),
+    );
+    try {
+      final url = await uploadCoverImage(widget.app);
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop();
+      if (url.isEmpty) return;
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => CoverEditorScreen(app: widget.app, url: url, scale: 1, tok: widget.tok),
+      ));
+      if (!mounted) return;
+      final me = widget.app.me ?? const {};
+      setState(() {
+        _cover = (me['cover'] ?? '').toString();
+        _coverScale = ((me['coverScale'] ?? 1) as num).toDouble();
+      });
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(uploadErrorText(e))));
+    }
   }
 
   Future<void> _save() async {
@@ -205,6 +301,49 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(height: 10),
             Center(child: Text('دوس على الصورة لتغييرها', style: wt(10.5, color: t.muted))),
+            const SizedBox(height: 18),
+            _label('غلاف الصفحة', t),
+            GestureDetector(
+              onTap: _busy ? null : _coverSheet,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                height: 76,
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: t.hair),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (_cover.isEmpty)
+                      Center(child: Text('مفيش غلاف — دوس تختار صورة', style: wt(11.5, color: t.dim)))
+                    else
+                      ClipRect(
+                        child: Transform.scale(
+                          scale: _coverScale <= 0 ? 1 : _coverScale,
+                          child: Image.network(
+                            _cover.startsWith('http') ? _cover : kBase + _cover,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          ),
+                        ),
+                      ),
+                    Positioned(
+                      bottom: 6,
+                      left: 6,
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(color: t.green, shape: BoxShape.circle),
+                        child: const Center(child: Wic(Ics.camera, size: 13, color: Colors.white, stroke: 1.9)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: 22),
             _label('الاسم', t),
             _field(t, _name, 'اسمك اللي هيظهر للناس', maxLength: 40),
