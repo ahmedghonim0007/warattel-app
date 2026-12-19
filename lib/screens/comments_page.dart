@@ -70,19 +70,59 @@ class _CommentsSheetState extends State<CommentsSheet> {
   Future<void> _send() async {
     final v = _text.text.trim();
     if (v.isEmpty) return;
-    setState(() => _busy = true);
+    final target = _replyTo;
+    final me = widget.app.me ?? const {};
+    final authorId = (widget.post['author'] is Map) ? (widget.post['author']['id'] ?? '').toString() : '';
+    // بنضيف التعليق على الشاشة فوراً، وبعدها بنأكد من السيرفر
+    final optimistic = <String, dynamic>{
+      'id': 'local-${DateTime.now().microsecondsSinceEpoch}',
+      'text': v,
+      'author': {'name': (me['name'] ?? 'أنا').toString(), 'avatar': (me['avatar'] ?? '').toString()},
+      'isOwner': authorId.isNotEmpty && authorId == widget.app.uid,
+      'likes': 0,
+      'liked': false,
+      'ownerLiked': false,
+      'ownerAvatar': '',
+      'replies': <dynamic>[],
+    };
+    final before = _items;
+    if (target == null) {
+      setState(() {
+        _items = [...(_items ?? []), optimistic];
+        _text.clear();
+        _busy = true;
+      });
+    } else {
+      final list = (_items ?? []).map((c) {
+        if (c is Map && c['id'] == target['id']) {
+          final copy = Map<String, dynamic>.from(c);
+          copy['replies'] = [...((c['replies'] as List?) ?? const []), optimistic];
+          return copy;
+        }
+        return c;
+      }).toList();
+      setState(() {
+        _items = list;
+        _text.clear();
+        _replyTo = null;
+        _busy = true;
+      });
+    }
     try {
-      final target = _replyTo;
       if (target == null) {
         await widget.app.addComment(widget.post, v);
       } else {
         await widget.app.replyToComment(widget.post, (target['id'] ?? '').toString(), v);
-        if (mounted) setState(() => _replyTo = null);
       }
-      _text.clear();
       await _load();
-    } catch (_) {}
-    if (mounted) setState(() => _busy = false);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _items = before);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('التعليق مبعتهوش، جرّب تاني')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   void _openPerson(Map author) {

@@ -58,8 +58,6 @@ class ReelsScreen extends StatelessWidget {
                   _tab('لك', 'foryou'),
                   const SizedBox(width: 22),
                   _tab('أتابعه', 'following'),
-                  const SizedBox(width: 22),
-                  _tab('المجتمع', 'community'),
                 ],
               ),
             ),
