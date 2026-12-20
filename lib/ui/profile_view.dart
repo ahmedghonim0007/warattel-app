@@ -400,7 +400,7 @@ class _ProfileViewState extends State<ProfileView> {
   String _initial() => widget.name.trim().isEmpty ? 'و' : String.fromCharCode(widget.name.trim().runes.first);
 
   Widget _name() {
-    return Row(
+    final row = Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Flexible(
@@ -417,6 +417,28 @@ class _ProfileViewState extends State<ProfileView> {
           VerifiedSeal(size: 16, color: tok.gold),
         ],
       ],
+    );
+    // الاسم جوه قبة جامع، والغلاف فوقها مباشرة.
+    return Transform.translate(
+      offset: const Offset(0, -14),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 268),
+          child: SizedBox(
+            height: 92,
+            child: CustomPaint(
+              painter: DomePainter(
+                fill: tok.surface.withValues(alpha: tok.isDark ? 0.55 : 0.88),
+                stroke: tok.gold.withValues(alpha: 0.6),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 38, 20, 12),
+                child: Align(alignment: Alignment.bottomCenter, child: row),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -862,4 +884,35 @@ class _ProfileViewState extends State<ProfileView> {
       ),
     );
   }
+}
+
+/// قبة الجامع اللي شايلة اسم الموهبة: قوس مدبّب بحواف ناعمة وقاعدة مستقيمة.
+class DomePainter extends CustomPainter {
+  final Color fill;
+  final Color stroke;
+  const DomePainter({required this.fill, required this.stroke});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final path = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, h * 0.44)
+      ..cubicTo(0, h * 0.20, w * 0.24, h * 0.015, w * 0.5, h * 0.015)
+      ..cubicTo(w * 0.76, h * 0.015, w, h * 0.20, w, h * 0.44)
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(path, Paint()..color = fill);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(DomePainter old) => old.fill != fill || old.stroke != stroke;
 }
