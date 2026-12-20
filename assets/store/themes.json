@@ -23,7 +23,7 @@
         "cover": "#FF0E0803"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-001/bg.jpg",
+        "bgImage": "assets/store/themes/theme-001-bgImage.jpg",
         "ornament": null
       }
     },
@@ -49,7 +49,7 @@
         "cover": "#FF090806"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-002/bg.jpg",
+        "bgImage": "assets/store/themes/theme-002-bgImage.jpg",
         "ornament": null
       }
     },
@@ -75,7 +75,7 @@
         "cover": "#FF0B0A09"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-003/bg.jpg",
+        "bgImage": "assets/store/themes/theme-003-bgImage.jpg",
         "ornament": null
       }
     },
@@ -101,7 +101,7 @@
         "cover": "#FF06111E"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-004/bg.jpg",
+        "bgImage": "assets/store/themes/theme-004-bgImage.jpg",
         "ornament": null
       }
     },
@@ -127,7 +127,7 @@
         "cover": "#FF2C1810"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-005/bg.jpg",
+        "bgImage": "assets/store/themes/theme-005-bgImage.jpg",
         "ornament": null
       }
     },
@@ -153,7 +153,7 @@
         "cover": "#FF131D29"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-006/bg.jpg",
+        "bgImage": "assets/store/themes/theme-006-bgImage.jpg",
         "ornament": null
       }
     },
@@ -179,7 +179,7 @@
         "cover": "#FF171D25"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-007/bg.jpg",
+        "bgImage": "assets/store/themes/theme-007-bgImage.jpg",
         "ornament": null
       }
     },
@@ -205,7 +205,7 @@
         "cover": "#FF0D111F"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-008/bg.jpg",
+        "bgImage": "assets/store/themes/theme-008-bgImage.jpg",
         "ornament": null
       }
     },
@@ -231,7 +231,7 @@
         "cover": "#FF0F0521"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-009/bg.jpg",
+        "bgImage": "assets/store/themes/theme-009-bgImage.jpg",
         "ornament": null
       }
     },
@@ -257,7 +257,7 @@
         "cover": "#FF100B06"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-010/bg.jpg",
+        "bgImage": "assets/store/themes/theme-010-bgImage.jpg",
         "ornament": null
       }
     },
@@ -283,7 +283,7 @@
         "cover": "#FF0E1B2C"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-011/bg.jpg",
+        "bgImage": "assets/store/themes/theme-011-bgImage.jpg",
         "ornament": null
       }
     },
@@ -309,7 +309,7 @@
         "cover": "#FF150404"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-012/bg.jpg",
+        "bgImage": "assets/store/themes/theme-012-bgImage.jpg",
         "ornament": null
       }
     },
@@ -335,7 +335,7 @@
         "cover": "#FF0C1B07"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-013/bg.jpg",
+        "bgImage": "assets/store/themes/theme-013-bgImage.jpg",
         "ornament": null
       }
     },
@@ -361,7 +361,7 @@
         "cover": "#FF0A112B"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-014/bg.jpg",
+        "bgImage": "assets/store/themes/theme-014-bgImage.jpg",
         "ornament": null
       }
     },
@@ -387,7 +387,7 @@
         "cover": "#FF180F07"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-015/bg.jpg",
+        "bgImage": "assets/store/themes/theme-015-bgImage.jpg",
         "ornament": null
       }
     },
@@ -413,7 +413,7 @@
         "cover": "#FF1C1E20"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-016/bg.jpg",
+        "bgImage": "assets/store/themes/theme-016-bgImage.jpg",
         "ornament": null
       }
     },
@@ -439,7 +439,7 @@
         "cover": "#FF291319"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-017/bg.jpg",
+        "bgImage": "assets/store/themes/theme-017-bgImage.jpg",
         "ornament": null
       }
     },
@@ -465,7 +465,7 @@
         "cover": "#FF2D1D0F"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-018/bg.jpg",
+        "bgImage": "assets/store/themes/theme-018-bgImage.jpg",
         "ornament": null
       }
     },
@@ -491,7 +491,7 @@
         "cover": "#FF0E1E2E"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-019/bg.jpg",
+        "bgImage": "assets/store/themes/theme-019-bgImage.jpg",
         "ornament": null
       }
     },
@@ -517,7 +517,7 @@
         "cover": "#FF0B0E16"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-020/bg.jpg",
+        "bgImage": "assets/store/themes/theme-020-bgImage.jpg",
         "ornament": null
       }
     },
@@ -543,7 +543,7 @@
         "cover": "#FF221F1B"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-021/bg.jpg",
+        "bgImage": "assets/store/themes/theme-021-bgImage.jpg",
         "ornament": null
       }
     },
@@ -569,7 +569,7 @@
         "cover": "#FF181924"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-022/bg.jpg",
+        "bgImage": "assets/store/themes/theme-022-bgImage.jpg",
         "ornament": null
       }
     },
@@ -595,7 +595,7 @@
         "cover": "#FF0F160D"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-023/bg.jpg",
+        "bgImage": "assets/store/themes/theme-023-bgImage.jpg",
         "ornament": null
       }
     },
@@ -621,7 +621,7 @@
         "cover": "#FF0C142D"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-024/bg.jpg",
+        "bgImage": "assets/store/themes/theme-024-bgImage.jpg",
         "ornament": null
       }
     },
@@ -647,7 +647,7 @@
         "cover": "#FF23191C"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-025/bg.jpg",
+        "bgImage": "assets/store/themes/theme-025-bgImage.jpg",
         "ornament": null
       }
     },
@@ -673,7 +673,7 @@
         "cover": "#FF151D0D"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-026/bg.jpg",
+        "bgImage": "assets/store/themes/theme-026-bgImage.jpg",
         "ornament": null
       }
     },
@@ -699,7 +699,7 @@
         "cover": "#FF100C10"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-027/bg.jpg",
+        "bgImage": "assets/store/themes/theme-027-bgImage.jpg",
         "ornament": null
       }
     },
@@ -725,7 +725,7 @@
         "cover": "#FF1B1C21"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-028/bg.jpg",
+        "bgImage": "assets/store/themes/theme-028-bgImage.jpg",
         "ornament": null
       }
     },
@@ -751,7 +751,7 @@
         "cover": "#FF151826"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-029/bg.jpg",
+        "bgImage": "assets/store/themes/theme-029-bgImage.jpg",
         "ornament": null
       }
     },
@@ -777,7 +777,7 @@
         "cover": "#FF171008"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-030/bg.jpg",
+        "bgImage": "assets/store/themes/theme-030-bgImage.jpg",
         "ornament": null
       }
     },
@@ -803,7 +803,7 @@
         "cover": "#FF1B1A15"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-031/bg.jpg",
+        "bgImage": "assets/store/themes/theme-031-bgImage.jpg",
         "ornament": null
       }
     },
@@ -829,7 +829,7 @@
         "cover": "#FF221923"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-032/bg.jpg",
+        "bgImage": "assets/store/themes/theme-032-bgImage.jpg",
         "ornament": null
       }
     },
@@ -855,7 +855,7 @@
         "cover": "#FF162026"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-033/bg.jpg",
+        "bgImage": "assets/store/themes/theme-033-bgImage.jpg",
         "ornament": null
       }
     },
@@ -881,7 +881,7 @@
         "cover": "#FF181825"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-034/bg.jpg",
+        "bgImage": "assets/store/themes/theme-034-bgImage.jpg",
         "ornament": null
       }
     },
@@ -907,7 +907,7 @@
         "cover": "#FF130C1B"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-035/bg.jpg",
+        "bgImage": "assets/store/themes/theme-035-bgImage.jpg",
         "ornament": null
       }
     },
@@ -933,7 +933,7 @@
         "cover": "#FF191F23"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-036/bg.jpg",
+        "bgImage": "assets/store/themes/theme-036-bgImage.jpg",
         "ornament": null
       }
     },
@@ -959,7 +959,7 @@
         "cover": "#FF25171C"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-037/bg.jpg",
+        "bgImage": "assets/store/themes/theme-037-bgImage.jpg",
         "ornament": null
       }
     },
@@ -985,7 +985,7 @@
         "cover": "#FF0D0D11"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-038/bg.jpg",
+        "bgImage": "assets/store/themes/theme-038-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1011,7 +1011,7 @@
         "cover": "#FF201C20"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-039/bg.jpg",
+        "bgImage": "assets/store/themes/theme-039-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1037,7 +1037,7 @@
         "cover": "#FF14201F"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-040/bg.jpg",
+        "bgImage": "assets/store/themes/theme-040-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1063,7 +1063,7 @@
         "cover": "#FF181820"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-041/bg.jpg",
+        "bgImage": "assets/store/themes/theme-041-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1089,7 +1089,7 @@
         "cover": "#FF11070B"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-042/bg.jpg",
+        "bgImage": "assets/store/themes/theme-042-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1115,7 +1115,7 @@
         "cover": "#FF141B1F"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-043/bg.jpg",
+        "bgImage": "assets/store/themes/theme-043-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1141,7 +1141,7 @@
         "cover": "#FF0A0B12"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-044/bg.jpg",
+        "bgImage": "assets/store/themes/theme-044-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1167,7 +1167,7 @@
         "cover": "#FF091124"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-045/bg.jpg",
+        "bgImage": "assets/store/themes/theme-045-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1193,7 +1193,7 @@
         "cover": "#FF241820"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-046/bg.jpg",
+        "bgImage": "assets/store/themes/theme-046-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1219,7 +1219,7 @@
         "cover": "#FF151428"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-047/bg.jpg",
+        "bgImage": "assets/store/themes/theme-047-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1245,7 +1245,7 @@
         "cover": "#FF0E101D"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-048/bg.jpg",
+        "bgImage": "assets/store/themes/theme-048-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1271,7 +1271,7 @@
         "cover": "#FF1D1A1A"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-049/bg.jpg",
+        "bgImage": "assets/store/themes/theme-049-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1297,7 +1297,7 @@
         "cover": "#FF171C18"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-050/bg.jpg",
+        "bgImage": "assets/store/themes/theme-050-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1323,7 +1323,7 @@
         "cover": "#FF12101D"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-051/bg.jpg",
+        "bgImage": "assets/store/themes/theme-051-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1349,7 +1349,7 @@
         "cover": "#FF150B11"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-052/bg.jpg",
+        "bgImage": "assets/store/themes/theme-052-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1375,7 +1375,7 @@
         "cover": "#FF12150D"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-053/bg.jpg",
+        "bgImage": "assets/store/themes/theme-053-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1401,7 +1401,7 @@
         "cover": "#FF170D20"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-054/bg.jpg",
+        "bgImage": "assets/store/themes/theme-054-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1427,7 +1427,7 @@
         "cover": "#FF132325"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-055/bg.jpg",
+        "bgImage": "assets/store/themes/theme-055-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1453,7 +1453,7 @@
         "cover": "#FF251817"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-056/bg.jpg",
+        "bgImage": "assets/store/themes/theme-056-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1479,7 +1479,7 @@
         "cover": "#FF161626"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-057/bg.jpg",
+        "bgImage": "assets/store/themes/theme-057-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1505,7 +1505,7 @@
         "cover": "#FF0C1B30"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-058/bg.jpg",
+        "bgImage": "assets/store/themes/theme-058-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1531,7 +1531,7 @@
         "cover": "#FF1A0808"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-059/bg.jpg",
+        "bgImage": "assets/store/themes/theme-059-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1557,7 +1557,7 @@
         "cover": "#FF201B17"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-060/bg.jpg",
+        "bgImage": "assets/store/themes/theme-060-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1583,7 +1583,7 @@
         "cover": "#FF0F0A28"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-061/bg.jpg",
+        "bgImage": "assets/store/themes/theme-061-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1609,7 +1609,7 @@
         "cover": "#FF261624"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-062/bg.jpg",
+        "bgImage": "assets/store/themes/theme-062-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1635,7 +1635,7 @@
         "cover": "#FF091110"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-063/bg.jpg",
+        "bgImage": "assets/store/themes/theme-063-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1661,7 +1661,7 @@
         "cover": "#FF271909"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-064/bg.jpg",
+        "bgImage": "assets/store/themes/theme-064-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1687,7 +1687,7 @@
         "cover": "#FF0A0E1B"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-065/bg.jpg",
+        "bgImage": "assets/store/themes/theme-065-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1713,7 +1713,7 @@
         "cover": "#FF091019"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-066/bg.jpg",
+        "bgImage": "assets/store/themes/theme-066-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1739,7 +1739,7 @@
         "cover": "#FF1D1421"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-067/bg.jpg",
+        "bgImage": "assets/store/themes/theme-067-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1765,7 +1765,7 @@
         "cover": "#FF142028"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-068/bg.jpg",
+        "bgImage": "assets/store/themes/theme-068-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1791,7 +1791,7 @@
         "cover": "#FF1D140F"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-069/bg.jpg",
+        "bgImage": "assets/store/themes/theme-069-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1817,7 +1817,7 @@
         "cover": "#FF0C0D26"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-070/bg.jpg",
+        "bgImage": "assets/store/themes/theme-070-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1843,7 +1843,7 @@
         "cover": "#FF150A19"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-071/bg.jpg",
+        "bgImage": "assets/store/themes/theme-071-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1869,7 +1869,7 @@
         "cover": "#FF1B1717"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-072/bg.jpg",
+        "bgImage": "assets/store/themes/theme-072-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1895,7 +1895,7 @@
         "cover": "#FF190E1C"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-073/bg.jpg",
+        "bgImage": "assets/store/themes/theme-073-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1921,7 +1921,7 @@
         "cover": "#FF191418"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-074/bg.jpg",
+        "bgImage": "assets/store/themes/theme-074-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1947,7 +1947,7 @@
         "cover": "#FF181825"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-075/bg.jpg",
+        "bgImage": "assets/store/themes/theme-075-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1973,7 +1973,7 @@
         "cover": "#FF131710"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-076/bg.jpg",
+        "bgImage": "assets/store/themes/theme-076-bgImage.jpg",
         "ornament": null
       }
     },
@@ -1999,7 +1999,7 @@
         "cover": "#FF21201B"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-077/bg.jpg",
+        "bgImage": "assets/store/themes/theme-077-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2025,7 +2025,7 @@
         "cover": "#FF221B1A"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-078/bg.jpg",
+        "bgImage": "assets/store/themes/theme-078-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2051,7 +2051,7 @@
         "cover": "#FF131C29"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-079/bg.jpg",
+        "bgImage": "assets/store/themes/theme-079-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2077,7 +2077,7 @@
         "cover": "#FF1B0E1E"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-080/bg.jpg",
+        "bgImage": "assets/store/themes/theme-080-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2103,7 +2103,7 @@
         "cover": "#FF0F0A05"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-081/bg.jpg",
+        "bgImage": "assets/store/themes/theme-081-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2129,7 +2129,7 @@
         "cover": "#FF051423"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-082/bg.jpg",
+        "bgImage": "assets/store/themes/theme-082-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2155,7 +2155,7 @@
         "cover": "#FF14061D"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-083/bg.jpg",
+        "bgImage": "assets/store/themes/theme-083-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2181,7 +2181,7 @@
         "cover": "#FF0F1D1E"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-084/bg.jpg",
+        "bgImage": "assets/store/themes/theme-084-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2207,7 +2207,7 @@
         "cover": "#FF17161F"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-085/bg.jpg",
+        "bgImage": "assets/store/themes/theme-085-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2233,7 +2233,7 @@
         "cover": "#FF150E06"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-086/bg.jpg",
+        "bgImage": "assets/store/themes/theme-086-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2259,7 +2259,7 @@
         "cover": "#FF1F201C"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-087/bg.jpg",
+        "bgImage": "assets/store/themes/theme-087-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2285,7 +2285,7 @@
         "cover": "#FF1D0B21"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-088/bg.jpg",
+        "bgImage": "assets/store/themes/theme-088-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2311,7 +2311,7 @@
         "cover": "#FF281C14"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-089/bg.jpg",
+        "bgImage": "assets/store/themes/theme-089-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2337,7 +2337,7 @@
         "cover": "#FF101222"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-090/bg.jpg",
+        "bgImage": "assets/store/themes/theme-090-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2363,7 +2363,7 @@
         "cover": "#FF0E0C0B"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-091/bg.jpg",
+        "bgImage": "assets/store/themes/theme-091-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2389,7 +2389,7 @@
         "cover": "#FF141D28"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-092/bg.jpg",
+        "bgImage": "assets/store/themes/theme-092-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2415,7 +2415,7 @@
         "cover": "#FF2B0F0E"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-093/bg.jpg",
+        "bgImage": "assets/store/themes/theme-093-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2441,7 +2441,7 @@
         "cover": "#FF151D27"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-094/bg.jpg",
+        "bgImage": "assets/store/themes/theme-094-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2467,7 +2467,7 @@
         "cover": "#FF180A25"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-095/bg.jpg",
+        "bgImage": "assets/store/themes/theme-095-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2493,7 +2493,7 @@
         "cover": "#FF150D04"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-096/bg.jpg",
+        "bgImage": "assets/store/themes/theme-096-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2519,7 +2519,7 @@
         "cover": "#FF0D1122"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-097/bg.jpg",
+        "bgImage": "assets/store/themes/theme-097-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2545,7 +2545,7 @@
         "cover": "#FF0D1905"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-098/bg.jpg",
+        "bgImage": "assets/store/themes/theme-098-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2571,7 +2571,7 @@
         "cover": "#FF171B25"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-099/bg.jpg",
+        "bgImage": "assets/store/themes/theme-099-bgImage.jpg",
         "ornament": null
       }
     },
@@ -2597,7 +2597,7 @@
         "cover": "#FF0C1219"
       },
       "assets": {
-        "bgImage": "assets/store/themes/theme-100/bg.jpg",
+        "bgImage": "assets/store/themes/theme-100-bgImage.jpg",
         "ornament": null
       }
     }

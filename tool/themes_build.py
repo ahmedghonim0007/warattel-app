@@ -22,7 +22,7 @@ import sys
 ROLES = ['bg', 'surface', 'surface2', 'text', 'muted', 'hair', 'line2', 'dim',
          'accent', 'accentSoft', 'gold', 'goldSoft', 'danger', 'cover']
 OUT_DIR = os.path.join('assets', 'store')
-ASSET_DIR = os.path.join(OUT_DIR, 'themes')
+ASSET_DIR = os.path.join(OUT_DIR, 'themes')  # ملفات مسطحة: <id>.jpg
 
 
 def norm_hex(v):
@@ -49,23 +49,14 @@ def main(src):
         meta = json.load(open(meta_path, encoding='utf-8'))
         colors = {r: norm_hex(meta.get('colors', {}).get(r, '#FF000000')) for r in ROLES}
         assets = {'bgImage': None, 'ornament': None}
-        dst = os.path.join(ASSET_DIR, tid)
+        os.makedirs(ASSET_DIR, exist_ok=True)
         for key, names in (('bgImage', ('bg.png', 'bg.jpg', 'bg.jpeg', 'bg.webp')), ('ornament', ('ornament.png',))):
             srcf = next((os.path.join(tdir, n) for n in names if os.path.exists(os.path.join(tdir, n))), None)
             if srcf:
-                fname = os.path.basename(srcf)
-                os.makedirs(dst, exist_ok=True)
-                shutil.copy2(srcf, os.path.join(dst, fname))
-                assets[key] = '%s/themes/%s/%s' % (OUT_DIR.replace(os.sep, '/'), tid, fname)
-        for extra in ('icons', 'font.ttf'):
-            p = os.path.join(tdir, extra)
-            if os.path.exists(p):
-                os.makedirs(dst, exist_ok=True)
-                target = os.path.join(dst, extra)
-                if os.path.isdir(p):
-                    shutil.copytree(p, target, dirs_exist_ok=True)
-                else:
-                    shutil.copy2(p, target)
+                ext = os.path.splitext(srcf)[1]
+                flat = '%s-%s%s' % (tid, key, ext)
+                shutil.copy2(srcf, os.path.join(ASSET_DIR, flat))
+                assets[key] = '%s/themes/%s' % (OUT_DIR.replace(os.sep, '/'), flat)
         themes.append({
             'id': tid,
             'name': meta.get('name', tid),
