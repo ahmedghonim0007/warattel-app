@@ -171,6 +171,25 @@ class _FakeRes implements HttpClientResponse {
 
 void _noop() {}
 
+Widget _wash(ThemeSpec spec, Widget child) {
+  final img = spec.bgImage;
+  return Directionality(
+    textDirection: TextDirection.rtl,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        if (img != null)
+          ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
+            child: Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+          ),
+        ColoredBox(color: spec.tok.bg.withOpacity(spec.scrim)),
+        child,
+      ],
+    ),
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -584,17 +603,58 @@ void main() {
     final themes = parseThemes(raw);
     final app = _app();
     app.storeThemes = themes;
-    final spec = themes.firstWhere((t) => t.id == 'theme-001');
+    final spec = themes.firstWhere((t) => t.id == 'theme-046');
     app.storeTok = spec.tok;
     app.storeThemeId = spec.id;
     app.storeBgImage = spec.bgImage;
-    await _pump(tester, Shell(app: app));
+    app.storeScrim = spec.scrim;
+    await _pump(tester, _wash(spec, Shell(app: app)));
     await tester.runAsync(() async {
       final bg = spec.bgImage;
       if (bg != null) await precacheImage(AssetImage(bg), tester.element(find.byType(Shell)));
     });
     await tester.pump(const Duration(milliseconds: 200));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/26-theme-applied.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/26-theme-feed-046.png'));
+  });
+
+  testWidgets('27 theme applied to the profile', (tester) async {
+    final raw = await rootBundle.loadString('assets/store/themes.json');
+    final themes = parseThemes(raw);
+    final spec = themes.firstWhere((t) => t.id == 'theme-046');
+    final app = _app();
+    await _pump(
+      tester,
+      _wash(
+        spec,
+        Scaffold(
+          backgroundColor: spec.tok.bg,
+          body: ProfileView(
+            tok: spec.tok,
+            name: 'عبد الرحمن الحسيني',
+            handle: 'abdulrahman.qari',
+            bio: 'تلاوات ومقامات · بيات وصبا · المسجد الأزهر',
+            country: 'القاهرة',
+            role: 'تلاوة قرآن',
+            kinds: const ['قارئ قرآن', 'مبتهل', 'مؤثر ديني'],
+            verified: true,
+            onCover: _noop,
+            avatar: '/av.jpg',
+            followers: 184200,
+            following: 126,
+            likes: 1400000,
+            posts: app.myPosts,
+            isMe: false,
+          ),
+          bottomNavigationBar: WNav(tok: spec.tok, index: 4, onAdd: () {}, onTap: (_) {}),
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      final bg = spec.bgImage;
+      if (bg != null) await precacheImage(AssetImage(bg), tester.element(find.byType(ProfileView)));
+    });
+    await tester.pump(const Duration(milliseconds: 200));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/27-theme-profile-046.png'));
   });
 
   testWidgets('23 store 120 themes stays lazy', (tester) async {

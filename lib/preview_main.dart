@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'screens/shell.dart';
-import 'screens/store_screen.dart';
 import 'store.dart';
 
 /// نقطة دخول للمعاينة على الويب بس (مش بتتبني في التطبيق):
@@ -37,6 +36,7 @@ class _PreviewAppState extends State<PreviewApp> {
         app.storeTok = t.tok;
         app.storeThemeId = t.id;
         app.storeBgImage = t.bgImage;
+        app.storeScrim = t.scrim;
       }
     }
     app.ready = true;
@@ -100,7 +100,7 @@ class _PreviewAppState extends State<PreviewApp> {
                 ]),
         );
       },
-      home: ready ? StoreScreen(app: app, initialTab: 'themes') : const Scaffold(body: Center(child: CircularProgressIndicator())),
+      home: ready ? Shell(app: app) : const Scaffold(body: Center(child: CircularProgressIndicator())),
     );
   }
 }
