@@ -37,6 +37,7 @@ class _StoreScreenState extends State<StoreScreen> {
               child: CustomScrollView(
                 cacheExtent: 600,
                 slivers: [
+                  SliverToBoxAdapter(child: _hero(tok)),
                   SliverToBoxAdapter(child: _sectionTitle(tok, 'الإطارات')),
                   _framesSliver(tok),
                   SliverToBoxAdapter(
@@ -58,7 +59,7 @@ class _StoreScreenState extends State<StoreScreen> {
 
   Widget _header(Tok tok) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       child: Row(
         children: [
           GestureDetector(
@@ -66,12 +67,44 @@ class _StoreScreenState extends State<StoreScreen> {
             behavior: HitTestBehavior.opaque,
             child: WIcon(WGlyph.chevronLeft, size: 18, color: tok.text, mirror: true),
           ),
+          const SizedBox(width: 10),
+          Text('المتجر', style: wt(14, color: tok.text, w: FontWeight.w700)),
           const Spacer(),
-          Text('المتجر', style: wt(13, color: tok.text, w: FontWeight.w700)),
+          // رصيد الكوينز — فوق الشمال
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: tok.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: tok.gold.withValues(alpha: 0.45)),
+            ),
+            child: Row(
+              children: [
+                Text('${widget.app.coins}', style: wt(13, color: tok.gold, w: FontWeight.w700)),
+                const SizedBox(width: 5),
+                _coin(tok, 14),
+                const SizedBox(width: 4),
+                Text('كوينز', style: wt(9.5, color: tok.dim)),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
+
+  Widget _coin(Tok tok, double s) => Container(
+        width: s,
+        height: s,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            colors: [tok.gold, tok.gold.withValues(alpha: 0.65)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+      );
 
   Widget _tabs(Tok tok) {
     const items = [('frames', 'الإطارات')];
@@ -118,6 +151,47 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
+  /// هيدر المتجر — بانر بسيط فوق الشبكة.
+  Widget _hero(Tok tok) {
+    final n = widget.app.storeFrames.length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            colors: [tok.surface2, tok.surface],
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+          ),
+          border: Border.all(color: tok.gold.withValues(alpha: 0.25)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('إطارات الحسابات', style: wt(15, color: tok.text, w: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text('غيّر إطار بروفايلك — $n إطار من الأرخص للأفخم',
+                      style: wt(10.5, color: tok.muted)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            framedAvatar(
+              frameId: widget.app.frame.isEmpty ? (widget.app.storeFrames.isEmpty ? '' : widget.app.storeFrames.last.id) : widget.app.frame,
+              size: 52,
+              child: Container(color: tok.surface2, child: Center(child: WIcon(WGlyph.person, size: 16, color: tok.muted))),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// شبكة الإطارات — كل الكتالوج من الملف، والسعر سطر تحت كل إطار.
   Widget _framesSliver(Tok tok) {
     final items = [...widget.app.storeFrames]..sort((a, b) => a.price.compareTo(b.price));
@@ -135,6 +209,7 @@ class _StoreScreenState extends State<StoreScreen> {
             final f = items[i];
             final active = widget.app.frame == f.id;
             final owned = widget.app.ownsFrame(f.id);
+            final canAfford = widget.app.coins >= f.price;
             return GestureDetector(
               onTap: () => owned ? _useCatalogFrame(f) : _buyCatalogFrame(f),
               behavior: HitTestBehavior.opaque,
@@ -186,14 +261,14 @@ class _StoreScreenState extends State<StoreScreen> {
                                 child: Text('استخدام', style: wt(11, color: tok.green, w: FontWeight.w700)),
                               )
                             : ElevatedButton(
-                                onPressed: () => _buyCatalogFrame(f),
+                                onPressed: canAfford ? () => _buyCatalogFrame(f) : null,
                                 style: ElevatedButton.styleFrom(
                                   padding: EdgeInsets.zero,
-                                  backgroundColor: tok.green,
+                                  backgroundColor: canAfford ? tok.green : tok.surface2,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
                                 ),
-                                child: Text('شراء', style: wt(11, color: const Color(0xFF04150F), w: FontWeight.w700)),
+                                child: Text('شراء', style: wt(11, color: canAfford ? const Color(0xFF04150F) : tok.dim, w: FontWeight.w700)),
                               ),
                       ),
                     ),
@@ -212,10 +287,15 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   Future<void> _buyCatalogFrame(FrameSpec f) async {
-    await widget.app.buyFrame(f.id);
+    final ok = await widget.app.buyFrame(f.id, f.price);
     if (!mounted) return;
     setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('إطار #${f.number} بقى ملكك — اضغط «استخدام»', style: wt(12.5, color: const Color(0xFFF3F6F4)))));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(
+        ok ? 'إطار #${f.number} بقى ملكك — اتخصم ${f.price} كوينز' : 'الرصيد مش كفاية لشراء إطار #${f.number}',
+        style: wt(12.5, color: const Color(0xFFF3F6F4)),
+      ),
+    ));
   }
 
   /// استخدام الإطار: يتطبق فوراً والتطبيق يخرج من المتجر للبروفايل.

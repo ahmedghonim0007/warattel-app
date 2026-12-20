@@ -36,6 +36,10 @@ class AppState extends ChangeNotifier {
   List<FrameSpec> storeFrames = const [];
   /// الإطارات اللي اتشرت (بتفضل بعد إغلاق التطبيق).
   Set<String> ownedFrames = <String>{};
+  /// رصيد الكوينز (بيتسجل على الجهاز).
+  int coins = 0;
+  /// رصيد الترحيب لأي حساب جديد.
+  static const int welcomeCoins = 500;
   String tab = 'foryou';
   List<dynamic> posts = [];
   List<dynamic> myPosts = [];
@@ -58,6 +62,7 @@ class AppState extends ChangeNotifier {
       }
       frame = _sp!.getString('frame') ?? '';
       ownedFrames = (_sp!.getStringList('ownedFrames') ?? const <String>[]).toSet();
+      coins = _sp!.getInt('coins') ?? welcomeCoins;
       await loadStoreThemes();
       await loadStoreFrames();
       final st = _sp!.getString('storeTheme');
@@ -146,12 +151,26 @@ class AppState extends ChangeNotifier {
 
   bool ownsFrame(String id) => ownedFrames.contains(id);
 
-  /// شراء إطار — بيتسجل على الجهاز ويفضل بعد ما التطبيق يتقفل.
-  Future<void> buyFrame(String id) async {
+  /// شراء إطار: بيخصم سعره من الرصيد. بيرجع false لو الرصيد مش كفاية.
+  Future<bool> buyFrame(String id, int price) async {
+    if (ownedFrames.contains(id)) return true;
+    if (price < 0 || coins < price) return false;
+    coins -= price;
     ownedFrames.add(id);
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.setStringList('ownedFrames', ownedFrames.toList());
+    await _sp!.setInt('coins', coins);
+    return true;
+  }
+
+  /// زيادة الرصيد (مكافآت/شراء) — الكسب نفسه لسه مش متبني.
+  Future<void> addCoins(int amount) async {
+    if (amount <= 0) return;
+    coins += amount;
+    notifyListeners();
+    _sp ??= await SharedPreferences.getInstance();
+    await _sp!.setInt('coins', coins);
   }
 
   /// بيقرا كتالوج الإطارات من الملف — إضافة إطار = بيانات + صورة، مش كود.

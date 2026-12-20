@@ -9,6 +9,8 @@ class FrameSpec {
   final String tier;
   final String image;
 
+  static final Map<String, FrameSpec> byId = <String, FrameSpec>{};
+
   const FrameSpec({
     required this.id,
     required this.number,
@@ -28,9 +30,14 @@ class FrameSpec {
   static List<FrameSpec> parse(String raw) {
     final m = jsonDecode(raw) as Map<String, dynamic>;
     final list = (m['frames'] as List?) ?? const [];
-    return list
+    final list2 = list
         .map((e) => FrameSpec.fromJson((e as Map).cast<String, dynamic>()))
         .where((f) => f.id.isNotEmpty && f.image.isNotEmpty)
         .toList();
+    byId.clear();
+    for (final f in list2) {
+      byId[f.id] = f;
+    }
+    return list2;
   }
 }

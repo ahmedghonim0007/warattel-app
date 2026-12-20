@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'frame_fx.dart';
+import 'frame_spec.dart';
+
 /// إطار صورة شخصية — بيتشرى من المتجر وبيتطبق على الصورة في البروفايل.
 class AvatarFrame {
   final String id;
@@ -27,7 +30,9 @@ AvatarFrame? frameOf(String id) {
 Widget framedAvatar({required String frameId, required double size, required Widget child}) {
   // إطار من الكتالوج (صورة في assets) — الفتحة الشفافة في نص الصورة هي مكان الصورة.
   if (frameId.startsWith('frame-')) {
-    return SizedBox(
+    final spec = FrameSpec.byId[frameId];
+    final animated = (spec?.number ?? 0) > 180;
+    final base = SizedBox(
       width: size,
       height: size,
       child: Stack(
@@ -47,6 +52,24 @@ Widget framedAvatar({required String frameId, required double size, required Wid
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+    if (!animated) return base;
+    // إطارات 181+ : حركة حوالين الإطار، والإطار نفسه ثابت.
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(size * 0.045),
+            child: base,
+          ),
+          Positioned.fill(
+            child: IgnorePointer(child: FrameFX(size: size, seed: spec?.number ?? 0)),
           ),
         ],
       ),

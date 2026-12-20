@@ -58,6 +58,10 @@ class _PreviewAppState extends State<PreviewApp> {
         app.storeDome = t.dome;
       }
     }
+    final qcoins = Uri.base.queryParameters['coins'];
+    if (qcoins != null) app.coins = int.tryParse(qcoins) ?? app.coins;
+    final qown = Uri.base.queryParameters['owned'];
+    if (qown != null && qown.isNotEmpty) app.ownedFrames = qown.split(',').toSet();
     final qf = Uri.base.queryParameters['frame'];
     if (qf != null && qf.isNotEmpty) app.frame = qf;
     app.ready = true;
