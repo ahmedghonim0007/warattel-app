@@ -18,7 +18,7 @@ class FrameFX extends StatefulWidget {
 class _FrameFXState extends State<FrameFX> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 3600),
+    duration: const Duration(milliseconds: 7200),
   )..repeat();
 
   @override
@@ -72,7 +72,7 @@ class _FxPainter extends CustomPainter {
     const n = 9;
     for (var i = 0; i < n; i++) {
       final ph = (i * 0.37 + seed * 0.11) % 1.0;
-      final ang = (i / n) * 2 * math.pi + t * 2 * math.pi * 0.5;
+      final ang = (i / n) * 2 * math.pi + t * 2 * math.pi;
       final rad = rRing + math.sin((t + ph) * 2 * math.pi) * size.width * 0.018;
       final pos = c + Offset(math.cos(ang) * rad, math.sin(ang) * rad);
       final tw = 0.35 + 0.65 * (0.5 + 0.5 * math.sin((t * 3 + ph) * 2 * math.pi));
@@ -81,7 +81,7 @@ class _FxPainter extends CustomPainter {
     }
 
     // لمعان بيمر على الحرف — دواير خفيفة بدل shader جديد كل فريم
-    final sweep = t % 1.0;
+    final sweep = (t * 2) % 1.0;
     final angS = sweep * 2 * math.pi;
     final p1 = c + Offset(math.cos(angS) * rRing, math.sin(angS) * rRing);
     for (var i = 3; i >= 1; i--) {
