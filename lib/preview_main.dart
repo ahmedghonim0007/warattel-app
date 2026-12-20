@@ -51,6 +51,7 @@ class _PreviewAppState extends State<PreviewApp> {
         app.storeBgImage = t.bgImage;
         app.storeScrim = t.scrim;
         app.storeBlur = t.blur;
+        app.storeInsetFrac = t.insetFrac;
       }
     }
     app.ready = true;
