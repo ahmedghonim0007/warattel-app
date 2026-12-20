@@ -32,6 +32,9 @@ class ProfileView extends StatefulWidget {
   final double coverOffsetY;
   final List<String> kinds;
   final bool verified;
+
+  /// الاسم جوه قبة جامع (بيجي من الثيم).
+  final bool dome;
   final bool isLive;
   final VoidCallback? onLive;
   final VoidCallback? onStartLive;
@@ -78,6 +81,7 @@ class ProfileView extends StatefulWidget {
     this.coverOffsetY = 0,
     this.kinds = const [],
     this.verified = false,
+    this.dome = false,
     this.isLive = false,
     this.onLive,
     this.onStartLive,
@@ -418,6 +422,7 @@ class _ProfileViewState extends State<ProfileView> {
         ],
       ],
     );
+    if (!widget.dome) return row;
     // الاسم جوه قبة جامع، والغلاف فوقها مباشرة.
     return Transform.translate(
       offset: const Offset(0, -14),

@@ -34,7 +34,8 @@
         "bgImage": "assets/store/themes/theme-000-bgImage.jpg",
         "ornament": null
       },
-      "veil": true
+      "veil": true,
+      "dome": true
     },
     {
       "id": "theme-001",

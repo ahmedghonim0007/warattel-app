@@ -53,6 +53,7 @@ class _PreviewAppState extends State<PreviewApp> {
         app.storeBlur = t.blur;
         app.storeInsetFrac = t.insetFrac;
         app.storeVeil = t.veil;
+        app.storeDome = t.dome;
       }
     }
     app.ready = true;

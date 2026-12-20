@@ -261,6 +261,7 @@ class _PersonPageScreenState extends State<PersonPageScreen> {
       backgroundColor: tok.bg,
       body: ProfileView(
         tok: tok,
+        dome: widget.app.storeDome,
         name: (u['name'] ?? '').toString(),
         handle: (u['handle'] ?? '').toString(),
         code: (u['code'] ?? '').toString(),

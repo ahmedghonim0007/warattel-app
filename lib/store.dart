@@ -27,6 +27,8 @@ class AppState extends ChangeNotifier {
   List<double> storeInsetFrac = const [0, 0, 0, 0];
   /// حجاب ناعم فوق صورة الثيم بدل المستطيل.
   bool storeVeil = false;
+  /// هل الثيم عايز اسم الموهبة جوه قبة جامع؟
+  bool storeDome = false;
   /// كتالوج ثيمات المتجر (بيتحمّل من assets/store/themes.json).
   List<ThemeSpec> storeThemes = const [];
   String tab = 'foryou';
@@ -62,19 +64,7 @@ class AppState extends ChangeNotifier {
             storeBlur = t.blur;
             storeInsetFrac = t.insetFrac;
             storeVeil = t.veil;
-          }
-        }
-      } else {
-        // أول تشغيل: الثيم الافتراضي بتاع التطبيق (أول ثيم في الكتالوج).
-        for (final t in storeThemes) {
-          if (t.id == 'theme-000') {
-            storeTok = t.tok;
-            storeThemeId = t.id;
-            storeBgImage = t.bgImage;
-            storeScrim = t.scrim;
-            storeBlur = t.blur;
-            storeInsetFrac = t.insetFrac;
-            storeVeil = t.veil;
+            storeDome = t.dome;
           }
         }
       }
@@ -156,6 +146,7 @@ class AppState extends ChangeNotifier {
     storeBlur = t.blur;
     storeInsetFrac = t.insetFrac;
     storeVeil = t.veil;
+    storeDome = t.dome;
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.setString('storeTheme', t.id);
@@ -169,6 +160,7 @@ class AppState extends ChangeNotifier {
     storeBlur = 28;
     storeInsetFrac = const [0, 0, 0, 0];
     storeVeil = false;
+    storeDome = false;
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.remove('storeTheme');

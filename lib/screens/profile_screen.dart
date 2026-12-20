@@ -239,6 +239,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onRefresh: () => widget.app.refreshProfile(),
       child: ProfileView(
       tok: widget.tok,
+      dome: widget.app.storeDome,
       name: (me['name'] ?? '').toString(),
       handle: (me['handle'] ?? '').toString(),
       code: (me['code'] ?? '').toString(),

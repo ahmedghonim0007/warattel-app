@@ -31,6 +31,9 @@ class ThemeSpec {
   /// حجاب ناعم فوق الصورة (تدرّج) بدل تغميق الشاشة بمستطيل مصمت.
   final bool veil;
 
+  /// اسم الموهبة جوه قبة جامع في البروفايل.
+  final bool dome;
+
   const ThemeSpec({
     required this.id,
     required this.name,
@@ -43,6 +46,7 @@ class ThemeSpec {
     this.blur = 28,
     this.insetFrac = const [0, 0, 0, 0],
     this.veil = false,
+    this.dome = false,
   });
 
   factory ThemeSpec.fromJson(Map<String, dynamic> j) {
@@ -68,6 +72,7 @@ class ThemeSpec {
       blur: blur,
       insetFrac: insetFrac,
       veil: j['veil'] == true,
+      dome: j['dome'] == true,
       tok: Tok(
         isDark: dark,
         bg: bg.isEmpty
@@ -113,6 +118,7 @@ class ThemeSpec {
         },
         'scrim': scrim,
         'veil': veil,
+        'dome': dome,
         'insets': {'l': insetFrac[0], 't': insetFrac[1], 'r': insetFrac[2], 'b': insetFrac[3]},
         'assets': {'bgImage': bgImage, 'ornament': ornament},
       };
