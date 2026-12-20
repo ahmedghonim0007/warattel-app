@@ -13,6 +13,8 @@ jobs:
           cache: true
       - name: Pub get
         run: flutter pub get
+      - name: Scaffold web
+        run: flutter create . --platforms web --project-name warattel
       - name: Build web
         run: flutter build web --release --base-href /
       - uses: actions/upload-artifact@v4
