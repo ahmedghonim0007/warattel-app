@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'screens/shell.dart';
+import 'screens/store_screen.dart';
 import 'store.dart';
 
 /// نقطة دخول للمعاينة على الويب بس (مش بتتبني في التطبيق):
@@ -44,6 +45,7 @@ class _PreviewAppState extends State<PreviewApp> {
 
   Future<void> _boot() async {
     await app.loadStoreThemes();
+    await app.loadStoreFrames();
     for (final t in app.storeThemes) {
       if (t.id == kPreviewTheme) {
         app.storeTok = t.tok;
@@ -56,6 +58,8 @@ class _PreviewAppState extends State<PreviewApp> {
         app.storeDome = t.dome;
       }
     }
+    final qf = Uri.base.queryParameters['frame'];
+    if (qf != null && qf.isNotEmpty) app.frame = qf;
     app.ready = true;
     app.me = {
       'id': 'preview',
@@ -154,7 +158,11 @@ class _PreviewAppState extends State<PreviewApp> {
                 ]),
         );
       },
-      home: ready ? Shell(app: app, initialIndex: previewTabFromUrl()) : const Scaffold(body: Center(child: CircularProgressIndicator())),
+      home: !ready
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : (Uri.base.queryParameters['screen'] == 'store'
+              ? StoreScreen(app: app)
+              : Shell(app: app, initialIndex: previewTabFromUrl())),
     );
   }
 }
