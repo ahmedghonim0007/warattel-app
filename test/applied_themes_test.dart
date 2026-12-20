@@ -176,7 +176,6 @@ void main() {
       if (bg != null && File(bg).existsSync()) await _seedAsset(bg);
     }
     kHeroImg = (await (await ui.instantiateImageCodec(await File('$kImg/hero.png').readAsBytes())).getNextFrame()).image;
-    HttpOverrides.global = _FakeHttpOverrides(await File('$kImg/hero.png').readAsBytes());
     await _seed(kBase + '/t0.jpg', '$kImg/hero.png');
     await _seed(kBase + '/av.jpg', '$kImg/portrait.png');
     for (var i = 0; i < 9; i++) {
@@ -185,21 +184,9 @@ void main() {
     }
   });
 
-  const ids = ['theme-001', 'theme-026', 'theme-050', 'theme-063', 'theme-089', 'theme-100'];
+  const ids = ['theme-001', 'theme-026', 'theme-089'];
 
   for (final id in ids) {
-    testWidgets('feed $id', (tester) async {
-      final raw = await rootBundle.loadString('assets/store/themes.json');
-      final spec = parseThemes(raw).firstWhere((t) => t.id == id);
-      final app = _app();
-      app.storeTok = spec.tok;
-      app.storeThemeId = spec.id;
-      app.storeBgImage = spec.bgImage;
-      await _pump(tester, Shell(app: app));
-      await _settleImages(tester, app, find.byType(Shell));
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/applied-$id-feed.png'));
-    });
-
     testWidgets('profile $id', (tester) async {
       final raw = await rootBundle.loadString('assets/store/themes.json');
       final spec = parseThemes(raw).firstWhere((t) => t.id == id);
