@@ -146,7 +146,11 @@ class AppState extends ChangeNotifier {
     await _sp!.remove('storeTheme');
   }
 
-  Tok tokForPlatform(Brightness platform) => storeTok ?? tokFor(theme, platform: platform);
+  Tok tokForPlatform(Brightness platform) {
+    final base = storeTok ?? tokFor(theme, platform: platform);
+    if (storeBgImage == null) return base;
+    return base.wash(storeScrim);
+  }
 
   Future<void> setFrame(String id) async {
     frame = id;

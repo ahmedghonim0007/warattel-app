@@ -95,7 +95,6 @@ class _PreviewAppState extends State<PreviewApp> {
               ? body
               : Stack(fit: StackFit.expand, children: [
                   Image.asset(img, fit: BoxFit.cover),
-                  ColoredBox(color: tok.bg),
                   body,
                 ]),
         );

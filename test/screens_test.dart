@@ -183,7 +183,6 @@ Widget _wash(ThemeSpec spec, Widget child) {
             imageFilter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
             child: Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
           ),
-        ColoredBox(color: spec.tok.bg.withOpacity(spec.scrim)),
         child,
       ],
     ),
@@ -627,9 +626,9 @@ void main() {
       _wash(
         spec,
         Scaffold(
-          backgroundColor: spec.tok.bg,
+          backgroundColor: spec.tok.wash(spec.scrim).bg,
           body: ProfileView(
-            tok: spec.tok,
+            tok: spec.tok.wash(spec.scrim),
             name: 'عبد الرحمن الحسيني',
             handle: 'abdulrahman.qari',
             bio: 'تلاوات ومقامات · بيات وصبا · المسجد الأزهر',
@@ -645,7 +644,7 @@ void main() {
             posts: app.myPosts,
             isMe: false,
           ),
-          bottomNavigationBar: WNav(tok: spec.tok, index: 4, onAdd: () {}, onTap: (_) {}),
+          bottomNavigationBar: WNav(tok: spec.tok.wash(spec.scrim), index: 4, onAdd: () {}, onTap: (_) {}),
         ),
       ),
     );

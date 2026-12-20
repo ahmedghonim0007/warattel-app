@@ -78,7 +78,6 @@ class _WarattelAppState extends State<WarattelApp> {
                       imageFilter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
                       child: Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
                     ),
-                    ColoredBox(color: tok.bg.withOpacity(app.storeScrim)),
                     body,
                   ],
                 ),
