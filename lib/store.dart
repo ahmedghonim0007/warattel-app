@@ -38,6 +38,25 @@ class AppState extends ChangeNotifier {
   Set<String> ownedFrames = <String>{};
   /// رصيد الكوينز (بيتسجل على الجهاز).
   int coins = 0;
+  /// إيميل الحساب اللي سجّل دخول بجوجل (بيتسجل وقت الدخول، وبيفضل بعد إغلاق التطبيق).
+  String accountEmail = '';
+  /// حساب المالك للتجربة: بيبدأ برصيد كبير وبيتخصم منه عادي زي أي حساب.
+  static const String kRichEmail = 'hahah09ahaha@gmail.com';
+  static const int kRichCoins = 99999999;
+
+  /// هل الحساب الحالي هو حساب المالك؟
+  bool get isRichAccount => accountEmail.trim().toLowerCase() == kRichEmail;
+
+  /// بيدي حساب المالك رصيد البداية مرة واحدة بس، وبعدها الخصم بيمشي طبيعي.
+  Future<void> _grantRichCoinsIfNeeded() async {
+    if (!isRichAccount) return;
+    _sp ??= await SharedPreferences.getInstance();
+    if (_sp!.getBool('richGranted') ?? false) return;
+    coins = kRichCoins;
+    await _sp!.setInt('coins', coins);
+    await _sp!.setBool('richGranted', true);
+    notifyListeners();
+  }
   /// رصيد الترحيب لأي حساب جديد.
   static const int welcomeCoins = 500;
   /// مكافأة يومية — مقفولة لحد ما يتقرر نظام الكسب. تتفتح بتغيير العلم ده بس.
@@ -68,6 +87,8 @@ class AppState extends ChangeNotifier {
       frame = _sp!.getString('frame') ?? '';
       ownedFrames = (_sp!.getStringList('ownedFrames') ?? const <String>[]).toSet();
       coins = _sp!.getInt('coins') ?? welcomeCoins;
+      accountEmail = _sp!.getString('email') ?? '';
+      await _grantRichCoinsIfNeeded();
       lastRewardDay = _sp!.getString('rewardDay') ?? '';
       await _maybeDailyReward();
       await loadStoreThemes();
@@ -336,6 +357,9 @@ class AppState extends ChangeNotifier {
     me = user;
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.setString('uid', uid);
+    await _sp!.setString('email', info.email.trim().toLowerCase());
+    accountEmail = info.email.trim().toLowerCase();
+    await _grantRichCoinsIfNeeded();
     await _sp!.setString('handle', (me!['handle'] ?? '').toString());
     await _sp!.setString('name', (me!['name'] ?? '').toString());
     await _sp!.setString('bio', (me!['bio'] ?? '').toString());
