@@ -120,7 +120,7 @@ class _StoreScreenState extends State<StoreScreen> {
 
   /// شبكة الإطارات — كل الكتالوج من الملف، والسعر سطر تحت كل إطار.
   Widget _framesSliver(Tok tok) {
-    final items = widget.app.storeFrames;
+    final items = [...widget.app.storeFrames]..sort((a, b) => a.price.compareTo(b.price));
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 18),
       sliver: SliverGrid(
@@ -128,14 +128,15 @@ class _StoreScreenState extends State<StoreScreen> {
           crossAxisCount: 3,
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          mainAxisExtent: 158,
+          mainAxisExtent: 196,
         ),
         delegate: SliverChildBuilderDelegate(
           (context, i) {
             final f = items[i];
             final active = widget.app.frame == f.id;
+            final owned = widget.app.ownsFrame(f.id);
             return GestureDetector(
-              onTap: () => _applyCatalogFrame(f),
+              onTap: () => owned ? _useCatalogFrame(f) : _buyCatalogFrame(f),
               behavior: HitTestBehavior.opaque,
               child: Container(
                 decoration: BoxDecoration(
@@ -168,6 +169,34 @@ class _StoreScreenState extends State<StoreScreen> {
                         Text('كوينز', style: wt(9.5, color: tok.dim)),
                       ],
                     ),
+                    const SizedBox(height: 6),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: SizedBox(
+                        height: 28,
+                        width: double.infinity,
+                        child: owned
+                            ? OutlinedButton(
+                                onPressed: () => _useCatalogFrame(f),
+                                style: OutlinedButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  side: BorderSide(color: tok.green),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+                                ),
+                                child: Text('استخدام', style: wt(11, color: tok.green, w: FontWeight.w700)),
+                              )
+                            : ElevatedButton(
+                                onPressed: () => _buyCatalogFrame(f),
+                                style: ElevatedButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  backgroundColor: tok.green,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+                                ),
+                                child: Text('شراء', style: wt(11, color: const Color(0xFF04150F), w: FontWeight.w700)),
+                              ),
+                      ),
+                    ),
                     const SizedBox(height: 8),
                   ],
                 ),
@@ -182,11 +211,18 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  Future<void> _applyCatalogFrame(FrameSpec f) async {
-    await widget.app.setFrame(f.id);
+  Future<void> _buyCatalogFrame(FrameSpec f) async {
+    await widget.app.buyFrame(f.id);
     if (!mounted) return;
     setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('إطار #${f.number} اتطبق', style: wt(12.5, color: const Color(0xFFF3F6F4)))));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('إطار #${f.number} بقى ملكك — اضغط «استخدام»', style: wt(12.5, color: const Color(0xFFF3F6F4)))));
+  }
+
+  /// استخدام الإطار: يتطبق فوراً والتطبيق يخرج من المتجر للبروفايل.
+  Future<void> _useCatalogFrame(FrameSpec f) async {
+    await widget.app.setFrame(f.id);
+    if (!mounted) return;
+    Navigator.of(context).maybePop();
   }
 
   Future<void> _applyTheme(ThemeSpec t) async {

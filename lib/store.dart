@@ -34,6 +34,8 @@ class AppState extends ChangeNotifier {
   List<ThemeSpec> storeThemes = const [];
   /// كتالوج إطارات المتجر (بيتحمّل من assets/store/frames.json).
   List<FrameSpec> storeFrames = const [];
+  /// الإطارات اللي اتشرت (بتفضل بعد إغلاق التطبيق).
+  Set<String> ownedFrames = <String>{};
   String tab = 'foryou';
   List<dynamic> posts = [];
   List<dynamic> myPosts = [];
@@ -55,6 +57,7 @@ class AppState extends ChangeNotifier {
         }
       }
       frame = _sp!.getString('frame') ?? '';
+      ownedFrames = (_sp!.getStringList('ownedFrames') ?? const <String>[]).toSet();
       await loadStoreThemes();
       await loadStoreFrames();
       final st = _sp!.getString('storeTheme');
@@ -139,6 +142,16 @@ class AppState extends ChangeNotifier {
       storeThemes = const [];
     }
     notifyListeners();
+  }
+
+  bool ownsFrame(String id) => ownedFrames.contains(id);
+
+  /// شراء إطار — بيتسجل على الجهاز ويفضل بعد ما التطبيق يتقفل.
+  Future<void> buyFrame(String id) async {
+    ownedFrames.add(id);
+    notifyListeners();
+    _sp ??= await SharedPreferences.getInstance();
+    await _sp!.setStringList('ownedFrames', ownedFrames.toList());
   }
 
   /// بيقرا كتالوج الإطارات من الملف — إضافة إطار = بيانات + صورة، مش كود.
