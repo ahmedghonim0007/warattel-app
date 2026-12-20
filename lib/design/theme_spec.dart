@@ -19,6 +19,9 @@ class ThemeSpec {
   /// زخرفة فوق الشاشة — اختياري.
   final String? ornament;
 
+  /// نسبة تغميق الخلفية فوق الصورة (0-1) عشان الكلام يفضل مقروء.
+  final double scrim;
+
   const ThemeSpec({
     required this.id,
     required this.name,
@@ -27,6 +30,7 @@ class ThemeSpec {
     required this.tok,
     this.bgImage,
     this.ornament,
+    this.scrim = 0.62,
   });
 
   factory ThemeSpec.fromJson(Map<String, dynamic> j) {
@@ -36,6 +40,7 @@ class ThemeSpec {
     final assets = (j['assets'] as Map?)?.cast<String, dynamic>() ?? const {};
     final bg = (assets['bgImage'] ?? '').toString();
     final orn = (assets['ornament'] ?? '').toString();
+    final scrim = ((j['scrim'] as num?) ?? 0.62).toDouble().clamp(0.0, 1.0);
     return ThemeSpec(
       id: (j['id'] ?? '').toString(),
       name: (j['name'] ?? '').toString(),
@@ -43,9 +48,12 @@ class ThemeSpec {
       dark: dark,
       bgImage: bg.isEmpty ? null : bg,
       ornament: orn.isEmpty ? null : orn,
+      scrim: scrim,
       tok: Tok(
         isDark: dark,
-        bg: col('bg', dark ? '#070A09' : '#FFFFFF'),
+        bg: bg.isEmpty
+            ? col('bg', dark ? '#070A09' : '#FFFFFF')
+            : col('bg', dark ? '#070A09' : '#FFFFFF').withValues(alpha: scrim),
         surface: col('surface', dark ? '#0E1411' : '#F6F7F6'),
         surface2: col('surface2', dark ? '#141C18' : '#EFF2F0'),
         text: col('text', dark ? '#F3F6F4' : '#0B1210'),
@@ -84,6 +92,7 @@ class ThemeSpec {
           'danger': _str(tok.danger),
           'cover': _str(tok.cover),
         },
+        'scrim': scrim,
         'assets': {'bgImage': bgImage, 'ornament': ornament},
       };
 }

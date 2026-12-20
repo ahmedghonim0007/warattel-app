@@ -549,6 +549,19 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/22-store-frames.png'));
   });
 
+  testWidgets('24 store real catalogue from assets', (tester) async {
+    final raw = await rootBundle.loadString('assets/store/themes.json');
+    final themes = parseThemes(raw);
+    expect(themes.length, 100);
+    final app = _app();
+    app.storeThemes = themes;
+    await _pump(tester, StoreScreen(app: app, initialTab: 'themes'));
+    final built = tester.widgetList(find.byType(ThemeCard)).length;
+    expect(built, greaterThan(0));
+    expect(built, lessThan(30));
+    debugPrint('catalogue: ${themes.length} themes, built cards: $built');
+  });
+
   testWidgets('23 store 120 themes stays lazy', (tester) async {
     final app = _app();
     app.storeThemes = List.generate(

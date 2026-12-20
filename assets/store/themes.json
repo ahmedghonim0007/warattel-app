@@ -1,48 +1,2605 @@
 {
   "version": 1,
-  "_comment": "ثيمات المتجر. لإضافة ثيم: انسخ بلوك، غيّر id/name/desc/colors، وحط الصور في assets/store/ لو فيه. مفيش كود بيتغير.",
   "themes": [
     {
-      "id": "green",
-      "name": "أخضر ديني",
-      "desc": "الأخضر الهادئ",
+      "id": "theme-001",
+      "name": "ثيم 1",
+      "desc": "",
       "dark": true,
       "colors": {
-        "bg": "#FF070A09", "surface": "#FF0E1411", "surface2": "#FF141C18",
-        "text": "#FFF3F6F4", "muted": "#FF8E9F96", "hair": "#13FFFFFF",
-        "line2": "#1FFFFFFF", "dim": "#FF65766D", "accent": "#FF17C08A",
-        "accentSoft": "#2117C08A", "gold": "#FFDFBC7A", "goldSoft": "#1FDFBC7A",
-        "danger": "#FFE06C6C", "cover": "#FF0C1712"
+        "bg": "#FF0E0803",
+        "surface": "#FF201407",
+        "surface2": "#FF33200C",
+        "text": "#FFFFFCF2",
+        "muted": "#FFA39F97",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF605B54",
+        "accent": "#FFFFCE30",
+        "accentSoft": "#21FFCE30",
+        "gold": "#FFF9CB36",
+        "goldSoft": "#1FF9CB36",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0E0803"
       },
-      "assets": { "bgImage": null, "ornament": null }
+      "assets": {
+        "bgImage": "assets/store/themes/theme-001/bg.jpg",
+        "ornament": null
+      }
     },
     {
-      "id": "dark",
-      "name": "غامق",
-      "desc": "أسود ليلي",
+      "id": "theme-002",
+      "name": "ثيم 2",
+      "desc": "",
       "dark": true,
       "colors": {
-        "bg": "#FF0B0C0D", "surface": "#FF15171A", "surface2": "#FF1D2024",
-        "text": "#FFF1F2F3", "muted": "#FF9AA1A7", "hair": "#14FFFFFF",
-        "line2": "#24FFFFFF", "dim": "#FF6C747A", "accent": "#FFD9DEE2",
-        "accentSoft": "#1FD9DEE2", "gold": "#FFE6C384", "goldSoft": "#1FE6C384",
-        "danger": "#FFE4695C", "cover": "#FF15171A"
+        "bg": "#FF090806",
+        "surface": "#FF161310",
+        "surface2": "#FF241F1A",
+        "text": "#FFFFFBF3",
+        "muted": "#FFA19F99",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5C5B57",
+        "accent": "#FFFFCA3D",
+        "accentSoft": "#21FFCA3D",
+        "gold": "#FFFFF35C",
+        "goldSoft": "#1FFFF35C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF090806"
       },
-      "assets": { "bgImage": null, "ornament": null }
+      "assets": {
+        "bgImage": "assets/store/themes/theme-002/bg.jpg",
+        "ornament": null
+      }
     },
     {
-      "id": "light",
-      "name": "فاتح",
-      "desc": "نهاري أبيض",
-      "dark": false,
+      "id": "theme-003",
+      "name": "ثيم 3",
+      "desc": "",
+      "dark": true,
       "colors": {
-        "bg": "#FFFFFFFF", "surface": "#FFF6F7F6", "surface2": "#FFEFF2F0",
-        "text": "#FF0B1210", "muted": "#FF6E7C76", "hair": "#FFE6EAE8",
-        "line2": "#FFDDE3E0", "dim": "#FF8D9A94", "accent": "#FF12A576",
-        "accentSoft": "#FFE3F5EE", "gold": "#FFB18B3F", "goldSoft": "#FFF6EEDC",
-        "danger": "#FFC4453A", "cover": "#FFEDE7DA"
+        "bg": "#FF0B0A09",
+        "surface": "#FF181514",
+        "surface2": "#FF24201E",
+        "text": "#FFFFF9F3",
+        "muted": "#FFA29E9A",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5E5B59",
+        "accent": "#FFFFA73D",
+        "accentSoft": "#21FFA73D",
+        "gold": "#FFFFEAD4",
+        "goldSoft": "#1FFFEAD4",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0B0A09"
       },
-      "assets": { "bgImage": null, "ornament": null }
+      "assets": {
+        "bgImage": "assets/store/themes/theme-003/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-004",
+      "name": "ثيم 4",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF06111E",
+        "surface": "#FF0A1B31",
+        "surface2": "#FF0E2644",
+        "text": "#FFF1FBFF",
+        "muted": "#FF98A2A9",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF56616B",
+        "accent": "#FF1AC7FF",
+        "accentSoft": "#211AC7FF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF06111E"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-004/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-005",
+      "name": "ثيم 5",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF2C1810",
+        "surface": "#FF3D2116",
+        "surface2": "#FF4E2B1C",
+        "text": "#FFFFF8F1",
+        "muted": "#FFAFA39B",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF74645C",
+        "accent": "#FFFF921A",
+        "accentSoft": "#21FF921A",
+        "gold": "#FFFFFEED",
+        "goldSoft": "#1FFFFEED",
+        "danger": "#FFE06C6C",
+        "cover": "#FF2C1810"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-005/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-006",
+      "name": "ثيم 6",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF131D29",
+        "surface": "#FF1B2838",
+        "surface2": "#FF223448",
+        "text": "#FFEFF7FD",
+        "muted": "#FF9CA4AC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5E6771",
+        "accent": "#FF007BE5",
+        "accentSoft": "#21007BE5",
+        "gold": "#FFF7F5F3",
+        "goldSoft": "#1FF7F5F3",
+        "danger": "#FFE06C6C",
+        "cover": "#FF131D29"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-006/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-007",
+      "name": "ثيم 7",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF171D25",
+        "surface": "#FF202933",
+        "surface2": "#FF293442",
+        "text": "#FFF3F8FF",
+        "muted": "#FF9FA5AC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF62686F",
+        "accent": "#FF3D93FF",
+        "accentSoft": "#213D93FF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF171D25"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-007/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-008",
+      "name": "ثيم 8",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0D111F",
+        "surface": "#FF141A2F",
+        "surface2": "#FF1B2240",
+        "text": "#FFF3F6FF",
+        "muted": "#FF9B9FAA",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5B5F6B",
+        "accent": "#FF396FFF",
+        "accentSoft": "#21396FFF",
+        "gold": "#FFE69A37",
+        "goldSoft": "#1FE69A37",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0D111F"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-008/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-009",
+      "name": "ثيم 9",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0F0521",
+        "surface": "#FF190934",
+        "surface2": "#FF220C48",
+        "text": "#FFF9F0FF",
+        "muted": "#FFA097AA",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5F556C",
+        "accent": "#FF9E14FE",
+        "accentSoft": "#219E14FE",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0F0521"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-009/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-010",
+      "name": "ثيم 10",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF100B06",
+        "surface": "#FF20170D",
+        "surface2": "#FF302314",
+        "text": "#FFFFF9F2",
+        "muted": "#FFA49F98",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF615C57",
+        "accent": "#FFFFA62E",
+        "accentSoft": "#21FFA62E",
+        "gold": "#FFFEED9D",
+        "goldSoft": "#1FFEED9D",
+        "danger": "#FFE06C6C",
+        "cover": "#FF100B06"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-010/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-011",
+      "name": "ثيم 11",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0E1B2C",
+        "surface": "#FF14263D",
+        "surface2": "#FF19314E",
+        "text": "#FFF1F8FF",
+        "muted": "#FF9BA4AE",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5B6673",
+        "accent": "#FF1F9AFF",
+        "accentSoft": "#211F9AFF",
+        "gold": "#FFFFDC49",
+        "goldSoft": "#1FFFDC49",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0E1B2C"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-011/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-012",
+      "name": "ثيم 12",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF150404",
+        "surface": "#FF280908",
+        "surface2": "#FF3B0D0C",
+        "text": "#FFFFF2F1",
+        "muted": "#FFA69897",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF645554",
+        "accent": "#FFFE3017",
+        "accentSoft": "#21FE3017",
+        "gold": "#FFB58341",
+        "goldSoft": "#1FB58341",
+        "danger": "#FFE06C6C",
+        "cover": "#FF150404"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-012/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-013",
+      "name": "ثيم 13",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0C1B07",
+        "surface": "#FF142D0C",
+        "surface2": "#FF1C3F11",
+        "text": "#FFFAFFF0",
+        "muted": "#FF9FA897",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5D6856",
+        "accent": "#FFADFF07",
+        "accentSoft": "#21ADFF07",
+        "gold": "#FFA58150",
+        "goldSoft": "#1FA58150",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0C1B07"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-013/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-014",
+      "name": "ثيم 14",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0A112B",
+        "surface": "#FF0F183D",
+        "surface2": "#FF14204F",
+        "text": "#FFF0F8FF",
+        "muted": "#FF99A0AE",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF585F73",
+        "accent": "#FF0792FE",
+        "accentSoft": "#210792FE",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0A112B"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-014/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-015",
+      "name": "ثيم 15",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF180F07",
+        "surface": "#FF291A0D",
+        "surface2": "#FF3B2513",
+        "text": "#FFFFFBF1",
+        "muted": "#FFA7A198",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF665F57",
+        "accent": "#FFFFC121",
+        "accentSoft": "#21FFC121",
+        "gold": "#FFFFF99D",
+        "goldSoft": "#1FFFF99D",
+        "danger": "#FFE06C6C",
+        "cover": "#FF180F07"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-015/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-016",
+      "name": "ثيم 16",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1C1E20",
+        "surface": "#FF27292C",
+        "surface2": "#FF323438",
+        "text": "#FFFFFBF3",
+        "muted": "#FFA9A7A3",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF696968",
+        "accent": "#FFFFC83D",
+        "accentSoft": "#21FFC83D",
+        "gold": "#FFFFCE94",
+        "goldSoft": "#1FFFCE94",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1C1E20"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-016/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-017",
+      "name": "ثيم 17",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF291319",
+        "surface": "#FF381B23",
+        "surface2": "#FF48222D",
+        "text": "#FFFFF3F6",
+        "muted": "#FFAD9EA2",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF715F64",
+        "accent": "#FFFF3D73",
+        "accentSoft": "#21FF3D73",
+        "gold": "#FFFFF2EA",
+        "goldSoft": "#1FFFF2EA",
+        "danger": "#FFE06C6C",
+        "cover": "#FF291319"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-017/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-018",
+      "name": "ثيم 18",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF2D1D0F",
+        "surface": "#FF3F2714",
+        "surface2": "#FF50321A",
+        "text": "#FFFFFAF1",
+        "muted": "#FFAFA69B",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF75685C",
+        "accent": "#FFFFB01D",
+        "accentSoft": "#21FFB01D",
+        "gold": "#FFFFFEED",
+        "goldSoft": "#1FFFFEED",
+        "danger": "#FFE06C6C",
+        "cover": "#FF2D1D0F"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-018/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-019",
+      "name": "ثيم 19",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0E1E2E",
+        "surface": "#FF142A3F",
+        "surface2": "#FF193551",
+        "text": "#FFF1F8FF",
+        "muted": "#FF9BA5AF",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5B6875",
+        "accent": "#FF1797FE",
+        "accentSoft": "#211797FE",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0E1E2E"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-019/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-020",
+      "name": "ثيم 20",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0B0E16",
+        "surface": "#FF121826",
+        "surface2": "#FF1A2235",
+        "text": "#FFEFF6FF",
+        "muted": "#FF989EA6",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF585D65",
+        "accent": "#FF0271FF",
+        "accentSoft": "#210271FF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0B0E16"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-020/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-021",
+      "name": "ثيم 21",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF221F1B",
+        "surface": "#FF2E2B25",
+        "surface2": "#FF3B372F",
+        "text": "#FFFFF9F2",
+        "muted": "#FFABA6A0",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6D6964",
+        "accent": "#FFFFA62B",
+        "accentSoft": "#21FFA62B",
+        "gold": "#FFFFFDEC",
+        "goldSoft": "#1FFFFDEC",
+        "danger": "#FFE06C6C",
+        "cover": "#FF221F1B"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-021/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-022",
+      "name": "ثيم 22",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF181924",
+        "surface": "#FF212332",
+        "surface2": "#FF2A2D40",
+        "text": "#FFFFF3F1",
+        "muted": "#FFA7A0A3",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF66636A",
+        "accent": "#FFFF3721",
+        "accentSoft": "#21FF3721",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF181924"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-022/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-023",
+      "name": "ثيم 23",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0F160D",
+        "surface": "#FF192416",
+        "surface2": "#FF22321F",
+        "text": "#FFFCFFF1",
+        "muted": "#FFA2A69A",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF60655B",
+        "accent": "#FFD6FF1C",
+        "accentSoft": "#21D6FF1C",
+        "gold": "#FFB1ADA4",
+        "goldSoft": "#1FB1ADA4",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0F160D"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-023/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-024",
+      "name": "ثيم 24",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0C142D",
+        "surface": "#FF111C3F",
+        "surface2": "#FF162451",
+        "text": "#FFF1F7FF",
+        "muted": "#FF9AA1AF",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5A6174",
+        "accent": "#FF1D7FFF",
+        "accentSoft": "#211D7FFF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0C142D"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-024/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-025",
+      "name": "ثيم 25",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF23191C",
+        "surface": "#FF302327",
+        "surface2": "#FF3D2D32",
+        "text": "#FFFFFBF2",
+        "muted": "#FFABA5A1",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6D6665",
+        "accent": "#FFFFC230",
+        "accentSoft": "#21FFC230",
+        "gold": "#FFFFF79E",
+        "goldSoft": "#1FFFF79E",
+        "danger": "#FFE06C6C",
+        "cover": "#FF23191C"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-025/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-026",
+      "name": "ثيم 26",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF151D0D",
+        "surface": "#FF212D14",
+        "surface2": "#FF2D3D1B",
+        "text": "#FFF6FDEF",
+        "muted": "#FFA1A899",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF62695A",
+        "accent": "#FF71E500",
+        "accentSoft": "#2171E500",
+        "gold": "#FFFFBE85",
+        "goldSoft": "#1FFFBE85",
+        "danger": "#FFE06C6C",
+        "cover": "#FF151D0D"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-026/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-027",
+      "name": "ثيم 27",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF100C10",
+        "surface": "#FF1D161D",
+        "surface2": "#FF2A202A",
+        "text": "#FFFFFCF3",
+        "muted": "#FFA4A19D",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF615E5D",
+        "accent": "#FFFFDA3D",
+        "accentSoft": "#21FFDA3D",
+        "gold": "#FFFFFBF7",
+        "goldSoft": "#1FFFFBF7",
+        "danger": "#FFE06C6C",
+        "cover": "#FF100C10"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-027/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-028",
+      "name": "ثيم 28",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1B1C21",
+        "surface": "#FF26262E",
+        "surface2": "#FF30313A",
+        "text": "#FFFFFAF1",
+        "muted": "#FFA8A6A2",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF686768",
+        "accent": "#FFFFB422",
+        "accentSoft": "#21FFB422",
+        "gold": "#FFFFD19F",
+        "goldSoft": "#1FFFD19F",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1B1C21"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-028/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-029",
+      "name": "ثيم 29",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF151826",
+        "surface": "#FF1D2235",
+        "surface2": "#FF252B44",
+        "text": "#FFF3F6FF",
+        "muted": "#FF9FA2AC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF606470",
+        "accent": "#FF3D6FFF",
+        "accentSoft": "#213D6FFF",
+        "gold": "#FFFCA471",
+        "goldSoft": "#1FFCA471",
+        "danger": "#FFE06C6C",
+        "cover": "#FF151826"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-029/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-030",
+      "name": "ثيم 30",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF171008",
+        "surface": "#FF271C0E",
+        "surface2": "#FF382715",
+        "text": "#FFFFFAF1",
+        "muted": "#FFA6A199",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF655F57",
+        "accent": "#FFFFAD23",
+        "accentSoft": "#21FFAD23",
+        "gold": "#FFFFF5D1",
+        "goldSoft": "#1FFFF5D1",
+        "danger": "#FFE06C6C",
+        "cover": "#FF171008"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-030/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-031",
+      "name": "ثيم 31",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1B1A15",
+        "surface": "#FF27261F",
+        "surface2": "#FF34332A",
+        "text": "#FFFFF7F1",
+        "muted": "#FFA8A39D",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF686560",
+        "accent": "#FFFF8719",
+        "accentSoft": "#21FF8719",
+        "gold": "#FFFFEE89",
+        "goldSoft": "#1FFFEE89",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1B1A15"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-031/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-032",
+      "name": "ثيم 32",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF221923",
+        "surface": "#FF2F2330",
+        "surface2": "#FF3C2C3E",
+        "text": "#FFFFF3F9",
+        "muted": "#FFABA0A8",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6D636C",
+        "accent": "#FFFF3DAA",
+        "accentSoft": "#21FF3DAA",
+        "gold": "#FFC49864",
+        "goldSoft": "#1FC49864",
+        "danger": "#FFE06C6C",
+        "cover": "#FF221923"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-032/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-033",
+      "name": "ثيم 33",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF162026",
+        "surface": "#FF1E2C35",
+        "surface2": "#FF263944",
+        "text": "#FFF2F8FF",
+        "muted": "#FF9EA6AC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF606970",
+        "accent": "#FF268DFF",
+        "accentSoft": "#21268DFF",
+        "gold": "#FFFFFEFB",
+        "goldSoft": "#1FFFFEFB",
+        "danger": "#FFE06C6C",
+        "cover": "#FF162026"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-033/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-034",
+      "name": "ثيم 34",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF181825",
+        "surface": "#FF222133",
+        "surface2": "#FF2B2A40",
+        "text": "#FFFAF1FF",
+        "muted": "#FFA49EAC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF65616F",
+        "accent": "#FFAB1CFF",
+        "accentSoft": "#21AB1CFF",
+        "gold": "#FFF4F2EC",
+        "goldSoft": "#1FF4F2EC",
+        "danger": "#FFE06C6C",
+        "cover": "#FF181825"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-034/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-035",
+      "name": "ثيم 35",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF130C1B",
+        "surface": "#FF1F132B",
+        "surface2": "#FF2A1A3B",
+        "text": "#FFEFF2FD",
+        "muted": "#FF9C9AA7",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5E5A68",
+        "accent": "#FF0028E5",
+        "accentSoft": "#210028E5",
+        "gold": "#FFFEAB75",
+        "goldSoft": "#1FFEAB75",
+        "danger": "#FFE06C6C",
+        "cover": "#FF130C1B"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-035/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-036",
+      "name": "ثيم 36",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF191F23",
+        "surface": "#FF232A30",
+        "surface2": "#FF2C363E",
+        "text": "#FFF3F6FF",
+        "muted": "#FFA0A4AB",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF63686E",
+        "accent": "#FF3D6FFF",
+        "accentSoft": "#213D6FFF",
+        "gold": "#FFFFF8EA",
+        "goldSoft": "#1FFFF8EA",
+        "danger": "#FFE06C6C",
+        "cover": "#FF191F23"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-036/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-037",
+      "name": "ثيم 37",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF25171C",
+        "surface": "#FF332026",
+        "surface2": "#FF412931",
+        "text": "#FFFFF8F1",
+        "muted": "#FFACA3A0",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6F6464",
+        "accent": "#FFFF951C",
+        "accentSoft": "#21FF951C",
+        "gold": "#FFFFF8D6",
+        "goldSoft": "#1FFFF8D6",
+        "danger": "#FFE06C6C",
+        "cover": "#FF25171C"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-037/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-038",
+      "name": "ثيم 38",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0D0D11",
+        "surface": "#FF16181F",
+        "surface2": "#FF20222C",
+        "text": "#FFFDEFF0",
+        "muted": "#FFA2999C",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5E5A5D",
+        "accent": "#FFE50010",
+        "accentSoft": "#21E50010",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0D0D11"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-038/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-039",
+      "name": "ثيم 39",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF201C20",
+        "surface": "#FF2C272C",
+        "surface2": "#FF383238",
+        "text": "#FFF2F9FF",
+        "muted": "#FFA2A5AA",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF67676B",
+        "accent": "#FF34AAFF",
+        "accentSoft": "#2134AAFF",
+        "gold": "#FFFADCB8",
+        "goldSoft": "#1FFADCB8",
+        "danger": "#FFE06C6C",
+        "cover": "#FF201C20"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-039/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-040",
+      "name": "ثيم 40",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF14201F",
+        "surface": "#FF1D2E2C",
+        "surface2": "#FF263C3A",
+        "text": "#FFFFFAF2",
+        "muted": "#FFA5A7A2",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF646A67",
+        "accent": "#FFFFB928",
+        "accentSoft": "#21FFB928",
+        "gold": "#FFFFF6B8",
+        "goldSoft": "#1FFFF6B8",
+        "danger": "#FFE06C6C",
+        "cover": "#FF14201F"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-040/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-041",
+      "name": "ثيم 41",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF181820",
+        "surface": "#FF22212E",
+        "surface2": "#FF2C2B3B",
+        "text": "#FFFFFAF3",
+        "muted": "#FFA7A4A3",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF666568",
+        "accent": "#FFFFB43D",
+        "accentSoft": "#21FFB43D",
+        "gold": "#FFFFD69D",
+        "goldSoft": "#1FFFD69D",
+        "danger": "#FFE06C6C",
+        "cover": "#FF181820"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-041/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-042",
+      "name": "ثيم 42",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF11070B",
+        "surface": "#FF220E15",
+        "surface2": "#FF321420",
+        "text": "#FFFFF1F7",
+        "muted": "#FFA4989D",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF62565B",
+        "accent": "#FFFF1786",
+        "accentSoft": "#21FF1786",
+        "gold": "#FFFFEA93",
+        "goldSoft": "#1FFFEA93",
+        "danger": "#FFE06C6C",
+        "cover": "#FF11070B"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-042/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-043",
+      "name": "ثيم 43",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF141B1F",
+        "surface": "#FF1D272D",
+        "surface2": "#FF26333B",
+        "text": "#FFEFFBFD",
+        "muted": "#FF9CA6A9",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5F676B",
+        "accent": "#FF00CAE5",
+        "accentSoft": "#2100CAE5",
+        "gold": "#FFFFECCB",
+        "goldSoft": "#1FFFECCB",
+        "danger": "#FFE06C6C",
+        "cover": "#FF141B1F"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-043/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-044",
+      "name": "ثيم 44",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0A0B12",
+        "surface": "#FF121421",
+        "surface2": "#FF1A1D30",
+        "text": "#FFF1EFFD",
+        "muted": "#FF9999A4",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF585962",
+        "accent": "#FF1F00E5",
+        "accentSoft": "#211F00E5",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0A0B12"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-044/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-045",
+      "name": "ثيم 45",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF091124",
+        "surface": "#FF0E1A36",
+        "surface2": "#FF132349",
+        "text": "#FFF5F1FF",
+        "muted": "#FF9B9CAC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF595D6E",
+        "accent": "#FF591BFF",
+        "accentSoft": "#21591BFF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF091124"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-045/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-046",
+      "name": "ثيم 46",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF241820",
+        "surface": "#FF31222C",
+        "surface2": "#FF3F2B39",
+        "text": "#FFFFF1F0",
+        "muted": "#FFAB9EA1",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6E6267",
+        "accent": "#FFFE1610",
+        "accentSoft": "#21FE1610",
+        "gold": "#FFFFD7B9",
+        "goldSoft": "#1FFFD7B9",
+        "danger": "#FFE06C6C",
+        "cover": "#FF241820"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-046/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-047",
+      "name": "ثيم 47",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF151428",
+        "surface": "#FF1C1B38",
+        "surface2": "#FF242347",
+        "text": "#FFFBF2FF",
+        "muted": "#FFA49DAD",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF635F71",
+        "accent": "#FFCC29FF",
+        "accentSoft": "#21CC29FF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF151428"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-047/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-048",
+      "name": "ثيم 48",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0E101D",
+        "surface": "#FF15182D",
+        "surface2": "#FF1C213C",
+        "text": "#FFF3F7FF",
+        "muted": "#FF9C9FA9",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5C5E6A",
+        "accent": "#FF3D7CFF",
+        "accentSoft": "#213D7CFF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0E101D"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-048/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-049",
+      "name": "ثيم 49",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1D1A1A",
+        "surface": "#FF292624",
+        "surface2": "#FF35312F",
+        "text": "#FFFEF9F4",
+        "muted": "#FFA8A4A1",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF696664",
+        "accent": "#FFF1A348",
+        "accentSoft": "#21F1A348",
+        "gold": "#FFF3DEB4",
+        "goldSoft": "#1FF3DEB4",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1D1A1A"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-049/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-050",
+      "name": "ثيم 50",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF171C18",
+        "surface": "#FF222922",
+        "surface2": "#FF2C352D",
+        "text": "#FFFFFAF2",
+        "muted": "#FFA7A69F",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF666862",
+        "accent": "#FFFFBC35",
+        "accentSoft": "#21FFBC35",
+        "gold": "#FFFFF2A0",
+        "goldSoft": "#1FFFF2A0",
+        "danger": "#FFE06C6C",
+        "cover": "#FF171C18"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-050/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-051",
+      "name": "ثيم 51",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF12101D",
+        "surface": "#FF1B182C",
+        "surface2": "#FF25203B",
+        "text": "#FFF0F6FF",
+        "muted": "#FF9C9FA9",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5E5E6A",
+        "accent": "#FF0F75FE",
+        "accentSoft": "#210F75FE",
+        "gold": "#FFFFC291",
+        "goldSoft": "#1FFFC291",
+        "danger": "#FFE06C6C",
+        "cover": "#FF12101D"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-051/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-052",
+      "name": "ثيم 52",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF150B11",
+        "surface": "#FF24131D",
+        "surface2": "#FF331B29",
+        "text": "#FFF9EFFD",
+        "muted": "#FFA299A3",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF625961",
+        "accent": "#FFA800E5",
+        "accentSoft": "#21A800E5",
+        "gold": "#FFEDB342",
+        "goldSoft": "#1FEDB342",
+        "danger": "#FFE06C6C",
+        "cover": "#FF150B11"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-052/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-053",
+      "name": "ثيم 53",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF12150D",
+        "surface": "#FF1F2416",
+        "surface2": "#FF2B321F",
+        "text": "#FFFFFCF1",
+        "muted": "#FFA5A49A",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF63645A",
+        "accent": "#FFFFCF1B",
+        "accentSoft": "#21FFCF1B",
+        "gold": "#FFFFEB9A",
+        "goldSoft": "#1FFFEB9A",
+        "danger": "#FFE06C6C",
+        "cover": "#FF12150D"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-053/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-054",
+      "name": "ثيم 54",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF170D20",
+        "surface": "#FF231430",
+        "surface2": "#FF2F1B40",
+        "text": "#FFF6F1FF",
+        "muted": "#FFA29AAA",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF635B6C",
+        "accent": "#FF751AFF",
+        "accentSoft": "#21751AFF",
+        "gold": "#FFF5D977",
+        "goldSoft": "#1FF5D977",
+        "danger": "#FFE06C6C",
+        "cover": "#FF170D20"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-054/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-055",
+      "name": "ثيم 55",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF132325",
+        "surface": "#FF1A3135",
+        "surface2": "#FF223F44",
+        "text": "#FFEFF5FD",
+        "muted": "#FF9BA5AB",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5E6A6F",
+        "accent": "#FF0067E5",
+        "accentSoft": "#210067E5",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF132325"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-055/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-056",
+      "name": "ثيم 56",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF251817",
+        "surface": "#FF332120",
+        "surface2": "#FF412A29",
+        "text": "#FFFDEFF0",
+        "muted": "#FFAB9D9D",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6E6161",
+        "accent": "#FFEB0006",
+        "accentSoft": "#21EB0006",
+        "gold": "#FFFFE0AA",
+        "goldSoft": "#1FFFE0AA",
+        "danger": "#FFE06C6C",
+        "cover": "#FF251817"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-056/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-057",
+      "name": "ثيم 57",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF161626",
+        "surface": "#FF1E1E35",
+        "surface2": "#FF262744",
+        "text": "#FFF8F3FF",
+        "muted": "#FFA29FAC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF636170",
+        "accent": "#FF8D3DFF",
+        "accentSoft": "#218D3DFF",
+        "gold": "#FFFFD084",
+        "goldSoft": "#1FFFD084",
+        "danger": "#FFE06C6C",
+        "cover": "#FF161626"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-057/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-058",
+      "name": "ثيم 58",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0C1B30",
+        "surface": "#FF112542",
+        "surface2": "#FF162F54",
+        "text": "#FFF0FAFF",
+        "muted": "#FF9AA5B0",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5A6676",
+        "accent": "#FF13ADFE",
+        "accentSoft": "#2113ADFE",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0C1B30"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-058/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-059",
+      "name": "ثيم 59",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1A0808",
+        "surface": "#FF2B0E0E",
+        "surface2": "#FF3C1414",
+        "text": "#FFFFF2F1",
+        "muted": "#FFA89998",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF675857",
+        "accent": "#FFFE2E17",
+        "accentSoft": "#21FE2E17",
+        "gold": "#FFA89888",
+        "goldSoft": "#1FA89888",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1A0808"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-059/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-060",
+      "name": "ثيم 60",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF201B17",
+        "surface": "#FF2E2621",
+        "surface2": "#FF3B322B",
+        "text": "#FFFFF9F2",
+        "muted": "#FFAAA59F",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6C6762",
+        "accent": "#FFFFA92D",
+        "accentSoft": "#21FFA92D",
+        "gold": "#FFFFF6BE",
+        "goldSoft": "#1FFFF6BE",
+        "danger": "#FFE06C6C",
+        "cover": "#FF201B17"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-060/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-061",
+      "name": "ثيم 61",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0F0A28",
+        "surface": "#FF160F3A",
+        "surface2": "#FF1D144C",
+        "text": "#FFFBF0FF",
+        "muted": "#FFA199AD",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5F5871",
+        "accent": "#FFC015FE",
+        "accentSoft": "#21C015FE",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0F0A28"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-061/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-062",
+      "name": "ثيم 62",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF261624",
+        "surface": "#FF341F32",
+        "surface2": "#FF422840",
+        "text": "#FFFDF1FF",
+        "muted": "#FFAB9EAC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6F616F",
+        "accent": "#FFE917FF",
+        "accentSoft": "#21E917FF",
+        "gold": "#FFFFEA91",
+        "goldSoft": "#1FFFEA91",
+        "danger": "#FFE06C6C",
+        "cover": "#FF261624"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-062/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-063",
+      "name": "ثيم 63",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF091110",
+        "surface": "#FF11201E",
+        "surface2": "#FF1A2F2C",
+        "text": "#FFF0F8FF",
+        "muted": "#FF98A1A4",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF586061",
+        "accent": "#FF1099FE",
+        "accentSoft": "#211099FE",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF091110"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-063/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-064",
+      "name": "ثيم 64",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF271909",
+        "surface": "#FF3A250E",
+        "surface2": "#FF4C3113",
+        "text": "#FFFFF9F1",
+        "muted": "#FFADA499",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF706558",
+        "accent": "#FFFEA616",
+        "accentSoft": "#21FEA616",
+        "gold": "#FFFFF4A0",
+        "goldSoft": "#1FFFF4A0",
+        "danger": "#FFE06C6C",
+        "cover": "#FF271909"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-064/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-065",
+      "name": "ثيم 65",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0A0E1B",
+        "surface": "#FF11162B",
+        "surface2": "#FF171E3C",
+        "text": "#FFEFF5FD",
+        "muted": "#FF989DA7",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF585C68",
+        "accent": "#FF005CE5",
+        "accentSoft": "#21005CE5",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0A0E1B"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-065/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-066",
+      "name": "ثيم 66",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF091019",
+        "surface": "#FF101B2A",
+        "surface2": "#FF16263A",
+        "text": "#FFEFF5FD",
+        "muted": "#FF989EA6",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF575E66",
+        "accent": "#FF0068E5",
+        "accentSoft": "#210068E5",
+        "gold": "#FFF2E5DA",
+        "goldSoft": "#1FF2E5DA",
+        "danger": "#FFE06C6C",
+        "cover": "#FF091019"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-066/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-067",
+      "name": "ثيم 67",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1D1421",
+        "surface": "#FF291D2F",
+        "surface2": "#FF36263D",
+        "text": "#FFFFFAF1",
+        "muted": "#FFA9A2A2",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6A6268",
+        "accent": "#FFFFAE21",
+        "accentSoft": "#21FFAE21",
+        "gold": "#FFFED5B0",
+        "goldSoft": "#1FFED5B0",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1D1421"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-067/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-068",
+      "name": "ثيم 68",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF142028",
+        "surface": "#FF1C2C37",
+        "surface2": "#FF233847",
+        "text": "#FFF0FAFF",
+        "muted": "#FF9DA7AD",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5F6A71",
+        "accent": "#FF15B2FE",
+        "accentSoft": "#2115B2FE",
+        "gold": "#FFF6DECA",
+        "goldSoft": "#1FF6DECA",
+        "danger": "#FFE06C6C",
+        "cover": "#FF142028"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-068/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-069",
+      "name": "ثيم 69",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1D140F",
+        "surface": "#FF2C1E17",
+        "surface2": "#FF3B291F",
+        "text": "#FFFDFFF2",
+        "muted": "#FFA8A59C",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF69645C",
+        "accent": "#FFE3FF2A",
+        "accentSoft": "#21E3FF2A",
+        "gold": "#FFB6B2A2",
+        "goldSoft": "#1FB6B2A2",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1D140F"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-069/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-070",
+      "name": "ثيم 70",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0C0D26",
+        "surface": "#FF121337",
+        "surface2": "#FF171949",
+        "text": "#FFF1F8FF",
+        "muted": "#FF9A9FAC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5A5D70",
+        "accent": "#FF1E96FF",
+        "accentSoft": "#211E96FF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0C0D26"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-070/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-071",
+      "name": "ثيم 71",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF150A19",
+        "surface": "#FF221129",
+        "surface2": "#FF2F1839",
+        "text": "#FFF9F1FF",
+        "muted": "#FFA299A7",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF625967",
+        "accent": "#FFA318FF",
+        "accentSoft": "#21A318FF",
+        "gold": "#FFFF9A4D",
+        "goldSoft": "#1FFF9A4D",
+        "danger": "#FFE06C6C",
+        "cover": "#FF150A19"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-071/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-072",
+      "name": "ثيم 72",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1B1717",
+        "surface": "#FF282221",
+        "surface2": "#FF342D2B",
+        "text": "#FFFFF9F1",
+        "muted": "#FFA8A39E",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF696461",
+        "accent": "#FFFF9B22",
+        "accentSoft": "#21FF9B22",
+        "gold": "#FFFFF199",
+        "goldSoft": "#1FFFF199",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1B1717"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-072/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-073",
+      "name": "ثيم 73",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF190E1C",
+        "surface": "#FF26152B",
+        "surface2": "#FF341D3A",
+        "text": "#FFF1FDFF",
+        "muted": "#FF9FA2A8",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF625F69",
+        "accent": "#FF19E6FF",
+        "accentSoft": "#2119E6FF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF190E1C"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-073/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-074",
+      "name": "ثيم 74",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF191418",
+        "surface": "#FF261F24",
+        "surface2": "#FF332930",
+        "text": "#FFFFFAF2",
+        "muted": "#FFA7A39F",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF676262",
+        "accent": "#FFFFAE2D",
+        "accentSoft": "#21FFAE2D",
+        "gold": "#FFFEE670",
+        "goldSoft": "#1FFEE670",
+        "danger": "#FFE06C6C",
+        "cover": "#FF191418"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-074/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-075",
+      "name": "ثيم 75",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF181825",
+        "surface": "#FF212133",
+        "surface2": "#FF2A2A41",
+        "text": "#FFF0F4FF",
+        "muted": "#FF9EA0AC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF61636F",
+        "accent": "#FF1253FE",
+        "accentSoft": "#211253FE",
+        "gold": "#FFFFEBDB",
+        "goldSoft": "#1FFFEBDB",
+        "danger": "#FFE06C6C",
+        "cover": "#FF181825"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-075/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-076",
+      "name": "ثيم 76",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF131710",
+        "surface": "#FF1F241A",
+        "surface2": "#FF2A3123",
+        "text": "#FFFFF9F0",
+        "muted": "#FFA5A39B",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF63645C",
+        "accent": "#FFFEA20C",
+        "accentSoft": "#21FEA20C",
+        "gold": "#FFFFFBB3",
+        "goldSoft": "#1FFFFBB3",
+        "danger": "#FFE06C6C",
+        "cover": "#FF131710"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-076/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-077",
+      "name": "ثيم 77",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF21201B",
+        "surface": "#FF2E2D25",
+        "surface2": "#FF3B3930",
+        "text": "#FFFFFBF1",
+        "muted": "#FFAAA8A0",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6C6B64",
+        "accent": "#FFFFBD1B",
+        "accentSoft": "#21FFBD1B",
+        "gold": "#FFFFF1DB",
+        "goldSoft": "#1FFFF1DB",
+        "danger": "#FFE06C6C",
+        "cover": "#FF21201B"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-077/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-078",
+      "name": "ثيم 78",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF221B1A",
+        "surface": "#FF2F2524",
+        "surface2": "#FF3C302E",
+        "text": "#FFFFF1F1",
+        "muted": "#FFABA09F",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6D6463",
+        "accent": "#FFFF2020",
+        "accentSoft": "#21FF2020",
+        "gold": "#FFFDFAD5",
+        "goldSoft": "#1FFDFAD5",
+        "danger": "#FFE06C6C",
+        "cover": "#FF221B1A"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-078/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-079",
+      "name": "ثيم 79",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF131C29",
+        "surface": "#FF1A2739",
+        "surface2": "#FF223248",
+        "text": "#FFF3F7FF",
+        "muted": "#FF9EA4AD",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5F6772",
+        "accent": "#FF3D85FF",
+        "accentSoft": "#213D85FF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF131C29"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-079/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-080",
+      "name": "ثيم 80",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1B0E1E",
+        "surface": "#FF29152E",
+        "surface2": "#FF361D3E",
+        "text": "#FFFFF3F9",
+        "muted": "#FFA89CA6",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF685C69",
+        "accent": "#FFFF379F",
+        "accentSoft": "#21FF379F",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1B0E1E"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-080/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-081",
+      "name": "ثيم 81",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0F0A05",
+        "surface": "#FF1F160C",
+        "surface2": "#FF302112",
+        "text": "#FFFFFAF1",
+        "muted": "#FFA39F98",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF605C56",
+        "accent": "#FFFFAC23",
+        "accentSoft": "#21FFAC23",
+        "gold": "#FFFFD053",
+        "goldSoft": "#1FFFD053",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0F0A05"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-081/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-082",
+      "name": "ثيم 82",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF051423",
+        "surface": "#FF081F36",
+        "surface2": "#FF0C2B4A",
+        "text": "#FFF1F9FF",
+        "muted": "#FF97A2AB",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF55626D",
+        "accent": "#FF17A4FE",
+        "accentSoft": "#2117A4FE",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF051423"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-082/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-083",
+      "name": "ثيم 83",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF14061D",
+        "surface": "#FF200B30",
+        "surface2": "#FF2D0F42",
+        "text": "#FFF9F1FF",
+        "muted": "#FFA298A9",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF62566A",
+        "accent": "#FFA31AFF",
+        "accentSoft": "#21A31AFF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF14061D"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-083/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-084",
+      "name": "ثيم 84",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0F1D1E",
+        "surface": "#FF162C2D",
+        "surface2": "#FF1E3B3C",
+        "text": "#FFF1F6FF",
+        "muted": "#FF9BA3A9",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5B676A",
+        "accent": "#FF176AFF",
+        "accentSoft": "#21176AFF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0F1D1E"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-084/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-085",
+      "name": "ثيم 85",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF17161F",
+        "surface": "#FF22202C",
+        "surface2": "#FF2C2A39",
+        "text": "#FFFFFBF3",
+        "muted": "#FFA7A4A2",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF666467",
+        "accent": "#FFFFC43D",
+        "accentSoft": "#21FFC43D",
+        "gold": "#FFFFC699",
+        "goldSoft": "#1FFFC699",
+        "danger": "#FFE06C6C",
+        "cover": "#FF17161F"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-085/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-086",
+      "name": "ثيم 86",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF150E06",
+        "surface": "#FF271A0B",
+        "surface2": "#FF392610",
+        "text": "#FFFFFBF1",
+        "muted": "#FFA6A197",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF655F56",
+        "accent": "#FFFFC019",
+        "accentSoft": "#21FFC019",
+        "gold": "#FFFED953",
+        "goldSoft": "#1FFED953",
+        "danger": "#FFE06C6C",
+        "cover": "#FF150E06"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-086/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-087",
+      "name": "ثيم 87",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1F201C",
+        "surface": "#FF2A2C27",
+        "surface2": "#FF363832",
+        "text": "#FFFCFFF2",
+        "muted": "#FFA8AAA1",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF6A6C65",
+        "accent": "#FFD3FF2C",
+        "accentSoft": "#21D3FF2C",
+        "gold": "#FFF8F2E8",
+        "goldSoft": "#1FF8F2E8",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1F201C"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-087/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-088",
+      "name": "ثيم 88",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF1D0B21",
+        "surface": "#FF2C1132",
+        "surface2": "#FF3B1743",
+        "text": "#FFFDF3FF",
+        "muted": "#FFA89BAA",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF695A6C",
+        "accent": "#FFE13DFF",
+        "accentSoft": "#21E13DFF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF1D0B21"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-088/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-089",
+      "name": "ثيم 89",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF281C14",
+        "surface": "#FF37271C",
+        "surface2": "#FF463124",
+        "text": "#FFFFFAF1",
+        "muted": "#FFADA69D",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF71685F",
+        "accent": "#FFFFB51A",
+        "accentSoft": "#21FFB51A",
+        "gold": "#FFFFA86E",
+        "goldSoft": "#1FFFA86E",
+        "danger": "#FFE06C6C",
+        "cover": "#FF281C14"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-089/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-090",
+      "name": "ثيم 90",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF101222",
+        "surface": "#FF181B32",
+        "surface2": "#FF1F2341",
+        "text": "#FFF1FAFF",
+        "muted": "#FF9CA2AB",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5D616D",
+        "accent": "#FF1DAFFF",
+        "accentSoft": "#211DAFFF",
+        "gold": "#FFDC7629",
+        "goldSoft": "#1FDC7629",
+        "danger": "#FFE06C6C",
+        "cover": "#FF101222"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-090/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-091",
+      "name": "ثيم 91",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0E0C0B",
+        "surface": "#FF1A1816",
+        "surface2": "#FF272320",
+        "text": "#FFFFFAF1",
+        "muted": "#FFA3A09A",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF605D59",
+        "accent": "#FFFFB21A",
+        "accentSoft": "#21FFB21A",
+        "gold": "#FFFCEB70",
+        "goldSoft": "#1FFCEB70",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0E0C0B"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-091/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-092",
+      "name": "ثيم 92",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF141D28",
+        "surface": "#FF1C2837",
+        "surface2": "#FF243346",
+        "text": "#FFF0FAFF",
+        "muted": "#FF9DA6AD",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5F6871",
+        "accent": "#FF0EADFE",
+        "accentSoft": "#210EADFE",
+        "gold": "#FFFFE0C5",
+        "goldSoft": "#1FFFE0C5",
+        "danger": "#FFE06C6C",
+        "cover": "#FF141D28"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-092/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-093",
+      "name": "ثيم 93",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF2B0F0E",
+        "surface": "#FF3C1514",
+        "surface2": "#FF4E1B19",
+        "text": "#FFFFF6F1",
+        "muted": "#FFAE9E9A",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF735D5B",
+        "accent": "#FFFE7816",
+        "accentSoft": "#21FE7816",
+        "gold": "#FFFFFAF6",
+        "goldSoft": "#1FFFFAF6",
+        "danger": "#FFE06C6C",
+        "cover": "#FF2B0F0E"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-093/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-094",
+      "name": "ثيم 94",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF151D27",
+        "surface": "#FF1D2836",
+        "surface2": "#FF253345",
+        "text": "#FFF3FFF3",
+        "muted": "#FF9FA9A6",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF60696D",
+        "accent": "#FF41FF3D",
+        "accentSoft": "#2141FF3D",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF151D27"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-094/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-095",
+      "name": "ثيم 95",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF180A25",
+        "surface": "#FF240F37",
+        "surface2": "#FF2F1449",
+        "text": "#FFFBF1FF",
+        "muted": "#FFA599AC",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF65586F",
+        "accent": "#FFCB1EFF",
+        "accentSoft": "#21CB1EFF",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF180A25"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-095/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-096",
+      "name": "ثيم 96",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF150D04",
+        "surface": "#FF281809",
+        "surface2": "#FF3B240D",
+        "text": "#FFFFF9F1",
+        "muted": "#FFA69F97",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF655D55",
+        "accent": "#FFFF9E19",
+        "accentSoft": "#21FF9E19",
+        "gold": "#FFFAC845",
+        "goldSoft": "#1FFAC845",
+        "danger": "#FFE06C6C",
+        "cover": "#FF150D04"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-096/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-097",
+      "name": "ثيم 97",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0D1122",
+        "surface": "#FF141933",
+        "surface2": "#FF1A2243",
+        "text": "#FFEFF3FD",
+        "muted": "#FF999DAA",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5A5E6D",
+        "accent": "#FF0045E5",
+        "accentSoft": "#210045E5",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0D1122"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-097/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-098",
+      "name": "ثيم 98",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0D1905",
+        "surface": "#FF172C09",
+        "surface2": "#FF203F0D",
+        "text": "#FFFAFFF1",
+        "muted": "#FFA0A797",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5D6755",
+        "accent": "#FFB3FF1F",
+        "accentSoft": "#21B3FF1F",
+        "gold": "#FFE6C88C",
+        "goldSoft": "#1FE6C88C",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0D1905"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-098/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-099",
+      "name": "ثيم 99",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF171B25",
+        "surface": "#FF202633",
+        "surface2": "#FF293042",
+        "text": "#FFFFF9F0",
+        "muted": "#FFA7A5A3",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF66676A",
+        "accent": "#FFFE9D15",
+        "accentSoft": "#21FE9D15",
+        "gold": "#FFFFDDC9",
+        "goldSoft": "#1FFFDDC9",
+        "danger": "#FFE06C6C",
+        "cover": "#FF171B25"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-099/bg.jpg",
+        "ornament": null
+      }
+    },
+    {
+      "id": "theme-100",
+      "name": "ثيم 100",
+      "desc": "",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0C1219",
+        "surface": "#FF141D28",
+        "surface2": "#FF1C2737",
+        "text": "#FFF0FAFF",
+        "muted": "#FF9AA2A7",
+        "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF",
+        "dim": "#FF5A6167",
+        "accent": "#FF10B5FE",
+        "accentSoft": "#2110B5FE",
+        "gold": "#FFB2A594",
+        "goldSoft": "#1FB2A594",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0C1219"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-100/bg.jpg",
+        "ornament": null
+      }
     }
   ]
 }

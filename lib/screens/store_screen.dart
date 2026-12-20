@@ -267,7 +267,7 @@ class ThemeCard extends StatelessWidget {
                 border: Border.all(color: active ? tk.green : tok.hair),
               ),
               clipBehavior: Clip.antiAlias,
-              child: themeStage(tk),
+              child: themeStage(tk, bg: spec.bgImage),
             ),
           ),
         ),
@@ -333,7 +333,7 @@ class _ThemePreviewScreenState extends State<ThemePreviewScreen> {
                 child: Container(
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: t.hair)),
                   clipBehavior: Clip.antiAlias,
-                  child: themeStage(t, big: true),
+                  child: themeStage(t, big: true, bg: widget.theme.bgImage),
                 ),
               ),
             ),
@@ -360,10 +360,8 @@ class _ThemePreviewScreenState extends State<ThemePreviewScreen> {
 }
 
 /// معاينة الثيم: نفس ألوان التطبيق الحقيقية (نفس الـTok اللي بيتطبق).
-Widget themeStage(Tok t, {bool big = false}) {
-  return Container(
-    color: t.bg,
-    child: Column(
+Widget themeStage(Tok t, {bool big = false, String? bg}) {
+  final body = Column(
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: big ? 16 : 9, vertical: big ? 12 : 8),
@@ -421,5 +419,14 @@ Widget themeStage(Tok t, {bool big = false}) {
         ),
       ],
     ),
+  );
+  if (bg == null) return Container(color: t.bg, child: body);
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      Image.asset(bg, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+      Container(color: t.bg),
+      body,
+    ],
   );
 }
