@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../design/bits.dart';
+import '../design/frame_spec.dart';
 import '../design/frames.dart';
 import '../design/icons.dart';
 import '../design/theme_spec.dart';
@@ -21,13 +22,11 @@ class StoreScreen extends StatefulWidget {
 }
 
 class _StoreScreenState extends State<StoreScreen> {
-  late String tab = widget.initialTab;
+  late String tab = 'frames';
 
   @override
   Widget build(BuildContext context) {
     final tok = widget.app.tokForPlatform(Theme.of(context).brightness);
-    final showThemes = tab == 'all' || tab == 'themes';
-    final showFrames = tab == 'all' || tab == 'frames';
     return Scaffold(
       backgroundColor: tok.bg,
       body: SafeArea(
@@ -39,42 +38,8 @@ class _StoreScreenState extends State<StoreScreen> {
               child: CustomScrollView(
                 cacheExtent: 600,
                 slivers: [
-                  if (showThemes) ...[
-                    SliverToBoxAdapter(child: _sectionTitle(tok, 'الثيمات')),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 18),
-                      sliver: SliverGrid(
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 10,
-                          mainAxisExtent: 232,
-                        ),
-                        delegate: SliverChildBuilderDelegate(
-                          (context, i) {
-                            final t = widget.app.storeThemes[i];
-                            return RepaintBoundary(
-                              key: ValueKey('theme-card-${t.id}'),
-                              child: ThemeCard(
-                                spec: t,
-                                active: widget.app.storeThemeId == t.id,
-                                tok: tok,
-                                onPreview: () => _openPreview(t),
-                                onApply: () => _applyTheme(t),
-                              ),
-                            );
-                          },
-                          childCount: widget.app.storeThemes.length,
-                          addAutomaticKeepAlives: false,
-                          addRepaintBoundaries: false,
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (showFrames) ...[
-                    SliverToBoxAdapter(child: _sectionTitle(tok, 'الإطارات')),
-                    SliverToBoxAdapter(child: _frameRow(tok)),
-                  ],
+                  SliverToBoxAdapter(child: _sectionTitle(tok, 'الإطارات')),
+                  _framesSliver(tok),
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
@@ -110,7 +75,7 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   Widget _tabs(Tok tok) {
-    const items = [('all', 'الكل'), ('frames', 'الإطارات'), ('themes', 'الثيمات')];
+    const items = [('frames', 'الإطارات')];
     return SizedBox(
       height: 40,
       child: ListView.separated(
@@ -154,66 +119,75 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  Widget _frameRow(Tok tok) {
-    return SizedBox(
-      height: 188,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-        itemCount: kFrames.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) {
-          final f = kFrames[i];
-          final active = widget.app.frame == f.id;
-          return SizedBox(
-            width: 112,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                GestureDetector(
-                  onTap: () => _applyFrame(f),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    height: 104,
-                    decoration: BoxDecoration(
-                      color: tok.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: active ? tok.green : tok.hair),
-                    ),
-                    child: Center(
-                      child: framedAvatar(
-                        frameId: f.id,
-                        size: 74,
-                        child: Container(
-                          color: tok.surface2,
-                          child: Center(child: WIcon(WGlyph.person, size: 28, color: tok.muted)),
+  /// شبكة الإطارات — كل الكتالوج من الملف، والسعر سطر تحت كل إطار.
+  Widget _framesSliver(Tok tok) {
+    final items = widget.app.storeFrames;
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 18),
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          mainAxisExtent: 158,
+        ),
+        delegate: SliverChildBuilderDelegate(
+          (context, i) {
+            final f = items[i];
+            final active = widget.app.frame == f.id;
+            return GestureDetector(
+              onTap: () => _applyCatalogFrame(f),
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: tok.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: active ? tok.green : tok.hair),
+                ),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: Center(
+                        child: framedAvatar(
+                          frameId: f.id,
+                          size: 86,
+                          child: Container(
+                            color: tok.surface2,
+                            child: Center(child: WIcon(WGlyph.person, size: 26, color: tok.muted)),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(f.name, textAlign: TextAlign.center, style: wt(12, color: tok.text, w: FontWeight.w600)),
-                const SizedBox(height: 6),
-                GestureDetector(
-                  onTap: () => _applyFrame(f),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: active ? tok.greenSoft : tok.surface,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: active ? tok.green : tok.hair),
+                    Text('#${f.number}', style: wt(10.5, color: tok.muted)),
+                    const SizedBox(height: 2),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('${f.price}', style: wt(12, color: tok.gold, w: FontWeight.w700)),
+                        const SizedBox(width: 3),
+                        Text('كوينز', style: wt(9.5, color: tok.dim)),
+                      ],
                     ),
-                    child: Center(child: Text(active ? 'متطبق' : 'استخدام', style: wt(11, color: active ? tok.green : tok.text, w: FontWeight.w600))),
-                  ),
+                    const SizedBox(height: 8),
+                  ],
                 ),
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+          childCount: items.length,
+          addAutomaticKeepAlives: false,
+          addRepaintBoundaries: false,
+        ),
       ),
     );
+  }
+
+  Future<void> _applyCatalogFrame(FrameSpec f) async {
+    await widget.app.setFrame(f.id);
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('إطار #${f.number} اتطبق', style: wt(12.5, color: const Color(0xFFF3F6F4)))));
   }
 
   Future<void> _applyTheme(ThemeSpec t) async {

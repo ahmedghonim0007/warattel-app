@@ -25,6 +25,33 @@ AvatarFrame? frameOf(String id) {
 
 /// بيلف الصورة بإطار. لو مفيش إطار بيرجع الصورة زي ما هي.
 Widget framedAvatar({required String frameId, required double size, required Widget child}) {
+  // إطار من الكتالوج (صورة في assets) — الفتحة الشفافة في نص الصورة هي مكان الصورة.
+  if (frameId.startsWith('frame-')) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox(
+            width: size * 0.68,
+            height: size * 0.68,
+            child: ClipOval(child: child),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Image.asset(
+                'assets/store/frames/$frameId.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
   final f = frameOf(frameId);
   if (f == null) {
     return SizedBox(width: size, height: size, child: ClipOval(child: child));

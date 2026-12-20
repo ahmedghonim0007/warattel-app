@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import 'design/frame_spec.dart';
 import 'design/theme_spec.dart';
 import 'design/tokens.dart';
 import 'google_auth.dart';
@@ -31,6 +32,8 @@ class AppState extends ChangeNotifier {
   bool storeDome = false;
   /// كتالوج ثيمات المتجر (بيتحمّل من assets/store/themes.json).
   List<ThemeSpec> storeThemes = const [];
+  /// كتالوج إطارات المتجر (بيتحمّل من assets/store/frames.json).
+  List<FrameSpec> storeFrames = const [];
   String tab = 'foryou';
   List<dynamic> posts = [];
   List<dynamic> myPosts = [];
@@ -53,6 +56,7 @@ class AppState extends ChangeNotifier {
       }
       frame = _sp!.getString('frame') ?? '';
       await loadStoreThemes();
+      await loadStoreFrames();
       final st = _sp!.getString('storeTheme');
       if (st != null && st.isNotEmpty) {
         for (final t in storeThemes) {
@@ -133,6 +137,17 @@ class AppState extends ChangeNotifier {
       storeThemes = parseThemes(raw);
     } catch (_) {
       storeThemes = const [];
+    }
+    notifyListeners();
+  }
+
+  /// بيقرا كتالوج الإطارات من الملف — إضافة إطار = بيانات + صورة، مش كود.
+  Future<void> loadStoreFrames() async {
+    try {
+      final raw = await rootBundle.loadString('assets/store/frames.json');
+      storeFrames = FrameSpec.parse(raw);
+    } catch (_) {
+      storeFrames = const [];
     }
     notifyListeners();
   }
