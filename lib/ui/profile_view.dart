@@ -423,16 +423,16 @@ class _ProfileViewState extends State<ProfileView> {
       offset: const Offset(0, -14),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 268),
+          constraints: const BoxConstraints(maxWidth: 244),
           child: SizedBox(
-            height: 92,
+            height: 118,
             child: CustomPaint(
               painter: DomePainter(
-                fill: tok.surface.withValues(alpha: tok.isDark ? 0.55 : 0.88),
+                fill: tok.surface.withValues(alpha: tok.isDark ? 0.62 : 0.90),
                 stroke: tok.gold.withValues(alpha: 0.6),
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 38, 20, 12),
+                padding: const EdgeInsets.fromLTRB(14, 58, 14, 14),
                 child: Align(alignment: Alignment.bottomCenter, child: row),
               ),
             ),
@@ -898,9 +898,9 @@ class DomePainter extends CustomPainter {
     final h = size.height;
     final path = Path()
       ..moveTo(0, h)
-      ..lineTo(0, h * 0.44)
-      ..cubicTo(0, h * 0.20, w * 0.24, h * 0.015, w * 0.5, h * 0.015)
-      ..cubicTo(w * 0.76, h * 0.015, w, h * 0.20, w, h * 0.44)
+      ..lineTo(0, h * 0.52)
+      ..cubicTo(0, h * 0.22, w * 0.20, h * 0.03, w * 0.5, h * 0.03)
+      ..cubicTo(w * 0.80, h * 0.03, w, h * 0.22, w, h * 0.52)
       ..lineTo(w, h)
       ..close();
     canvas.drawPath(path, Paint()..color = fill);
@@ -911,6 +911,10 @@ class DomePainter extends CustomPainter {
         ..strokeWidth = 1.2
         ..color = stroke,
     );
+    // رأس القبة الصغير
+    final finial = Paint()..color = stroke;
+    canvas.drawCircle(Offset(w * 0.5, h * 0.012), 2.6, finial);
+    canvas.drawRect(Rect.fromCenter(center: Offset(w * 0.5, h * 0.03), width: 1.6, height: h * 0.05), finial);
   }
 
   @override
