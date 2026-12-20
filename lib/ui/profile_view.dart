@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
 import '../countries.dart';
+import '../design/frames.dart';
 import '../design/tokens.dart';
 import '../features.dart';
 import '../util.dart';
@@ -24,6 +25,7 @@ class ProfileView extends StatefulWidget {
   final String gender;
   final String link;
   final String avatar;
+  final String frame;
   final String cover;
   final double coverScale;
   final double coverOffsetX;
@@ -69,6 +71,7 @@ class ProfileView extends StatefulWidget {
     this.gender = '',
     this.link = '',
     this.avatar = '',
+    this.frame = '',
     this.cover = '',
     this.coverScale = 1,
     this.coverOffsetX = 0,
@@ -377,16 +380,15 @@ class _ProfileViewState extends State<ProfileView> {
             left: 0,
             right: 0,
             child: Center(
-              child: Container(
-                width: 100,
-                height: 100,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
+              child: framedAvatar(
+                frameId: widget.frame,
+                size: 108,
+                child: Container(
+                  color: tok.surface2,
+                  child: avatarUrl.isEmpty
+                      ? Center(child: Text(_initial(), style: wt(30, color: tok.text, w: FontWeight.w600)))
+                      : Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Center(child: Text(_initial(), style: wt(30, color: tok.text, w: FontWeight.w600)))),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: avatarUrl.isEmpty
-                    ? Center(child: Text(_initial(), style: wt(30, color: tok.text, w: FontWeight.w600)))
-                    : Image.network(avatarUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Center(child: Text(_initial(), style: wt(30, color: tok.text, w: FontWeight.w600)))),
               ),
             ),
           ),

@@ -2,20 +2,39 @@ import 'package:flutter/material.dart';
 import 'icons.dart';
 
 /// ثيمات ورتل الأربعة — من نفس طقم واحد.
-enum WTheme { system, light, dark, green }
+enum WTheme { system, light, dark, green, night, gold, ink }
 
 extension WThemeLabel on WTheme {
+  /// الثيمات اللي بتتباع في المتجر (مش ظاهرة في الإعدادات).
+  bool get premium => switch (this) {
+        WTheme.night || WTheme.gold || WTheme.ink => true,
+        _ => false,
+      };
+
+  String get desc => switch (this) {
+        WTheme.night => 'كحلي ليلي هادي',
+        WTheme.gold => 'ذهبي دافئ',
+        WTheme.ink => 'أسود حِبْر بلمسة نحاسي',
+        _ => '',
+      };
+
   String get label => switch (this) {
         WTheme.system => 'النظام',
         WTheme.light => 'فاتح',
         WTheme.dark => 'غامق',
         WTheme.green => 'أخضر ديني',
+        WTheme.night => 'ليلي',
+        WTheme.gold => 'ذهبي',
+        WTheme.ink => 'حِبْر',
       };
   WGlyph get icon => switch (this) {
         WTheme.system => WGlyph.device,
         WTheme.light => WGlyph.sun,
         WTheme.dark => WGlyph.moon,
         WTheme.green => WGlyph.leaf,
+        WTheme.night => WGlyph.moon,
+        WTheme.gold => WGlyph.star,
+        WTheme.ink => WGlyph.book,
       };
 }
 
@@ -110,11 +129,69 @@ const Tok tokLight = Tok(
   cover: Color(0xFFEDE7DA),
 );
 
+/// ثيمات المتجر — بتتباع، ومش ظاهرة في الإعدادات.
+const Tok tokNight = Tok(
+  isDark: true,
+  bg: Color(0xFF070B14),
+  surface: Color(0xFF0E1524),
+  surface2: Color(0xFF162034),
+  text: Color(0xFFF0F4FB),
+  muted: Color(0xFF8C9BB4),
+  hair: Color(0x14FFFFFF),
+  line2: Color(0x24FFFFFF),
+  dim: Color(0xFF61708A),
+  green: Color(0xFF5C8DFF),
+  greenSoft: Color(0x215C8DFF),
+  gold: Color(0xFFC8A96B),
+  goldSoft: Color(0x1FC8A96B),
+  danger: Color(0xFFE06C6C),
+  cover: Color(0xFF0A101C),
+);
+
+const Tok tokGoldTheme = Tok(
+  isDark: true,
+  bg: Color(0xFF100C07),
+  surface: Color(0xFF191307),
+  surface2: Color(0xFF221A0C),
+  text: Color(0xFFF8F1E1),
+  muted: Color(0xFFA5977C),
+  hair: Color(0x1FFFFFFF),
+  line2: Color(0x2EFFFFFF),
+  dim: Color(0xFF75664A),
+  green: Color(0xFFD9A94C),
+  greenSoft: Color(0x26D9A94C),
+  gold: Color(0xFFEBCB86),
+  goldSoft: Color(0x1FEBCB86),
+  danger: Color(0xFFE07A6C),
+  cover: Color(0xFF150F07),
+);
+
+const Tok tokInk = Tok(
+  isDark: true,
+  bg: Color(0xFF0A0A0B),
+  surface: Color(0xFF141416),
+  surface2: Color(0xFF1C1C1F),
+  text: Color(0xFFF2F2F3),
+  muted: Color(0xFF9A9AA1),
+  hair: Color(0x14FFFFFF),
+  line2: Color(0x24FFFFFF),
+  dim: Color(0xFF6A6A72),
+  green: Color(0xFFC97A5A),
+  greenSoft: Color(0x21C97A5A),
+  gold: Color(0xFFD8C08C),
+  goldSoft: Color(0x1FD8C08C),
+  danger: Color(0xFFE06C6C),
+  cover: Color(0xFF101012),
+);
+
 Tok tokFor(WTheme t, {Brightness platform = Brightness.dark}) => switch (t) {
       WTheme.green => tokGreen,
       WTheme.dark => tokDark,
       WTheme.light => tokLight,
       WTheme.system => platform == Brightness.dark ? tokGreen : tokLight,
+      WTheme.night => tokNight,
+      WTheme.gold => tokGoldTheme,
+      WTheme.ink => tokInk,
     };
 
 TextStyle wt(

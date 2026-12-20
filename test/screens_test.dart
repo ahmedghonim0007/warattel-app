@@ -532,6 +532,21 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/20-store.png'));
   });
 
+  testWidgets('21 store themes', (tester) async {
+    await _pump(tester, StoreScreen(app: _app(), initialTab: 'themes'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/21-store-themes.png'));
+  });
+
+  testWidgets('22 store frames', (tester) async {
+    await _pump(tester, StoreScreen(app: _app(), initialTab: 'frames'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/22-store-frames.png'));
+  });
+
+
+    await _pump(tester, StoreScreen(app: _app()));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/20-store.png'));
+  });
+
   testWidgets('06 bar', (tester) async {
     await _pump(
       tester,

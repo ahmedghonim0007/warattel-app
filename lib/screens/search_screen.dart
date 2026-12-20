@@ -32,7 +32,7 @@ class _SearchScreenState extends State<SearchScreen> {
   int _filter = 0;
   Timer? _debounce;
 
-  Tok get tok => widget.tok ?? tokFor(widget.app.theme, platform: Theme.of(context).brightness);
+  Tok get tok => widget.tok ?? widget.app.tokForPlatform(Theme.of(context).brightness);
 
   @override
   void initState() {

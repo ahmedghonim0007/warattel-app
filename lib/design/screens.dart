@@ -1361,7 +1361,7 @@ class SettingsScreenUI extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  for (final t in WTheme.values) ...[
+                  for (final t in WTheme.values.where((t) => !t.premium)) ...[
                     Expanded(
                       child: GestureDetector(
                         onTap: () => onTheme?.call(t),

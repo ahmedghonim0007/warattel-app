@@ -57,7 +57,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final app = widget.app;
-    final tok = tokFor(app.theme, platform: Theme.of(context).brightness);
+    final tok = app.tokForPlatform(Theme.of(context).brightness);
     return Scaffold(
       backgroundColor: tok.bg,
       body: SafeArea(
@@ -85,7 +85,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      for (final t in WTheme.values) ...[
+                      for (final t in WTheme.values.where((t) => !t.premium)) ...[
                         Expanded(
                           child: GestureDetector(
                             onTap: () => app.setTheme(t),

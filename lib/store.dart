@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'design/store_themes.dart';
 import 'design/tokens.dart';
 import 'google_auth.dart';
 
@@ -11,6 +12,10 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic>? me;
   bool ready = false;
   WTheme theme = WTheme.system;
+  String frame = '';
+  /// الثيم اللي جاي من المتجر — لو موجود بيغلب ثيم الإعدادات في التطبيق كله.
+  Tok? storeTok;
+  String storeThemeId = '';
   String tab = 'foryou';
   List<dynamic> posts = [];
   List<dynamic> myPosts = [];
@@ -29,6 +34,15 @@ class AppState extends ChangeNotifier {
       if (savedTheme != null) {
         for (final t in WTheme.values) {
           if (t.name == savedTheme) theme = t;
+        }
+      }
+      frame = _sp!.getString('frame') ?? '';
+      final st = _sp!.getString('storeTheme');
+      if (st != null && st.isNotEmpty) {
+        final t = storeThemeById(st);
+        if (t != null) {
+          storeTok = t.tok;
+          storeThemeId = t.id;
         }
       }
       final id = _sp!.getString('uid');
@@ -89,11 +103,40 @@ class AppState extends ChangeNotifier {
 
   bool get isPrivate => (me?['private'] ?? false) == true;
 
+  /// بيطبق ثيم المتجر على التطبيق كله (نفس التصميم بالظبط).
+  Future<void> applyStoreTheme(StoreTheme t) async {
+    storeTok = t.tok;
+    storeThemeId = t.id;
+    notifyListeners();
+    _sp ??= await SharedPreferences.getInstance();
+    await _sp!.setString('storeTheme', t.id);
+  }
+
+  Future<void> clearStoreTheme() async {
+    storeTok = null;
+    storeThemeId = '';
+    notifyListeners();
+    _sp ??= await SharedPreferences.getInstance();
+    await _sp!.remove('storeTheme');
+  }
+
+  Tok tokForPlatform(Brightness platform) => storeTok ?? tokFor(theme, platform: platform);
+
+  Future<void> setFrame(String id) async {
+    frame = id;
+    notifyListeners();
+    _sp ??= await SharedPreferences.getInstance();
+    await _sp!.setString('frame', id);
+  }
+
   Future<void> setTheme(WTheme t) async {
     theme = t;
+    storeTok = null;
+    storeThemeId = '';
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.setString('theme', t.name);
+    await _sp!.remove('storeTheme');
   }
 
   Future<void> setPrivate(bool value) async {

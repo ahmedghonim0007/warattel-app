@@ -258,6 +258,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       likes: (me['totalLikes'] ?? 0) as num,
       posts: widget.app.myPosts,
       isMe: true,
+      frame: widget.app.frame,
       onEdit: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => EditProfileScreen(app: widget.app, tok: widget.tok),
           )),

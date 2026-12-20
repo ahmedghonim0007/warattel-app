@@ -105,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Tok get tok => tokFor(widget.app.theme, platform: Theme.of(context).brightness);
+  Tok get tok => widget.app.tokForPlatform(Theme.of(context).brightness);
 
   @override
   Widget build(BuildContext context) {

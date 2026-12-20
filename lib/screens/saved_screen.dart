@@ -59,7 +59,7 @@ class _SavedScreenState extends State<SavedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tk = tokFor(widget.app.theme, platform: Theme.of(context).brightness);
+    final tk = widget.app.tokForPlatform(Theme.of(context).brightness);
     final items = _items;
     return Container(
       color: tk.bg,

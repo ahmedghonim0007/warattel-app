@@ -42,7 +42,7 @@ class _WarattelAppState extends State<WarattelApp> {
   }
 
   Widget _app() {
-    final tok = tokFor(app.theme, platform: WidgetsBinding.instance.platformDispatcher.platformBrightness);
+    final tok = app.tokForPlatform(WidgetsBinding.instance.platformDispatcher.platformBrightness);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'ورتّل',

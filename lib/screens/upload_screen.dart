@@ -59,7 +59,7 @@ class _UploadScreenState extends State<UploadScreen> {
   final GlobalKey _boundKey = GlobalKey();
   bool _capturing = false;
 
-  Tok get tok => tokFor(widget.app.theme, platform: Theme.of(context).brightness);
+  Tok get tok => widget.app.tokForPlatform(Theme.of(context).brightness);
 
   static const _kinds = <(String, String)>[
     ('tilawa', 'تلاوة'),
