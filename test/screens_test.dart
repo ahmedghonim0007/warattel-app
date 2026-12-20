@@ -569,9 +569,13 @@ void main() {
     app.storeThemes = themes;
     await _pump(tester, StoreScreen(app: app, initialTab: 'themes'));
     await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      for (final t in themes.take(8)) {
+        final bg = t.bgImage;
+        if (bg == null) continue;
+        await precacheImage(AssetImage(bg), tester.element(find.byType(StoreScreen)));
+      }
     });
-    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump(const Duration(milliseconds: 200));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/25-store-catalogue.png'));
   });
 
@@ -586,9 +590,10 @@ void main() {
     app.storeBgImage = spec.bgImage;
     await _pump(tester, Shell(app: app));
     await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      final bg = spec.bgImage;
+      if (bg != null) await precacheImage(AssetImage(bg), tester.element(find.byType(Shell)));
     });
-    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump(const Duration(milliseconds: 200));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/26-theme-applied.png'));
   });
 
