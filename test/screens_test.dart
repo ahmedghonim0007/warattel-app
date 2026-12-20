@@ -682,4 +682,76 @@ void main() {
     );
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/06-bar.png'));
   });
+
+  // ---- الثيم الافتراضي (theme-000): رندر حقيقي من كود التطبيق ----
+  Widget _defaultShell(ThemeSpec spec, Widget child) {
+    final tok = spec.tok.wash(spec.scrim);
+    final img = spec.bgImage;
+    final f = spec.insetFrac;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (img != null) Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.high),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+                f[0] * 432.0, f[1] * 768.0, f[2] * 432.0, f[3] * 768.0),
+            child: Scaffold(backgroundColor: tok.bg, body: child),
+          ),
+        ],
+      ),
+    );
+  }
+
+  AppState _defaultApp(ThemeSpec spec) {
+    final app = _app();
+    app.storeTok = spec.tok;
+    app.storeThemeId = spec.id;
+    app.storeBgImage = spec.bgImage;
+    app.storeScrim = spec.scrim;
+    app.storeBlur = spec.blur;
+    app.storeInsetFrac = spec.insetFrac;
+    return app;
+  }
+
+  Future<void> _defaultPump(WidgetTester tester, Widget child) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Plex'),
+      home: child,
+    ));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  testWidgets('30 default theme profile', (tester) async {
+    final raw = await rootBundle.loadString('assets/store/themes.json');
+    final spec = parseThemes(raw).firstWhere((t) => t.id == 'theme-000');
+    final app = _defaultApp(spec);
+    await _defaultPump(tester, _defaultShell(spec, Shell(app: app, initialIndex: 3)));
+    await tester.runAsync(() async {
+      final bg = spec.bgImage;
+      if (bg != null) await precacheImage(AssetImage(bg), tester.element(find.byType(Shell)));
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/30-default-profile.png'));
+  }, timeout: const Timeout(Duration(minutes: 4)));
+
+  testWidgets('31 default theme reels', (tester) async {
+    final raw = await rootBundle.loadString('assets/store/themes.json');
+    final spec = parseThemes(raw).firstWhere((t) => t.id == 'theme-000');
+    final app = _defaultApp(spec);
+    await _defaultPump(tester, _defaultShell(spec, Shell(app: app, initialIndex: 0)));
+    await tester.runAsync(() async {
+      final bg = spec.bgImage;
+      if (bg != null) await precacheImage(AssetImage(bg), tester.element(find.byType(Shell)));
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/31-default-reels.png'));
+  }, timeout: const Timeout(Duration(minutes: 4)));
 }

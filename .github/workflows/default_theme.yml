@@ -22,14 +22,15 @@ jobs:
         run: python3 tool/gen_placeholders.py
 
       - name: Render default theme
-        run: flutter test --update-goldens test/default_theme_test.dart
+        run: flutter test --update-goldens --reporter expanded --concurrency=1 --plain-name "default theme" test/screens_test.dart
 
       - name: List
-        run: ls -lh test/goldens | tail -20
+        run: ls -lh test/goldens | grep default
 
       - uses: actions/upload-artifact@v4
         with:
           name: default-theme
           path: |
-            test/goldens/default-theme-*.png
+            test/goldens/30-default-profile.png
+            test/goldens/31-default-reels.png
           if-no-files-found: error
