@@ -80,21 +80,17 @@ class _FxPainter extends CustomPainter {
       _star(canvas, pos, s, Color(0xFFFFF3C4).withValues(alpha: 0.85 * tw));
     }
 
-    // لمعان بيمر على الحرف
-    final sweep = (t * 1.0) % 1.0;
+    // لمعان بيمر على الحرف — دواير خفيفة بدل shader جديد كل فريم
+    final sweep = t % 1.0;
     final angS = sweep * 2 * math.pi;
     final p1 = c + Offset(math.cos(angS) * rRing, math.sin(angS) * rRing);
-    canvas.drawCircle(
-      p1,
-      size.width * 0.05,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            const Color(0xFFFFFFFF).withValues(alpha: 0.55),
-            const Color(0xFFFFFFFF).withValues(alpha: 0.0),
-          ],
-        ).createShader(Rect.fromCircle(center: p1, radius: size.width * 0.05)),
-    );
+    for (var i = 3; i >= 1; i--) {
+      canvas.drawCircle(
+        p1,
+        size.width * 0.018 * i,
+        Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.10 * (4 - i) / 3),
+      );
+    }
   }
 
   void _star(Canvas canvas, Offset p, double s, Color col) {
