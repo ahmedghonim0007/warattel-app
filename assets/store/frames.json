@@ -1,0 +1,1406 @@
+{
+ "version": 1,
+ "note": "الكتالوج بيانات فقط: إضافة إطار = سطر جديد + صورة، من غير أي كود",
+ "frames": [
+  {
+   "id": "frame-001",
+   "number": 1,
+   "price": 30,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-001.png"
+  },
+  {
+   "id": "frame-002",
+   "number": 2,
+   "price": 33,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-002.png"
+  },
+  {
+   "id": "frame-003",
+   "number": 3,
+   "price": 36,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-003.png"
+  },
+  {
+   "id": "frame-004",
+   "number": 4,
+   "price": 39,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-004.png"
+  },
+  {
+   "id": "frame-005",
+   "number": 5,
+   "price": 42,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-005.png"
+  },
+  {
+   "id": "frame-006",
+   "number": 6,
+   "price": 45,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-006.png"
+  },
+  {
+   "id": "frame-007",
+   "number": 7,
+   "price": 48,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-007.png"
+  },
+  {
+   "id": "frame-008",
+   "number": 8,
+   "price": 51,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-008.png"
+  },
+  {
+   "id": "frame-009",
+   "number": 9,
+   "price": 54,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-009.png"
+  },
+  {
+   "id": "frame-010",
+   "number": 10,
+   "price": 57,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-010.png"
+  },
+  {
+   "id": "frame-011",
+   "number": 11,
+   "price": 60,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-011.png"
+  },
+  {
+   "id": "frame-012",
+   "number": 12,
+   "price": 63,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-012.png"
+  },
+  {
+   "id": "frame-013",
+   "number": 13,
+   "price": 66,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-013.png"
+  },
+  {
+   "id": "frame-014",
+   "number": 14,
+   "price": 69,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-014.png"
+  },
+  {
+   "id": "frame-015",
+   "number": 15,
+   "price": 72,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-015.png"
+  },
+  {
+   "id": "frame-016",
+   "number": 16,
+   "price": 75,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-016.png"
+  },
+  {
+   "id": "frame-017",
+   "number": 17,
+   "price": 78,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-017.png"
+  },
+  {
+   "id": "frame-018",
+   "number": 18,
+   "price": 81,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-018.png"
+  },
+  {
+   "id": "frame-019",
+   "number": 19,
+   "price": 84,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-019.png"
+  },
+  {
+   "id": "frame-020",
+   "number": 20,
+   "price": 87,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-020.png"
+  },
+  {
+   "id": "frame-021",
+   "number": 21,
+   "price": 90,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-021.png"
+  },
+  {
+   "id": "frame-022",
+   "number": 22,
+   "price": 93,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-022.png"
+  },
+  {
+   "id": "frame-023",
+   "number": 23,
+   "price": 96,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-023.png"
+  },
+  {
+   "id": "frame-024",
+   "number": 24,
+   "price": 99,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-024.png"
+  },
+  {
+   "id": "frame-025",
+   "number": 25,
+   "price": 102,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-025.png"
+  },
+  {
+   "id": "frame-026",
+   "number": 26,
+   "price": 105,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-026.png"
+  },
+  {
+   "id": "frame-027",
+   "number": 27,
+   "price": 108,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-027.png"
+  },
+  {
+   "id": "frame-028",
+   "number": 28,
+   "price": 111,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-028.png"
+  },
+  {
+   "id": "frame-029",
+   "number": 29,
+   "price": 114,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-029.png"
+  },
+  {
+   "id": "frame-030",
+   "number": 30,
+   "price": 117,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-030.png"
+  },
+  {
+   "id": "frame-031",
+   "number": 31,
+   "price": 120,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-031.png"
+  },
+  {
+   "id": "frame-032",
+   "number": 32,
+   "price": 123,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-032.png"
+  },
+  {
+   "id": "frame-033",
+   "number": 33,
+   "price": 126,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-033.png"
+  },
+  {
+   "id": "frame-034",
+   "number": 34,
+   "price": 129,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-034.png"
+  },
+  {
+   "id": "frame-035",
+   "number": 35,
+   "price": 132,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-035.png"
+  },
+  {
+   "id": "frame-036",
+   "number": 36,
+   "price": 135,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-036.png"
+  },
+  {
+   "id": "frame-037",
+   "number": 37,
+   "price": 138,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-037.png"
+  },
+  {
+   "id": "frame-038",
+   "number": 38,
+   "price": 141,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-038.png"
+  },
+  {
+   "id": "frame-039",
+   "number": 39,
+   "price": 144,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-039.png"
+  },
+  {
+   "id": "frame-040",
+   "number": 40,
+   "price": 147,
+   "tier": "حلقات بسيطة",
+   "image": "assets/store/frames/frame-040.png"
+  },
+  {
+   "id": "frame-041",
+   "number": 41,
+   "price": 150,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-041.png"
+  },
+  {
+   "id": "frame-042",
+   "number": 42,
+   "price": 158,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-042.png"
+  },
+  {
+   "id": "frame-043",
+   "number": 43,
+   "price": 166,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-043.png"
+  },
+  {
+   "id": "frame-044",
+   "number": 44,
+   "price": 174,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-044.png"
+  },
+  {
+   "id": "frame-045",
+   "number": 45,
+   "price": 182,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-045.png"
+  },
+  {
+   "id": "frame-046",
+   "number": 46,
+   "price": 190,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-046.png"
+  },
+  {
+   "id": "frame-047",
+   "number": 47,
+   "price": 198,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-047.png"
+  },
+  {
+   "id": "frame-048",
+   "number": 48,
+   "price": 206,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-048.png"
+  },
+  {
+   "id": "frame-049",
+   "number": 49,
+   "price": 214,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-049.png"
+  },
+  {
+   "id": "frame-050",
+   "number": 50,
+   "price": 222,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-050.png"
+  },
+  {
+   "id": "frame-051",
+   "number": 51,
+   "price": 230,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-051.png"
+  },
+  {
+   "id": "frame-052",
+   "number": 52,
+   "price": 238,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-052.png"
+  },
+  {
+   "id": "frame-053",
+   "number": 53,
+   "price": 246,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-053.png"
+  },
+  {
+   "id": "frame-054",
+   "number": 54,
+   "price": 254,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-054.png"
+  },
+  {
+   "id": "frame-055",
+   "number": 55,
+   "price": 262,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-055.png"
+  },
+  {
+   "id": "frame-056",
+   "number": 56,
+   "price": 270,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-056.png"
+  },
+  {
+   "id": "frame-057",
+   "number": 57,
+   "price": 278,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-057.png"
+  },
+  {
+   "id": "frame-058",
+   "number": 58,
+   "price": 286,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-058.png"
+  },
+  {
+   "id": "frame-059",
+   "number": 59,
+   "price": 294,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-059.png"
+  },
+  {
+   "id": "frame-060",
+   "number": 60,
+   "price": 302,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-060.png"
+  },
+  {
+   "id": "frame-061",
+   "number": 61,
+   "price": 310,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-061.png"
+  },
+  {
+   "id": "frame-062",
+   "number": 62,
+   "price": 318,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-062.png"
+  },
+  {
+   "id": "frame-063",
+   "number": 63,
+   "price": 326,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-063.png"
+  },
+  {
+   "id": "frame-064",
+   "number": 64,
+   "price": 334,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-064.png"
+  },
+  {
+   "id": "frame-065",
+   "number": 65,
+   "price": 342,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-065.png"
+  },
+  {
+   "id": "frame-066",
+   "number": 66,
+   "price": 350,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-066.png"
+  },
+  {
+   "id": "frame-067",
+   "number": 67,
+   "price": 358,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-067.png"
+  },
+  {
+   "id": "frame-068",
+   "number": 68,
+   "price": 366,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-068.png"
+  },
+  {
+   "id": "frame-069",
+   "number": 69,
+   "price": 374,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-069.png"
+  },
+  {
+   "id": "frame-070",
+   "number": 70,
+   "price": 382,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-070.png"
+  },
+  {
+   "id": "frame-071",
+   "number": 71,
+   "price": 390,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-071.png"
+  },
+  {
+   "id": "frame-072",
+   "number": 72,
+   "price": 398,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-072.png"
+  },
+  {
+   "id": "frame-073",
+   "number": 73,
+   "price": 406,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-073.png"
+  },
+  {
+   "id": "frame-074",
+   "number": 74,
+   "price": 414,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-074.png"
+  },
+  {
+   "id": "frame-075",
+   "number": 75,
+   "price": 422,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-075.png"
+  },
+  {
+   "id": "frame-076",
+   "number": 76,
+   "price": 430,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-076.png"
+  },
+  {
+   "id": "frame-077",
+   "number": 77,
+   "price": 438,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-077.png"
+  },
+  {
+   "id": "frame-078",
+   "number": 78,
+   "price": 446,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-078.png"
+  },
+  {
+   "id": "frame-079",
+   "number": 79,
+   "price": 454,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-079.png"
+  },
+  {
+   "id": "frame-080",
+   "number": 80,
+   "price": 462,
+   "tier": "أكاليل وزهور",
+   "image": "assets/store/frames/frame-080.png"
+  },
+  {
+   "id": "frame-081",
+   "number": 81,
+   "price": 480,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-081.png"
+  },
+  {
+   "id": "frame-082",
+   "number": 82,
+   "price": 494,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-082.png"
+  },
+  {
+   "id": "frame-083",
+   "number": 83,
+   "price": 508,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-083.png"
+  },
+  {
+   "id": "frame-084",
+   "number": 84,
+   "price": 522,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-084.png"
+  },
+  {
+   "id": "frame-085",
+   "number": 85,
+   "price": 536,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-085.png"
+  },
+  {
+   "id": "frame-086",
+   "number": 86,
+   "price": 550,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-086.png"
+  },
+  {
+   "id": "frame-087",
+   "number": 87,
+   "price": 564,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-087.png"
+  },
+  {
+   "id": "frame-088",
+   "number": 88,
+   "price": 578,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-088.png"
+  },
+  {
+   "id": "frame-089",
+   "number": 89,
+   "price": 592,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-089.png"
+  },
+  {
+   "id": "frame-090",
+   "number": 90,
+   "price": 606,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-090.png"
+  },
+  {
+   "id": "frame-091",
+   "number": 91,
+   "price": 620,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-091.png"
+  },
+  {
+   "id": "frame-092",
+   "number": 92,
+   "price": 634,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-092.png"
+  },
+  {
+   "id": "frame-093",
+   "number": 93,
+   "price": 648,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-093.png"
+  },
+  {
+   "id": "frame-094",
+   "number": 94,
+   "price": 662,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-094.png"
+  },
+  {
+   "id": "frame-095",
+   "number": 95,
+   "price": 676,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-095.png"
+  },
+  {
+   "id": "frame-096",
+   "number": 96,
+   "price": 690,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-096.png"
+  },
+  {
+   "id": "frame-097",
+   "number": 97,
+   "price": 704,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-097.png"
+  },
+  {
+   "id": "frame-098",
+   "number": 98,
+   "price": 718,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-098.png"
+  },
+  {
+   "id": "frame-099",
+   "number": 99,
+   "price": 732,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-099.png"
+  },
+  {
+   "id": "frame-100",
+   "number": 100,
+   "price": 746,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-100.png"
+  },
+  {
+   "id": "frame-101",
+   "number": 101,
+   "price": 760,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-101.png"
+  },
+  {
+   "id": "frame-102",
+   "number": 102,
+   "price": 774,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-102.png"
+  },
+  {
+   "id": "frame-103",
+   "number": 103,
+   "price": 788,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-103.png"
+  },
+  {
+   "id": "frame-104",
+   "number": 104,
+   "price": 802,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-104.png"
+  },
+  {
+   "id": "frame-105",
+   "number": 105,
+   "price": 816,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-105.png"
+  },
+  {
+   "id": "frame-106",
+   "number": 106,
+   "price": 830,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-106.png"
+  },
+  {
+   "id": "frame-107",
+   "number": 107,
+   "price": 844,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-107.png"
+  },
+  {
+   "id": "frame-108",
+   "number": 108,
+   "price": 858,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-108.png"
+  },
+  {
+   "id": "frame-109",
+   "number": 109,
+   "price": 872,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-109.png"
+  },
+  {
+   "id": "frame-110",
+   "number": 110,
+   "price": 886,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-110.png"
+  },
+  {
+   "id": "frame-111",
+   "number": 111,
+   "price": 900,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-111.png"
+  },
+  {
+   "id": "frame-112",
+   "number": 112,
+   "price": 914,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-112.png"
+  },
+  {
+   "id": "frame-113",
+   "number": 113,
+   "price": 928,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-113.png"
+  },
+  {
+   "id": "frame-114",
+   "number": 114,
+   "price": 942,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-114.png"
+  },
+  {
+   "id": "frame-115",
+   "number": 115,
+   "price": 956,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-115.png"
+  },
+  {
+   "id": "frame-116",
+   "number": 116,
+   "price": 970,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-116.png"
+  },
+  {
+   "id": "frame-117",
+   "number": 117,
+   "price": 984,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-117.png"
+  },
+  {
+   "id": "frame-118",
+   "number": 118,
+   "price": 998,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-118.png"
+  },
+  {
+   "id": "frame-119",
+   "number": 119,
+   "price": 1012,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-119.png"
+  },
+  {
+   "id": "frame-120",
+   "number": 120,
+   "price": 1026,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-120.png"
+  },
+  {
+   "id": "frame-121",
+   "number": 121,
+   "price": 1040,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-121.png"
+  },
+  {
+   "id": "frame-122",
+   "number": 122,
+   "price": 1054,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-122.png"
+  },
+  {
+   "id": "frame-123",
+   "number": 123,
+   "price": 1068,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-123.png"
+  },
+  {
+   "id": "frame-124",
+   "number": 124,
+   "price": 1082,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-124.png"
+  },
+  {
+   "id": "frame-125",
+   "number": 125,
+   "price": 1096,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-125.png"
+  },
+  {
+   "id": "frame-126",
+   "number": 126,
+   "price": 1110,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-126.png"
+  },
+  {
+   "id": "frame-127",
+   "number": 127,
+   "price": 1124,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-127.png"
+  },
+  {
+   "id": "frame-128",
+   "number": 128,
+   "price": 1138,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-128.png"
+  },
+  {
+   "id": "frame-129",
+   "number": 129,
+   "price": 1152,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-129.png"
+  },
+  {
+   "id": "frame-130",
+   "number": 130,
+   "price": 1166,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-130.png"
+  },
+  {
+   "id": "frame-131",
+   "number": 131,
+   "price": 1180,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-131.png"
+  },
+  {
+   "id": "frame-132",
+   "number": 132,
+   "price": 1194,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-132.png"
+  },
+  {
+   "id": "frame-133",
+   "number": 133,
+   "price": 1208,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-133.png"
+  },
+  {
+   "id": "frame-134",
+   "number": 134,
+   "price": 1222,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-134.png"
+  },
+  {
+   "id": "frame-135",
+   "number": 135,
+   "price": 1236,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-135.png"
+  },
+  {
+   "id": "frame-136",
+   "number": 136,
+   "price": 1250,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-136.png"
+  },
+  {
+   "id": "frame-137",
+   "number": 137,
+   "price": 1264,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-137.png"
+  },
+  {
+   "id": "frame-138",
+   "number": 138,
+   "price": 1278,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-138.png"
+  },
+  {
+   "id": "frame-139",
+   "number": 139,
+   "price": 1292,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-139.png"
+  },
+  {
+   "id": "frame-140",
+   "number": 140,
+   "price": 1306,
+   "tier": "كريستال وتوهج",
+   "image": "assets/store/frames/frame-140.png"
+  },
+  {
+   "id": "frame-141",
+   "number": 141,
+   "price": 1350,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-141.png"
+  },
+  {
+   "id": "frame-142",
+   "number": 142,
+   "price": 1380,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-142.png"
+  },
+  {
+   "id": "frame-143",
+   "number": 143,
+   "price": 1410,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-143.png"
+  },
+  {
+   "id": "frame-144",
+   "number": 144,
+   "price": 1440,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-144.png"
+  },
+  {
+   "id": "frame-145",
+   "number": 145,
+   "price": 1470,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-145.png"
+  },
+  {
+   "id": "frame-146",
+   "number": 146,
+   "price": 1500,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-146.png"
+  },
+  {
+   "id": "frame-147",
+   "number": 147,
+   "price": 1530,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-147.png"
+  },
+  {
+   "id": "frame-148",
+   "number": 148,
+   "price": 1560,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-148.png"
+  },
+  {
+   "id": "frame-149",
+   "number": 149,
+   "price": 1590,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-149.png"
+  },
+  {
+   "id": "frame-150",
+   "number": 150,
+   "price": 1620,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-150.png"
+  },
+  {
+   "id": "frame-151",
+   "number": 151,
+   "price": 1650,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-151.png"
+  },
+  {
+   "id": "frame-152",
+   "number": 152,
+   "price": 1680,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-152.png"
+  },
+  {
+   "id": "frame-153",
+   "number": 153,
+   "price": 1710,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-153.png"
+  },
+  {
+   "id": "frame-154",
+   "number": 154,
+   "price": 1740,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-154.png"
+  },
+  {
+   "id": "frame-155",
+   "number": 155,
+   "price": 1770,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-155.png"
+  },
+  {
+   "id": "frame-156",
+   "number": 156,
+   "price": 1800,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-156.png"
+  },
+  {
+   "id": "frame-157",
+   "number": 157,
+   "price": 1830,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-157.png"
+  },
+  {
+   "id": "frame-158",
+   "number": 158,
+   "price": 1860,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-158.png"
+  },
+  {
+   "id": "frame-159",
+   "number": 159,
+   "price": 1890,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-159.png"
+  },
+  {
+   "id": "frame-160",
+   "number": 160,
+   "price": 1920,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-160.png"
+  },
+  {
+   "id": "frame-161",
+   "number": 161,
+   "price": 1950,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-161.png"
+  },
+  {
+   "id": "frame-162",
+   "number": 162,
+   "price": 1980,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-162.png"
+  },
+  {
+   "id": "frame-163",
+   "number": 163,
+   "price": 2010,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-163.png"
+  },
+  {
+   "id": "frame-164",
+   "number": 164,
+   "price": 2040,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-164.png"
+  },
+  {
+   "id": "frame-165",
+   "number": 165,
+   "price": 2070,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-165.png"
+  },
+  {
+   "id": "frame-166",
+   "number": 166,
+   "price": 2100,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-166.png"
+  },
+  {
+   "id": "frame-167",
+   "number": 167,
+   "price": 2130,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-167.png"
+  },
+  {
+   "id": "frame-168",
+   "number": 168,
+   "price": 2160,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-168.png"
+  },
+  {
+   "id": "frame-169",
+   "number": 169,
+   "price": 2190,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-169.png"
+  },
+  {
+   "id": "frame-170",
+   "number": 170,
+   "price": 2220,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-170.png"
+  },
+  {
+   "id": "frame-171",
+   "number": 171,
+   "price": 2250,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-171.png"
+  },
+  {
+   "id": "frame-172",
+   "number": 172,
+   "price": 2280,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-172.png"
+  },
+  {
+   "id": "frame-173",
+   "number": 173,
+   "price": 2310,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-173.png"
+  },
+  {
+   "id": "frame-174",
+   "number": 174,
+   "price": 2340,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-174.png"
+  },
+  {
+   "id": "frame-175",
+   "number": 175,
+   "price": 2370,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-175.png"
+  },
+  {
+   "id": "frame-176",
+   "number": 176,
+   "price": 2400,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-176.png"
+  },
+  {
+   "id": "frame-177",
+   "number": 177,
+   "price": 2430,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-177.png"
+  },
+  {
+   "id": "frame-178",
+   "number": 178,
+   "price": 2460,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-178.png"
+  },
+  {
+   "id": "frame-179",
+   "number": 179,
+   "price": 2490,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-179.png"
+  },
+  {
+   "id": "frame-180",
+   "number": 180,
+   "price": 2520,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-180.png"
+  },
+  {
+   "id": "frame-181",
+   "number": 181,
+   "price": 2550,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-181.png"
+  },
+  {
+   "id": "frame-182",
+   "number": 182,
+   "price": 2580,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-182.png"
+  },
+  {
+   "id": "frame-183",
+   "number": 183,
+   "price": 2610,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-183.png"
+  },
+  {
+   "id": "frame-184",
+   "number": 184,
+   "price": 2640,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-184.png"
+  },
+  {
+   "id": "frame-185",
+   "number": 185,
+   "price": 2670,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-185.png"
+  },
+  {
+   "id": "frame-186",
+   "number": 186,
+   "price": 2700,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-186.png"
+  },
+  {
+   "id": "frame-187",
+   "number": 187,
+   "price": 2730,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-187.png"
+  },
+  {
+   "id": "frame-188",
+   "number": 188,
+   "price": 2760,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-188.png"
+  },
+  {
+   "id": "frame-189",
+   "number": 189,
+   "price": 2790,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-189.png"
+  },
+  {
+   "id": "frame-190",
+   "number": 190,
+   "price": 2820,
+   "tier": "تيجان وأجنحة",
+   "image": "assets/store/frames/frame-190.png"
+  },
+  {
+   "id": "frame-191",
+   "number": 191,
+   "price": 2900,
+   "tier": "الأسطورية",
+   "image": "assets/store/frames/frame-191.png"
+  },
+  {
+   "id": "frame-192",
+   "number": 192,
+   "price": 2911,
+   "tier": "الأسطورية",
+   "image": "assets/store/frames/frame-192.png"
+  },
+  {
+   "id": "frame-193",
+   "number": 193,
+   "price": 2922,
+   "tier": "الأسطورية",
+   "image": "assets/store/frames/frame-193.png"
+  },
+  {
+   "id": "frame-194",
+   "number": 194,
+   "price": 2933,
+   "tier": "الأسطورية",
+   "image": "assets/store/frames/frame-194.png"
+  },
+  {
+   "id": "frame-195",
+   "number": 195,
+   "price": 2944,
+   "tier": "الأسطورية",
+   "image": "assets/store/frames/frame-195.png"
+  },
+  {
+   "id": "frame-196",
+   "number": 196,
+   "price": 2956,
+   "tier": "الأسطورية",
+   "image": "assets/store/frames/frame-196.png"
+  },
+  {
+   "id": "frame-197",
+   "number": 197,
+   "price": 2967,
+   "tier": "الأسطورية",
+   "image": "assets/store/frames/frame-197.png"
+  },
+  {
+   "id": "frame-198",
+   "number": 198,
+   "price": 2978,
+   "tier": "الأسطورية",
+   "image": "assets/store/frames/frame-198.png"
+  },
+  {
+   "id": "frame-199",
+   "number": 199,
+   "price": 2989,
+   "tier": "الأسطورية",
+   "image": "assets/store/frames/frame-199.png"
+  },
+  {
+   "id": "frame-200",
+   "number": 200,
+   "price": 3000,
+   "tier": "الأسطورية",
+   "image": "assets/store/frames/frame-200.png"
+  }
+ ]
+}
