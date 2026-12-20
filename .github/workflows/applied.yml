@@ -1,0 +1,25 @@
+name: Applied themes
+on:
+  workflow_dispatch:
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Pub get
+        run: flutter pub get
+      - name: Placeholder images
+        run: python3 tool/gen_placeholders.py
+      - name: Render applied themes
+        continue-on-error: true
+        run: flutter test test/applied_themes_test.dart --update-goldens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: applied
+          path: test/goldens/applied-*.png
+          if-no-files-found: error
