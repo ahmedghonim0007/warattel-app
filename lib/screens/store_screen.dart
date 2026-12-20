@@ -33,7 +33,6 @@ class _StoreScreenState extends State<StoreScreen> {
         child: Column(
           children: [
             _header(tok),
-            _tabs(tok),
             Expanded(
               child: CustomScrollView(
                 cacheExtent: 600,
