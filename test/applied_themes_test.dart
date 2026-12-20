@@ -35,6 +35,17 @@ Future<void> _fonts() async {
   } catch (_) {}
 }
 
+Future<void> _seedAsset(String assetPath) async {
+  final bytes = await File(assetPath).readAsBytes();
+  final codec = await ui.instantiateImageCodec(bytes);
+  final frame = await codec.getNextFrame();
+  final info = ImageInfo(image: frame.image);
+  PaintingBinding.instance.imageCache.putIfAbsent(
+    AssetImage(assetPath),
+    () => OneFrameImageStreamCompleter(Future.value(info)),
+  );
+}
+
 Future<void> _seed(String url, String path) async {
   final bytes = await File(path).readAsBytes();
   final codec = await ui.instantiateImageCodec(bytes);
@@ -151,11 +162,6 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 }
 
 Future<void> _settleImages(WidgetTester tester, AppState app, Finder host) async {
-  final bg = app.storeBgImage;
-  if (bg == null) return;
-  await tester.runAsync(() async {
-    await precacheImage(AssetImage(bg), tester.element(host));
-  });
   await tester.pump(const Duration(milliseconds: 200));
 }
 
@@ -164,6 +170,11 @@ void main() {
 
   setUpAll(() async {
     await _fonts();
+    final raw = await rootBundle.loadString('assets/store/themes.json');
+    for (final t in parseThemes(raw)) {
+      final bg = t.bgImage;
+      if (bg != null && File(bg).existsSync()) await _seedAsset(bg);
+    }
     kHeroImg = (await (await ui.instantiateImageCodec(await File('$kImg/hero.png').readAsBytes())).getNextFrame()).image;
     HttpOverrides.global = _FakeHttpOverrides(await File('$kImg/hero.png').readAsBytes());
     await _seed(kBase + '/t0.jpg', '$kImg/hero.png');
