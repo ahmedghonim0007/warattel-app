@@ -62,10 +62,21 @@ class _WarattelAppState extends State<WarattelApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) {
+        final img = app.storeBgImage;
+        final body = child ?? const SizedBox.shrink();
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: img == null
+              ? body
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    image: DecorationImage(image: AssetImage(img), fit: BoxFit.cover),
+                  ),
+                  child: body,
+                ),
+        );
+      },
       navigatorObservers: [routeObserver],
       home: AnimatedBuilder(
         animation: app,

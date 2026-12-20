@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
-import 'design/store_themes.dart';
+import 'package:flutter/services.dart' show rootBundle;
+
+import 'design/theme_spec.dart';
 import 'design/tokens.dart';
 import 'google_auth.dart';
 
@@ -16,6 +18,9 @@ class AppState extends ChangeNotifier {
   /// الثيم اللي جاي من المتجر — لو موجود بيغلب ثيم الإعدادات في التطبيق كله.
   Tok? storeTok;
   String storeThemeId = '';
+  String? storeBgImage;
+  /// كتالوج ثيمات المتجر (بيتحمّل من assets/store/themes.json).
+  List<ThemeSpec> storeThemes = const [];
   String tab = 'foryou';
   List<dynamic> posts = [];
   List<dynamic> myPosts = [];
@@ -37,12 +42,15 @@ class AppState extends ChangeNotifier {
         }
       }
       frame = _sp!.getString('frame') ?? '';
+      await loadStoreThemes();
       final st = _sp!.getString('storeTheme');
       if (st != null && st.isNotEmpty) {
-        final t = storeThemeById(st);
-        if (t != null) {
-          storeTok = t.tok;
-          storeThemeId = t.id;
+        for (final t in storeThemes) {
+          if (t.id == st) {
+            storeTok = t.tok;
+            storeThemeId = t.id;
+            storeBgImage = t.bgImage;
+          }
         }
       }
       final id = _sp!.getString('uid');
@@ -103,10 +111,22 @@ class AppState extends ChangeNotifier {
 
   bool get isPrivate => (me?['private'] ?? false) == true;
 
+  /// بيقرا كتالوج الثيمات من الملف — إضافة ثيم = بيانات + صور، مش كود.
+  Future<void> loadStoreThemes() async {
+    try {
+      final raw = await rootBundle.loadString('assets/store/themes.json');
+      storeThemes = parseThemes(raw);
+    } catch (_) {
+      storeThemes = const [];
+    }
+    notifyListeners();
+  }
+
   /// بيطبق ثيم المتجر على التطبيق كله (نفس التصميم بالظبط).
-  Future<void> applyStoreTheme(StoreTheme t) async {
+  Future<void> applyStoreTheme(ThemeSpec t) async {
     storeTok = t.tok;
     storeThemeId = t.id;
+    storeBgImage = t.bgImage;
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.setString('storeTheme', t.id);
@@ -115,6 +135,7 @@ class AppState extends ChangeNotifier {
   Future<void> clearStoreTheme() async {
     storeTok = null;
     storeThemeId = '';
+    storeBgImage = null;
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.remove('storeTheme');

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "_comment": "ثيمات المتجر. لإضافة ثيم: انسخ بلوك، غيّر id/name/desc/colors، وحط الصور في assets/store/ لو فيه. مفيش كود بيتغير.",
+  "themes": [
+    {
+      "id": "green",
+      "name": "أخضر ديني",
+      "desc": "الأخضر الهادئ",
+      "dark": true,
+      "colors": {
+        "bg": "#FF070A09", "surface": "#FF0E1411", "surface2": "#FF141C18",
+        "text": "#FFF3F6F4", "muted": "#FF8E9F96", "hair": "#13FFFFFF",
+        "line2": "#1FFFFFFF", "dim": "#FF65766D", "accent": "#FF17C08A",
+        "accentSoft": "#2117C08A", "gold": "#FFDFBC7A", "goldSoft": "#1FDFBC7A",
+        "danger": "#FFE06C6C", "cover": "#FF0C1712"
+      },
+      "assets": { "bgImage": null, "ornament": null }
+    },
+    {
+      "id": "dark",
+      "name": "غامق",
+      "desc": "أسود ليلي",
+      "dark": true,
+      "colors": {
+        "bg": "#FF0B0C0D", "surface": "#FF15171A", "surface2": "#FF1D2024",
+        "text": "#FFF1F2F3", "muted": "#FF9AA1A7", "hair": "#14FFFFFF",
+        "line2": "#24FFFFFF", "dim": "#FF6C747A", "accent": "#FFD9DEE2",
+        "accentSoft": "#1FD9DEE2", "gold": "#FFE6C384", "goldSoft": "#1FE6C384",
+        "danger": "#FFE4695C", "cover": "#FF15171A"
+      },
+      "assets": { "bgImage": null, "ornament": null }
+    },
+    {
+      "id": "light",
+      "name": "فاتح",
+      "desc": "نهاري أبيض",
+      "dark": false,
+      "colors": {
+        "bg": "#FFFFFFFF", "surface": "#FFF6F7F6", "surface2": "#FFEFF2F0",
+        "text": "#FF0B1210", "muted": "#FF6E7C76", "hair": "#FFE6EAE8",
+        "line2": "#FFDDE3E0", "dim": "#FF8D9A94", "accent": "#FF12A576",
+        "accentSoft": "#FFE3F5EE", "gold": "#FFB18B3F", "goldSoft": "#FFF6EEDC",
+        "danger": "#FFC4453A", "cover": "#FFEDE7DA"
+      },
+      "assets": { "bgImage": null, "ornament": null }
+    }
+  ]
+}

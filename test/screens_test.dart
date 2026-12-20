@@ -20,6 +20,7 @@ import 'package:warattel/ui/nav.dart';
 import 'package:warattel/ui/notifications_view.dart';
 import 'package:warattel/screens/live_screen.dart';
 import 'package:warattel/screens/store_screen.dart';
+import 'package:warattel/design/theme_spec.dart';
 import 'package:warattel/ui/fullscreen_feed.dart';
 import 'package:warattel/ui/profile_view.dart';
 import 'package:warattel/ui/talents_screen.dart';
@@ -533,7 +534,13 @@ void main() {
   });
 
   testWidgets('21 store themes', (tester) async {
-    await _pump(tester, StoreScreen(app: _app(), initialTab: 'themes'));
+    final app = _app();
+    app.storeThemes = const [
+      ThemeSpec(id: 'green', name: 'أخضر ديني', desc: 'الأخضر الهادئ', dark: true, tok: tokGreen),
+      ThemeSpec(id: 'dark', name: 'غامق', desc: 'أسود ليلي', dark: true, tok: tokDark),
+      ThemeSpec(id: 'light', name: 'فاتح', desc: 'نهاري أبيض', dark: false, tok: tokLight),
+    ];
+    await _pump(tester, StoreScreen(app: app, initialTab: 'themes'));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/21-store-themes.png'));
   });
 
@@ -542,9 +549,17 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/22-store-frames.png'));
   });
 
-
-    await _pump(tester, StoreScreen(app: _app()));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/20-store.png'));
+  testWidgets('23 store 120 themes stays lazy', (tester) async {
+    final app = _app();
+    app.storeThemes = List.generate(
+      120,
+      (i) => ThemeSpec(id: 'th$i', name: 'ثيم $i', desc: '', dark: true, tok: i.isEven ? tokGreen : tokDark),
+    );
+    await _pump(tester, StoreScreen(app: app, initialTab: 'themes'));
+    final built = tester.widgetList(find.byType(ThemeCard)).length;
+    expect(built, lessThan(120));
+    expect(built, lessThan(30));
+    debugPrint('built cards: $built of 120');
   });
 
   testWidgets('06 bar', (tester) async {

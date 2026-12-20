@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../design/bits.dart';
 import '../design/frames.dart';
-import '../design/store_themes.dart';
 import '../design/icons.dart';
+import '../design/theme_spec.dart';
 import '../design/tokens.dart';
 import '../store.dart';
 
-/// المتجر — أقسام: الكل / الإطارات / الثيمات. المعاينة بالتصميم الحقيقي للتطبيق.
+/// المتجر — أقسام: الكل / الإطارات / الثيمات.
+/// الثيمات بتتحمّل من البيانات (assets/store/themes.json)، والشبكة بتبني
+/// الكروت الظاهرة بس، عشان تفضل سريعة لو الكتالوج فيه ١٠٠+ ثيم.
 class StoreScreen extends StatefulWidget {
   final AppState app;
   final String initialTab;
@@ -33,25 +35,51 @@ class _StoreScreenState extends State<StoreScreen> {
             _header(tok),
             _tabs(tok),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(0, 14, 0, 24),
-                children: [
+              child: CustomScrollView(
+                cacheExtent: 600,
+                slivers: [
                   if (showThemes) ...[
-                    _sectionTitle(tok, 'الثيمات'),
-                    const SizedBox(height: 10),
-                    _themeRow(tok),
-                    const SizedBox(height: 24),
+                    SliverToBoxAdapter(child: _sectionTitle(tok, 'الثيمات')),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 18),
+                      sliver: SliverGrid(
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          mainAxisExtent: 232,
+                        ),
+                        delegate: SliverChildBuilderDelegate(
+                          (context, i) {
+                            final t = widget.app.storeThemes[i];
+                            return RepaintBoundary(
+                              key: ValueKey('theme-card-${t.id}'),
+                              child: ThemeCard(
+                                spec: t,
+                                active: widget.app.storeThemeId == t.id,
+                                tok: tok,
+                                onPreview: () => _openPreview(t),
+                                onApply: () => _applyTheme(t),
+                              ),
+                            );
+                          },
+                          childCount: widget.app.storeThemes.length,
+                          addAutomaticKeepAlives: false,
+                          addRepaintBoundaries: false,
+                        ),
+                      ),
+                    ),
                   ],
                   if (showFrames) ...[
-                    _sectionTitle(tok, 'الإطارات'),
-                    const SizedBox(height: 10),
-                    _frameRow(tok),
+                    SliverToBoxAdapter(child: _sectionTitle(tok, 'الإطارات')),
+                    SliverToBoxAdapter(child: _frameRow(tok)),
                   ],
-                  const SizedBox(height: 20),
-                  Center(
-                    child: Text(
-                      'المعاينة بتشتغل على طول — الدفع بيتوصل بعدين',
-                      style: wt(10.5, color: tok.dim),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
+                      child: Center(
+                        child: Text('المعاينة بتشتغل على طول — الدفع بيتوصل بعدين', style: wt(10.5, color: tok.dim)),
+                      ),
                     ),
                   ),
                 ],
@@ -113,7 +141,7 @@ class _StoreScreenState extends State<StoreScreen> {
 
   Widget _sectionTitle(Tok tok, String text) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
       child: Row(
         children: [
           const Spacer(),
@@ -125,98 +153,12 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  Widget _themeRow(Tok tok) {
-    if (kStoreThemes.isEmpty) {
-      return _emptyShelf(tok, 'الثيمات هتتنزل هنا', 'أي تصميم يوصلك بيتحط هنا نسخة طبق الأصل.');
-    }
-    return SizedBox(
-      height: 286,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        itemCount: kStoreThemes.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) {
-          final st = kStoreThemes[i];
-          final tk = st.tok;
-          final active = widget.app.storeThemeId == st.id;
-          return SizedBox(
-            width: 138,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                GestureDetector(
-                  onTap: () => _openPreview(st),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    height: 196,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: active ? tk.green : tok.hair),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: themeStage(tk),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(st.name, style: wt(12.5, color: tok.text, w: FontWeight.w600)),
-                const SizedBox(height: 2),
-                Text(st.desc, style: wt(10, color: tok.muted)),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: () => _applyTheme(st),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: active ? tk.greenSoft : tok.surface,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: active ? tk.green : tok.hair),
-                    ),
-                    child: Center(
-                      child: Text(
-                        active ? 'متطبق' : 'استخدام',
-                        style: wt(11.5, color: active ? tk.green : tok.text, w: FontWeight.w600),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _emptyShelf(Tok tok, String title, String sub) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
-      decoration: BoxDecoration(color: tok.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: tok.hair)),
-      child: Column(
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(color: tok.greenSoft, shape: BoxShape.circle, border: Border.all(color: tok.green.withValues(alpha: 0.35))),
-            child: Center(child: WIcon(WGlyph.gift, size: 22, color: tok.green, stroke: 1.6)),
-          ),
-          const SizedBox(height: 12),
-          Text(title, style: wt(12.5, color: tok.text, w: FontWeight.w600)),
-          const SizedBox(height: 5),
-          Text(sub, textAlign: TextAlign.center, style: wt(11, color: tok.muted, h: 1.6)),
-        ],
-      ),
-    );
-  }
-
   Widget _frameRow(Tok tok) {
     return SizedBox(
       height: 172,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
         itemCount: kFrames.length,
         separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (_, i) {
@@ -262,7 +204,7 @@ class _StoreScreenState extends State<StoreScreen> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: active ? tok.green : tok.hair),
                     ),
-                    child: Center(child: Text(active ? 'متطبق' : 'تطبيق', style: wt(11, color: active ? tok.green : tok.text, w: FontWeight.w600))),
+                    child: Center(child: Text(active ? 'متطبق' : 'استخدام', style: wt(11, color: active ? tok.green : tok.text, w: FontWeight.w600))),
                   ),
                 ),
               ],
@@ -273,11 +215,11 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  Future<void> _applyTheme(StoreTheme st) async {
-    await widget.app.applyStoreTheme(st);
+  Future<void> _applyTheme(ThemeSpec t) async {
+    await widget.app.applyStoreTheme(t);
     if (!mounted) return;
     setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('ثيم «${st.name}» اتطبق على التطبيق كله', style: wt(12.5, color: const Color(0xFFF3F6F4)))));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('ثيم «${t.name}» اتطبق على التطبيق كله', style: wt(12.5, color: const Color(0xFFF3F6F4)))));
   }
 
   Future<void> _applyFrame(AvatarFrame f) async {
@@ -287,15 +229,74 @@ class _StoreScreenState extends State<StoreScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('إطار «${f.name}» اتطبق', style: wt(12.5, color: const Color(0xFFF3F6F4)))));
   }
 
-  Future<void> _openPreview(StoreTheme st) async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ThemePreviewScreen(theme: st, app: widget.app)));
+  Future<void> _openPreview(ThemeSpec t) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ThemePreviewScreen(theme: t, app: widget.app)));
     if (mounted) setState(() {});
+  }
+}
+
+/// كارت ثيم في الشبكة — معاينة حقيقية بألوان الثيم نفسه.
+class ThemeCard extends StatelessWidget {
+  final ThemeSpec spec;
+  final bool active;
+  final Tok tok;
+  final VoidCallback onPreview;
+  final VoidCallback onApply;
+  const ThemeCard({
+    super.key,
+    required this.spec,
+    required this.active,
+    required this.tok,
+    required this.onPreview,
+    required this.onApply,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tk = spec.tok;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: GestureDetector(
+            onTap: onPreview,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: active ? tk.green : tok.hair),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: themeStage(tk),
+            ),
+          ),
+        ),
+        const SizedBox(height: 7),
+        Text(spec.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: wt(12, color: tok.text, w: FontWeight.w600)),
+        const SizedBox(height: 5),
+        GestureDetector(
+          onTap: onApply,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            height: 30,
+            decoration: BoxDecoration(
+              color: active ? tk.greenSoft : tok.surface,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: active ? tk.green : tok.hair),
+            ),
+            child: Center(
+              child: Text(active ? 'متطبق' : 'استخدام', style: wt(11, color: active ? tk.green : tok.text, w: FontWeight.w600)),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
 /// معاينة ثيم على شاشة كاملة.
 class ThemePreviewScreen extends StatefulWidget {
-  final StoreTheme theme;
+  final ThemeSpec theme;
   final AppState app;
   const ThemePreviewScreen({super.key, required this.theme, required this.app});
 
@@ -347,7 +348,7 @@ class _ThemePreviewScreenState extends State<ThemePreviewScreen> {
                 child: Container(
                   height: 48,
                   decoration: BoxDecoration(color: t.green, borderRadius: BorderRadius.circular(13)),
-                  child: Center(child: Text('تطبيق الثيم', style: wt(13.5, color: t.bg, w: FontWeight.w700))),
+                  child: Center(child: Text('استخدام', style: wt(13.5, color: t.bg, w: FontWeight.w700))),
                 ),
               ),
             ),
