@@ -62,6 +62,7 @@ def main(src):
             'name': meta.get('name', tid),
             'desc': meta.get('desc', ''),
             'dark': bool(meta.get('dark', True)),
+            'scrim': float(meta.get('scrim', 0.78)),
             'colors': colors,
             'assets': assets,
         })

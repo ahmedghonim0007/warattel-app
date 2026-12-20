@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../design/bits.dart';
@@ -423,7 +424,10 @@ Widget themeStage(Tok t, {bool big = false, String? bg}) {
   return Stack(
     fit: StackFit.expand,
     children: [
-      Image.asset(bg, fit: BoxFit.cover, cacheWidth: big ? 1080 : 420, filterQuality: FilterQuality.medium, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+      ui.ImageFiltered(
+        imageFilter: ui.ImageFilter.blur(sigmaX: big ? 18 : 8, sigmaY: big ? 18 : 8, tileMode: TileMode.clamp),
+        child: Image.asset(bg, fit: BoxFit.cover, cacheWidth: big ? 1080 : 420, filterQuality: FilterQuality.medium, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+      ),
       Container(color: t.bg),
       body,
     ],

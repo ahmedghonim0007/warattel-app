@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -69,11 +70,17 @@ class _WarattelAppState extends State<WarattelApp> {
           textDirection: TextDirection.rtl,
           child: img == null
               ? body
-              : DecoratedBox(
-                  decoration: BoxDecoration(
-                    image: DecorationImage(image: AssetImage(img, package: null), fit: BoxFit.cover),
-                  ),
-                  child: body,
+              : Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // خلفية الثيم: بتتغطي وبتتنعّم عمداً، وفوقها طبقة تغميق من لون الثيم
+                    ui.ImageFiltered(
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
+                      child: Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+                    ),
+                    ColoredBox(color: tok.bg),
+                    body,
+                  ],
                 ),
         );
       },
