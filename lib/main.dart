@@ -74,8 +74,8 @@ class _WarattelAppState extends State<WarattelApp> {
                   fit: StackFit.expand,
                   children: [
                     // خلفية الثيم: بتتغطي وبتتنعّم عمداً، وفوقها طبقة تغميق من لون الثيم
-                    ui.ImageFiltered(
-                      imageFilter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
+                    ImageFiltered(
+                      imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
                       child: Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
                     ),
                     ColoredBox(color: tok.bg),
