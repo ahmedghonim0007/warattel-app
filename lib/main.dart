@@ -75,10 +75,14 @@ class _WarattelAppState extends State<WarattelApp> {
                   fit: StackFit.expand,
                   children: [
                     // خلفية الثيم: بتتغطي وبتتنعّم عمداً، وفوقها طبقة تغميق من لون الثيم
-                    ImageFiltered(
-                      imageFilter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
-                      child: Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
-                    ),
+                    if (app.storeBlur <= 0)
+                      Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.high)
+                    else
+                      ImageFiltered(
+                        imageFilter: ui.ImageFilter.blur(
+                            sigmaX: app.storeBlur, sigmaY: app.storeBlur, tileMode: TileMode.clamp),
+                        child: Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+                      ),
                     body,
                   ],
                 ),

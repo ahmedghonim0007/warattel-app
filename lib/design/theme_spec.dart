@@ -21,6 +21,8 @@ class ThemeSpec {
 
   /// نسبة تغميق الخلفية فوق الصورة (0-1) عشان الكلام يفضل مقروء.
   final double scrim;
+  /// قوة تنعيم صورة الخلفية (0 = من غير تنعيم).
+  final double blur;
 
   const ThemeSpec({
     required this.id,
@@ -31,6 +33,7 @@ class ThemeSpec {
     this.bgImage,
     this.ornament,
     this.scrim = 0.62,
+    this.blur = 28,
   });
 
   factory ThemeSpec.fromJson(Map<String, dynamic> j) {
@@ -41,6 +44,7 @@ class ThemeSpec {
     final bg = (assets['bgImage'] ?? '').toString();
     final orn = (assets['ornament'] ?? '').toString();
     final scrim = ((j['scrim'] as num?) ?? 0.62).toDouble().clamp(0.0, 1.0);
+    final blur = ((j['blur'] as num?) ?? 28).toDouble().clamp(0.0, 60.0);
     return ThemeSpec(
       id: (j['id'] ?? '').toString(),
       name: (j['name'] ?? '').toString(),
@@ -49,6 +53,7 @@ class ThemeSpec {
       bgImage: bg.isEmpty ? null : bg,
       ornament: orn.isEmpty ? null : orn,
       scrim: scrim,
+      blur: blur,
       tok: Tok(
         isDark: dark,
         bg: bg.isEmpty

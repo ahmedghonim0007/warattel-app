@@ -21,6 +21,8 @@ class AppState extends ChangeNotifier {
   String? storeBgImage;
   /// نسبة تغميق خلفية الثيم فوق الصورة (0-1) — من تصميم الثيم نفسه.
   double storeScrim = 0.78;
+  /// قوة تنعيم خلفية الثيم.
+  double storeBlur = 28;
   /// كتالوج ثيمات المتجر (بيتحمّل من assets/store/themes.json).
   List<ThemeSpec> storeThemes = const [];
   String tab = 'foryou';
@@ -53,6 +55,8 @@ class AppState extends ChangeNotifier {
             storeThemeId = t.id;
             storeBgImage = t.bgImage;
             storeScrim = t.scrim;
+    storeBlur = t.blur;
+            storeBlur = t.blur;
           }
         }
       }
@@ -141,6 +145,7 @@ class AppState extends ChangeNotifier {
     storeThemeId = '';
     storeBgImage = null;
     storeScrim = 0.78;
+    storeBlur = 28;
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.remove('storeTheme');

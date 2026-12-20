@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import 'screens/shell.dart';
@@ -37,6 +39,7 @@ class _PreviewAppState extends State<PreviewApp> {
         app.storeThemeId = t.id;
         app.storeBgImage = t.bgImage;
         app.storeScrim = t.scrim;
+        app.storeBlur = t.blur;
       }
     }
     app.ready = true;
@@ -95,7 +98,14 @@ class _PreviewAppState extends State<PreviewApp> {
           child: img == null
               ? body
               : Stack(fit: StackFit.expand, children: [
-                  Image.asset(img, fit: BoxFit.cover),
+                  if (app.storeBlur <= 0)
+                    Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.high)
+                  else
+                    ImageFiltered(
+                      imageFilter: ui.ImageFilter.blur(
+                          sigmaX: app.storeBlur, sigmaY: app.storeBlur, tileMode: TileMode.clamp),
+                      child: Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+                    ),
                   body,
                 ]),
         );
