@@ -16,7 +16,7 @@ jobs:
       - name: Scaffold web
         run: flutter create . --platforms web --project-name warattel
       - name: Build web
-        run: flutter build web --release --base-href /
+        run: flutter build web --release --base-href / --target lib/preview_main.dart --dart-define=PREVIEW_THEME=theme-046
       - uses: actions/upload-artifact@v4
         with:
           name: web
