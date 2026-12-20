@@ -71,7 +71,7 @@ class _WarattelAppState extends State<WarattelApp> {
               ? body
               : DecoratedBox(
                   decoration: BoxDecoration(
-                    image: DecorationImage(image: AssetImage(img), fit: BoxFit.cover),
+                    image: DecorationImage(image: AssetImage(img, package: null), fit: BoxFit.cover),
                   ),
                   child: body,
                 ),

@@ -424,7 +424,7 @@ Widget themeStage(Tok t, {bool big = false, String? bg}) {
   return Stack(
     fit: StackFit.expand,
     children: [
-      Image.asset(bg, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+      Image.asset(bg, fit: BoxFit.cover, cacheWidth: big ? 1080 : 420, filterQuality: FilterQuality.medium, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
       Container(color: t.bg),
       body,
     ],
