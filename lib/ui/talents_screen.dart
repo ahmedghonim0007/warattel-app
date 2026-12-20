@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ornament.dart';
+
 import '../api.dart';
 import '../design/tokens.dart';
 import '../store.dart';
@@ -153,7 +155,8 @@ class _TalentsScreenState extends State<TalentsScreen> {
                         style: wt(17, color: tok.text, w: FontWeight.w600),
                       ),
                     )
-                  : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: tok.surface2)),
+                  : Image.network(url, fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => OrnamentBox(tok: tok, icon: Wic(Ics.reels, size: 20, color: tok.gold))),
             ),
             const SizedBox(width: 12),
             Expanded(

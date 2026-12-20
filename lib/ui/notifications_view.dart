@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ornament.dart';
+
 import '../api.dart';
 import '../design/tokens.dart';
 import '../util.dart';
@@ -267,7 +269,8 @@ class NotificationsView extends StatelessWidget {
                         style: wt(16, color: Colors.white, w: FontWeight.w600),
                       ),
                     )
-                  : Image.network(avatar, fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: tok.surface2)),
+                  : Image.network(avatar, fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => OrnamentBox(tok: tok, icon: Wic(Ics.person, size: 16, color: tok.gold))),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -332,7 +335,8 @@ class NotificationsView extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.network(thumb, fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: tok.surface2)),
+                      Image.network(thumb, fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => OrnamentBox(tok: tok, icon: Wic(Ics.reels, size: 16, color: tok.gold))),
                       const Center(child: Wic(Ics.play, size: 13, color: Colors.white)),
                     ],
                   ),

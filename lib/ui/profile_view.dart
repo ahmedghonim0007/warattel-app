@@ -1,5 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
+import 'ornament.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -340,7 +342,7 @@ class _ProfileViewState extends State<ProfileView> {
               child: ColoredBox(
                 color: tok.surface2,
                 child: coverUrl.isEmpty
-                    ? const SizedBox.expand()
+                    ? OrnamentBox(tok: tok, arch: true)
                     : ClipRect(
                         child: Transform.translate(
                           offset: Offset(widget.coverOffsetX * 360, widget.coverOffsetY * 126),
@@ -834,9 +836,10 @@ class _ProfileViewState extends State<ProfileView> {
           fit: StackFit.expand,
           children: [
             if (url.isNotEmpty)
-              Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: tok.surface2))
+              Image.network(url, fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => OrnamentBox(tok: tok, icon: Wic(Ics.reels, size: 20, color: tok.gold)))
             else
-              ColoredBox(color: tok.surface2),
+              OrnamentBox(tok: tok, icon: Wic(Ics.reels, size: 20, color: tok.gold)),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
