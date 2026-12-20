@@ -82,6 +82,7 @@ class _PreviewAppState extends State<PreviewApp> {
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: tok.bg,
+        canvasColor: Colors.transparent,
         colorScheme: ColorScheme.fromSeed(seedColor: tok.green, brightness: Brightness.dark),
         useMaterial3: true,
         fontFamily: 'Plex',

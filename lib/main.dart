@@ -50,6 +50,7 @@ class _WarattelAppState extends State<WarattelApp> {
       theme: ThemeData(
         brightness: tok.isDark ? Brightness.dark : Brightness.light,
         scaffoldBackgroundColor: tok.bg,
+        canvasColor: Colors.transparent,
         colorScheme: ColorScheme.fromSeed(
           seedColor: tok.green,
           brightness: tok.isDark ? Brightness.dark : Brightness.light,
