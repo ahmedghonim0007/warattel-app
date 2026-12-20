@@ -70,7 +70,7 @@ class _PreviewAppState extends State<PreviewApp> {
       }
     ];
     app.myPosts = app.posts;
-    if (mounted) setState(() {});
+    if (mounted) setState(() => ready = true);
   }
 
   @override
