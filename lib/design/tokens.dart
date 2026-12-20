@@ -91,6 +91,24 @@ class Tok {
         cover: cover.withOpacity(a),
       );
 
+  /// نسخة من غير أي لون خلفية: الصورة تبان ورا الشاشة كلها من غير مستطيل.
+  Tok seeThrough() => Tok(
+        isDark: isDark,
+        bg: const Color(0x00000000),
+        surface: surface,
+        surface2: surface2,
+        text: text,
+        muted: muted,
+        hair: hair,
+        line2: line2,
+        dim: dim,
+        green: green,
+        greenSoft: greenSoft,
+        gold: gold,
+        goldSoft: goldSoft,
+        danger: danger,
+        cover: cover,
+      );
 }
 
 /// الثيم الأخضر الديني — الافتراضي في الموك أب.

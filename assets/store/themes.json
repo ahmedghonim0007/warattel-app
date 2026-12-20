@@ -6,7 +6,7 @@
       "name": "ورتّل الافتراضي",
       "desc": "قوس ليلي بزخرفة محفورة وفانوس وقمر — الثيم الأساسي",
       "dark": true,
-      "scrim": 0.55,
+      "scrim": 0.5,
       "blur": 0.0,
       "insets": {
         "l": 0.09,
@@ -33,7 +33,8 @@
       "assets": {
         "bgImage": "assets/store/themes/theme-000-bgImage.jpg",
         "ornament": null
-      }
+      },
+      "veil": true
     },
     {
       "id": "theme-001",

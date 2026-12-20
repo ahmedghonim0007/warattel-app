@@ -28,6 +28,9 @@ class ThemeSpec {
   /// عشان المحتوى يفضل جوه إطار الخلفية (زي قوس الثيم الافتراضي).
   final List<double> insetFrac;
 
+  /// حجاب ناعم فوق الصورة (تدرّج) بدل تغميق الشاشة بمستطيل مصمت.
+  final bool veil;
+
   const ThemeSpec({
     required this.id,
     required this.name,
@@ -39,6 +42,7 @@ class ThemeSpec {
     this.scrim = 0.62,
     this.blur = 28,
     this.insetFrac = const [0, 0, 0, 0],
+    this.veil = false,
   });
 
   factory ThemeSpec.fromJson(Map<String, dynamic> j) {
@@ -63,6 +67,7 @@ class ThemeSpec {
       scrim: scrim,
       blur: blur,
       insetFrac: insetFrac,
+      veil: j['veil'] == true,
       tok: Tok(
         isDark: dark,
         bg: bg.isEmpty
@@ -107,6 +112,7 @@ class ThemeSpec {
           'cover': _str(tok.cover),
         },
         'scrim': scrim,
+        'veil': veil,
         'insets': {'l': insetFrac[0], 't': insetFrac[1], 'r': insetFrac[2], 'b': insetFrac[3]},
         'assets': {'bgImage': bgImage, 'ornament': ornament},
       };

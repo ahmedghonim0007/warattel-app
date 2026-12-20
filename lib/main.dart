@@ -92,6 +92,26 @@ class _WarattelAppState extends State<WarattelApp> {
                             sigmaX: app.storeBlur, sigmaY: app.storeBlur, tileMode: TileMode.clamp),
                         child: Image.asset(img, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
                       ),
+                    // حجاب ناعم فوق الصورة: تدرّج بيغمّق اللي فوق واللي تحت من غير أي حواف مستقيمة
+                    if (app.storeVeil)
+                      IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color.fromRGBO(4, 11, 24, 0.80),
+                              Color.fromRGBO(4, 11, 24, 0.38),
+                              Color.fromRGBO(4, 11, 24, 0.46),
+                              Color.fromRGBO(4, 11, 24, 0.62),
+                              Color.fromRGBO(4, 11, 24, 0.88),
+                            ],
+                            stops: const [0.0, 0.22, 0.45, 0.72, 1.0],
+                          ),
+                        ),
+                      ),
+                    ),
                     body,
                   ],
                 ),

@@ -25,6 +25,8 @@ class AppState extends ChangeNotifier {
   double storeBlur = 28;
   /// هوامش المحتوى من الثيم [يسار, أعلى, يمين, أسفل] كنسبة من الشاشة.
   List<double> storeInsetFrac = const [0, 0, 0, 0];
+  /// حجاب ناعم فوق صورة الثيم بدل المستطيل.
+  bool storeVeil = false;
   /// كتالوج ثيمات المتجر (بيتحمّل من assets/store/themes.json).
   List<ThemeSpec> storeThemes = const [];
   String tab = 'foryou';
@@ -59,6 +61,7 @@ class AppState extends ChangeNotifier {
             storeScrim = t.scrim;
             storeBlur = t.blur;
             storeInsetFrac = t.insetFrac;
+            storeVeil = t.veil;
           }
         }
       } else {
@@ -71,6 +74,7 @@ class AppState extends ChangeNotifier {
             storeScrim = t.scrim;
             storeBlur = t.blur;
             storeInsetFrac = t.insetFrac;
+            storeVeil = t.veil;
           }
         }
       }
@@ -151,6 +155,7 @@ class AppState extends ChangeNotifier {
     storeScrim = t.scrim;
     storeBlur = t.blur;
     storeInsetFrac = t.insetFrac;
+    storeVeil = t.veil;
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.setString('storeTheme', t.id);
@@ -163,6 +168,7 @@ class AppState extends ChangeNotifier {
     storeScrim = 0.78;
     storeBlur = 28;
     storeInsetFrac = const [0, 0, 0, 0];
+    storeVeil = false;
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.remove('storeTheme');
@@ -171,7 +177,8 @@ class AppState extends ChangeNotifier {
   Tok tokForPlatform(Brightness platform) {
     final base = storeTok ?? tokFor(theme, platform: platform);
     if (storeBgImage == null) return base;
-    return base.wash(storeScrim);
+    // مع صورة خلفية: الشاشة نفسها شفافة تماماً، والتغميق بيجي من حجاب ناعم فوق الصورة.
+    return base.wash(storeScrim).seeThrough();
   }
 
   Future<void> setFrame(String id) async {
