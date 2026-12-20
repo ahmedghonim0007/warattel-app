@@ -12,6 +12,15 @@ const String kPreviewTheme = String.fromEnvironment('PREVIEW_THEME', defaultValu
 /// الشاشة اللي المعاينة تفتح عليها: 0 الريلز، 3 الملف الشخصي.
 const int kPreviewTab = int.fromEnvironment('PREVIEW_TAB', defaultValue: 0);
 
+/// الشاشة المطلوبة: من رابط الصفحة ?tab=3 (الملف الشخصي) وإلا الافتراضي.
+int previewTabFromUrl() {
+  try {
+    final q = Uri.base.queryParameters['tab'];
+    if (q != null) return int.parse(q);
+  } catch (_) {}
+  return kPreviewTab;
+}
+
 void main() {
   runApp(const PreviewApp());
 }
@@ -121,7 +130,7 @@ class _PreviewAppState extends State<PreviewApp> {
                 ]),
         );
       },
-      home: ready ? Shell(app: app, initialIndex: kPreviewTab) : const Scaffold(body: Center(child: CircularProgressIndicator())),
+      home: ready ? Shell(app: app, initialIndex: previewTabFromUrl()) : const Scaffold(body: Center(child: CircularProgressIndicator())),
     );
   }
 }
