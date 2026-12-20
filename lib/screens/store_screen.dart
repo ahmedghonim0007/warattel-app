@@ -418,8 +418,7 @@ Widget themeStage(Tok t, {bool big = false, String? bg}) {
           ),
         ),
       ],
-    ),
-  );
+    );
   if (bg == null) return Container(color: t.bg, child: body);
   return Stack(
     fit: StackFit.expand,

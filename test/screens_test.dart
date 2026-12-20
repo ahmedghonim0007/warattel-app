@@ -562,6 +562,36 @@ void main() {
     debugPrint('catalogue: ${themes.length} themes, built cards: $built');
   });
 
+  testWidgets('25 store real catalogue render', (tester) async {
+    final raw = await rootBundle.loadString('assets/store/themes.json');
+    final themes = parseThemes(raw);
+    final app = _app();
+    app.storeThemes = themes;
+    await _pump(tester, StoreScreen(app: app, initialTab: 'themes'));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+    });
+    await tester.pump(const Duration(milliseconds: 120));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/25-store-catalogue.png'));
+  });
+
+  testWidgets('26 theme applied to the app', (tester) async {
+    final raw = await rootBundle.loadString('assets/store/themes.json');
+    final themes = parseThemes(raw);
+    final app = _app();
+    app.storeThemes = themes;
+    final spec = themes.firstWhere((t) => t.id == 'theme-001');
+    app.storeTok = spec.tok;
+    app.storeThemeId = spec.id;
+    app.storeBgImage = spec.bgImage;
+    await _pump(tester, Shell(app: app));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+    });
+    await tester.pump(const Duration(milliseconds: 120));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/26-theme-applied.png'));
+  });
+
   testWidgets('23 store 120 themes stays lazy', (tester) async {
     final app = _app();
     app.storeThemes = List.generate(
