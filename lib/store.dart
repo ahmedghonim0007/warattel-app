@@ -40,6 +40,11 @@ class AppState extends ChangeNotifier {
   int coins = 0;
   /// رصيد الترحيب لأي حساب جديد.
   static const int welcomeCoins = 500;
+  /// مكافأة يومية — مقفولة لحد ما يتقرر نظام الكسب. تتفتح بتغيير العلم ده بس.
+  static const bool kDailyRewardEnabled = false;
+  static const int kDailyRewardCoins = 20;
+  /// آخر يوم اتاخدت فيه المكافأة (yyyy-mm-dd).
+  String lastRewardDay = '';
   String tab = 'foryou';
   List<dynamic> posts = [];
   List<dynamic> myPosts = [];
@@ -63,6 +68,8 @@ class AppState extends ChangeNotifier {
       frame = _sp!.getString('frame') ?? '';
       ownedFrames = (_sp!.getStringList('ownedFrames') ?? const <String>[]).toSet();
       coins = _sp!.getInt('coins') ?? welcomeCoins;
+      lastRewardDay = _sp!.getString('rewardDay') ?? '';
+      await _maybeDailyReward();
       await loadStoreThemes();
       await loadStoreFrames();
       final st = _sp!.getString('storeTheme');
@@ -162,6 +169,19 @@ class AppState extends ChangeNotifier {
     await _sp!.setStringList('ownedFrames', ownedFrames.toList());
     await _sp!.setInt('coins', coins);
     return true;
+  }
+
+  /// المكافأة اليومية: بتشتغل بس لو kDailyRewardEnabled = true.
+  Future<void> _maybeDailyReward() async {
+    if (!kDailyRewardEnabled) return;
+    final now = DateTime.now();
+    final today = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    if (lastRewardDay == today) return;
+    lastRewardDay = today;
+    coins += kDailyRewardCoins;
+    _sp ??= await SharedPreferences.getInstance();
+    await _sp!.setString('rewardDay', today);
+    await _sp!.setInt('coins', coins);
   }
 
   /// زيادة الرصيد (مكافآت/شراء) — الكسب نفسه لسه مش متبني.
