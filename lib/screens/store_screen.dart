@@ -155,10 +155,10 @@ class _StoreScreenState extends State<StoreScreen> {
 
   Widget _frameRow(Tok tok) {
     return SizedBox(
-      height: 172,
+      height: 188,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
         itemCount: kFrames.length,
         separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (_, i) {
