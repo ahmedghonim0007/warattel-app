@@ -76,8 +76,8 @@ class Tok {
   Tok wash(double a) => Tok(
         isDark: isDark,
         bg: bg.withOpacity(a),
-        surface: surface,
-        surface2: surface2,
+        surface: surface.withOpacity((a + 0.18).clamp(0.0, 0.92)),
+        surface2: surface2.withOpacity((a + 0.24).clamp(0.0, 0.94)),
         text: text,
         muted: muted,
         hair: hair,
