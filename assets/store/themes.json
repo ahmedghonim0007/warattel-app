@@ -2806,7 +2806,7 @@
       "name": "نيون سماوي",
       "desc": "خلفية نيون سماوي وبنفسجي",
       "dark": true,
-      "scrim": 0.22,
+      "scrim": 0.4,
       "blur": 0.0,
       "colors": {
         "bg": "#FF0C1222",
@@ -2816,7 +2816,7 @@
         "muted": "#FF9FB3CE",
         "hair": "#14FFFFFF",
         "line2": "#24FFFFFF",
-        "dim": "#FF5A6C8A",
+        "dim": "#FF8FA6C2",
         "accent": "#FF3FD2EC",
         "accentSoft": "#2A3FD2EC",
         "gold": "#FF8FE7F5",

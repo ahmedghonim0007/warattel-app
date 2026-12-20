@@ -414,7 +414,7 @@ class _ProfileViewState extends State<ProfileView> {
         ),
         if (widget.verified) ...[
           const SizedBox(width: 6),
-          const VerifiedSeal(size: 16),
+          VerifiedSeal(size: 16, color: tok.gold),
         ],
       ],
     );
@@ -498,16 +498,16 @@ class _ProfileViewState extends State<ProfileView> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFFD8B45C).withValues(alpha: 0.16),
+          color: tok.gold.withValues(alpha: 0.16),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFFD8B45C).withValues(alpha: 0.4)),
+          border: Border.all(color: tok.gold.withValues(alpha: 0.4)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.emoji_events, size: 13, color: Color(0xFFD8B45C)),
+            Icon(Icons.emoji_events, size: 13, color: tok.gold),
             const SizedBox(width: 6),
-            Text('موهبة موثّقة في ورتّل', style: wt(10.5, color: const Color(0xFFD8B45C), w: FontWeight.w600, h: 1.2)),
+            Text('موهبة موثّقة في ورتّل', style: wt(10.5, color: tok.gold, w: FontWeight.w600, h: 1.2)),
           ],
         ),
       ),
