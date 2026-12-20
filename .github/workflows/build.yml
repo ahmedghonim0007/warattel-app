@@ -142,6 +142,29 @@ jobs:
       - name: Show outputs
         run: ls -lh build/app/outputs/flutter-apk/
 
+      - name: Keep arm64 only and re-sign
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          cp "$APK" /tmp/in.apk
+          zip -d /tmp/in.apk "lib/armeabi-v7a/*" "lib/x86_64/*" || true
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -f -p 4 /tmp/in.apk /tmp/out.apk
+          "$BT/apksigner" sign --ks android/app/warattel-upload.jks \
+            --ks-pass env:KEYSTORE_PASSWORD --ks-key-alias "$KEY_ALIAS" \
+            --key-pass env:KEY_PASSWORD --v1-signing-enabled true \
+            --v2-signing-enabled true --out "$APK" /tmp/out.apk
+          echo "== cert after repack"
+          "$BT/apksigner" verify --print-certs "$APK" | head -8
+          echo "== abis in final apk"
+          unzip -l "$APK" | awk '{print $4}' | grep '^lib/' | cut -d/ -f2 | sort -u
+          echo "== final size"
+          ls -l "$APK"
+
       - uses: actions/upload-artifact@v4
         with:
           name: warattel-arm64
