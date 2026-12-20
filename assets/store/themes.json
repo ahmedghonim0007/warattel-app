@@ -2700,6 +2700,33 @@
         "bgImage": "assets/store/themes/theme-100-bgImage.jpg",
         "ornament": null
       }
+    },
+    {
+      "id": "theme-101",
+      "name": "نيون سماوي",
+      "desc": "خلفية نيون سماوي وبنفسجي",
+      "dark": true,
+      "scrim": 0.7,
+      "colors": {
+        "bg": "#FF0C1222",
+        "surface": "#FF131C31",
+        "surface2": "#FF1B2740",
+        "text": "#FFF2F7FC",
+        "muted": "#FF9FB3CE",
+        "hair": "#14FFFFFF",
+        "line2": "#24FFFFFF",
+        "dim": "#FF5A6C8A",
+        "accent": "#FF3FD2EC",
+        "accentSoft": "#2A3FD2EC",
+        "gold": "#FFB07CE8",
+        "goldSoft": "#1FB07CE8",
+        "danger": "#FFFF6B7A",
+        "cover": "#FF0C1222"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-101-bgImage.jpg",
+        "ornament": null
+      }
     }
   ]
 }
