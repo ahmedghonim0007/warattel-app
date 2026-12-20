@@ -54,7 +54,7 @@ class _OrnamentPainter extends CustomPainter {
     canvas.clipRect(rect);
     final cell = (size.shortestSide / 5).clamp(20.0, 44.0);
     final ink = (tok.isDark ? tok.gold : tok.green)
-        .withValues(alpha: tok.isDark ? 0.13 : 0.16);
+        .withValues(alpha: tok.isDark ? 0.085 : 0.10);
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -107,7 +107,7 @@ class _OrnamentPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4
-          ..color = tok.gold.withValues(alpha: tok.isDark ? 0.30 : 0.38),
+          ..color = tok.gold.withValues(alpha: tok.isDark ? 0.42 : 0.46),
       );
       final inner = Path()
         ..moveTo(w * 0.20, h)
@@ -120,12 +120,12 @@ class _OrnamentPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.9
-          ..color = tok.gold.withValues(alpha: tok.isDark ? 0.16 : 0.22),
+          ..color = tok.gold.withValues(alpha: tok.isDark ? 0.24 : 0.28),
       );
       // نجمة ثمانية صغيرة في قمة القوس
       final c = Offset(w * 0.5, h * 0.14);
-      final star = Paint()..color = tok.gold.withValues(alpha: tok.isDark ? 0.35 : 0.45);
-      final r1 = (size.shortestSide * 0.035).clamp(3.0, 7.0);
+      final star = Paint()..color = tok.gold.withValues(alpha: tok.isDark ? 0.55 : 0.6);
+      final r1 = (size.shortestSide * 0.045).clamp(4.0, 9.0);
       final sp = Path();
       for (var i = 0; i < 16; i++) {
         final a = i * math.pi / 8;
@@ -140,6 +140,17 @@ class _OrnamentPainter extends CustomPainter {
       }
       sp.close();
       canvas.drawPath(sp, star);
+
+      // تدرّج سفلي بيدوّب الشريط في خلفية الصفحة من غير خط فاصل
+      canvas.drawRect(
+        Rect.fromLTWH(0, size.height * 0.62, size.width, size.height * 0.38),
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [tok.bg.withValues(alpha: 0.0), tok.bg],
+          ).createShader(Rect.fromLTWH(0, size.height * 0.62, size.width, size.height * 0.38)),
+      );
     }
   }
 
