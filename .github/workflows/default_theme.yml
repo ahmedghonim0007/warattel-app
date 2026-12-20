@@ -1,0 +1,35 @@
+name: Default theme shots
+
+on:
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Placeholder images
+        run: python3 tool/gen_placeholders.py
+
+      - name: Render default theme
+        run: flutter test --update-goldens test/default_theme_test.dart
+
+      - name: List
+        run: ls -lh test/goldens | tail -20
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: default-theme
+          path: |
+            test/goldens/default-theme-*.png
+          if-no-files-found: error

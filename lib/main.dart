@@ -66,7 +66,16 @@ class _WarattelAppState extends State<WarattelApp> {
       ],
       builder: (context, child) {
         final img = app.storeBgImage;
-        final body = child ?? const SizedBox.shrink();
+        final f = app.storeInsetFrac;
+        final sz = MediaQuery.sizeOf(context);
+        final inner = child ?? const SizedBox.shrink();
+        final body = (f[0] + f[1] + f[2] + f[3]) <= 0
+            ? inner
+            : Padding(
+                padding: EdgeInsets.fromLTRB(
+                    f[0] * sz.width, f[1] * sz.height, f[2] * sz.width, f[3] * sz.height),
+                child: inner,
+              );
         return Directionality(
           textDirection: TextDirection.rtl,
           child: img == null

@@ -24,6 +24,10 @@ class ThemeSpec {
   /// قوة تنعيم صورة الخلفية (0 = من غير تنعيم).
   final double blur;
 
+  /// هوامش المحتوى كنسبة من عرض/طول الشاشة [يسار, أعلى, يمين, أسفل]
+  /// عشان المحتوى يفضل جوه إطار الخلفية (زي قوس الثيم الافتراضي).
+  final List<double> insetFrac;
+
   const ThemeSpec({
     required this.id,
     required this.name,
@@ -34,6 +38,7 @@ class ThemeSpec {
     this.ornament,
     this.scrim = 0.62,
     this.blur = 28,
+    this.insetFrac = const [0, 0, 0, 0],
   });
 
   factory ThemeSpec.fromJson(Map<String, dynamic> j) {
@@ -45,6 +50,9 @@ class ThemeSpec {
     final orn = (assets['ornament'] ?? '').toString();
     final scrim = ((j['scrim'] as num?) ?? 0.62).toDouble().clamp(0.0, 1.0);
     final blur = ((j['blur'] as num?) ?? 28).toDouble().clamp(0.0, 60.0);
+    final ins = (j['insets'] as Map?)?.cast<String, dynamic>() ?? const {};
+    double frac(String k) => ((ins[k] as num?) ?? 0).toDouble().clamp(0.0, 0.3);
+    final insetFrac = [frac('l'), frac('t'), frac('r'), frac('b')];
     return ThemeSpec(
       id: (j['id'] ?? '').toString(),
       name: (j['name'] ?? '').toString(),
@@ -54,6 +62,7 @@ class ThemeSpec {
       ornament: orn.isEmpty ? null : orn,
       scrim: scrim,
       blur: blur,
+      insetFrac: insetFrac,
       tok: Tok(
         isDark: dark,
         bg: bg.isEmpty
@@ -98,6 +107,7 @@ class ThemeSpec {
           'cover': _str(tok.cover),
         },
         'scrim': scrim,
+        'insets': {'l': insetFrac[0], 't': insetFrac[1], 'r': insetFrac[2], 'b': insetFrac[3]},
         'assets': {'bgImage': bgImage, 'ornament': ornament},
       };
 }

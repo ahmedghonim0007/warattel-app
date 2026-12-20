@@ -9,6 +9,8 @@ import 'store.dart';
 /// بتفتح التطبيق على طول من غير تسجيل دخول، وبتطبق ثيم من الكتالوج،
 /// عشان نقدر نشوف شكل الثيم على شاشات التطبيق الحقيقية.
 const String kPreviewTheme = String.fromEnvironment('PREVIEW_THEME', defaultValue: 'theme-046');
+/// الشاشة اللي المعاينة تفتح عليها: 0 الريلز، 3 الملف الشخصي.
+const int kPreviewTab = int.fromEnvironment('PREVIEW_TAB', defaultValue: 0);
 
 void main() {
   runApp(const PreviewApp());
@@ -92,7 +94,16 @@ class _PreviewAppState extends State<PreviewApp> {
       ),
       builder: (context, child) {
         final img = app.storeBgImage;
-        final body = child ?? const SizedBox.shrink();
+        final f = app.storeInsetFrac;
+        final sz = MediaQuery.sizeOf(context);
+        final inner = child ?? const SizedBox.shrink();
+        final body = (f[0] + f[1] + f[2] + f[3]) <= 0
+            ? inner
+            : Padding(
+                padding: EdgeInsets.fromLTRB(
+                    f[0] * sz.width, f[1] * sz.height, f[2] * sz.width, f[3] * sz.height),
+                child: inner,
+              );
         return Directionality(
           textDirection: TextDirection.rtl,
           child: img == null
@@ -110,7 +121,7 @@ class _PreviewAppState extends State<PreviewApp> {
                 ]),
         );
       },
-      home: ready ? Shell(app: app) : const Scaffold(body: Center(child: CircularProgressIndicator())),
+      home: ready ? Shell(app: app, initialIndex: kPreviewTab) : const Scaffold(body: Center(child: CircularProgressIndicator())),
     );
   }
 }

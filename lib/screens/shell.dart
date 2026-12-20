@@ -15,14 +15,15 @@ import 'upload_screen.dart';
 
 class Shell extends StatefulWidget {
   final AppState app;
-  const Shell({super.key, required this.app});
+  final int initialIndex;
+  const Shell({super.key, required this.app, this.initialIndex = 0});
 
   @override
   State<Shell> createState() => _ShellState();
 }
 
 class _ShellState extends State<Shell> {
-  int index = 0;
+  late int index = widget.initialIndex;
   bool addOpen = false;
   Timer? _unreadTimer;
 

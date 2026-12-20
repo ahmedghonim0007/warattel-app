@@ -23,6 +23,8 @@ class AppState extends ChangeNotifier {
   double storeScrim = 0.78;
   /// قوة تنعيم خلفية الثيم.
   double storeBlur = 28;
+  /// هوامش المحتوى من الثيم [يسار, أعلى, يمين, أسفل] كنسبة من الشاشة.
+  List<double> storeInsetFrac = const [0, 0, 0, 0];
   /// كتالوج ثيمات المتجر (بيتحمّل من assets/store/themes.json).
   List<ThemeSpec> storeThemes = const [];
   String tab = 'foryou';
@@ -56,6 +58,19 @@ class AppState extends ChangeNotifier {
             storeBgImage = t.bgImage;
             storeScrim = t.scrim;
             storeBlur = t.blur;
+            storeInsetFrac = t.insetFrac;
+          }
+        }
+      } else {
+        // أول تشغيل: الثيم الافتراضي بتاع التطبيق (أول ثيم في الكتالوج).
+        for (final t in storeThemes) {
+          if (t.id == 'theme-000') {
+            storeTok = t.tok;
+            storeThemeId = t.id;
+            storeBgImage = t.bgImage;
+            storeScrim = t.scrim;
+            storeBlur = t.blur;
+            storeInsetFrac = t.insetFrac;
           }
         }
       }
@@ -135,6 +150,7 @@ class AppState extends ChangeNotifier {
     storeBgImage = t.bgImage;
     storeScrim = t.scrim;
     storeBlur = t.blur;
+    storeInsetFrac = t.insetFrac;
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.setString('storeTheme', t.id);
@@ -146,6 +162,7 @@ class AppState extends ChangeNotifier {
     storeBgImage = null;
     storeScrim = 0.78;
     storeBlur = 28;
+    storeInsetFrac = const [0, 0, 0, 0];
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.remove('storeTheme');

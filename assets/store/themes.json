@@ -2,6 +2,40 @@
   "version": 1,
   "themes": [
     {
+      "id": "theme-000",
+      "name": "ورتّل الافتراضي",
+      "desc": "قوس ليلي بزخرفة محفورة وفانوس وقمر — الثيم الأساسي",
+      "dark": true,
+      "scrim": 0.55,
+      "blur": 0.0,
+      "insets": {
+        "l": 0.09,
+        "t": 0.08,
+        "r": 0.09,
+        "b": 0.025
+      },
+      "colors": {
+        "bg": "#FF081226",
+        "surface": "#FF0D1A31",
+        "surface2": "#FF142542",
+        "text": "#FFF7F2E6",
+        "muted": "#FFADB8C9",
+        "hair": "#18FFFFFF",
+        "line2": "#28FFFFFF",
+        "dim": "#FF8E9BAE",
+        "accent": "#FFE2BE79",
+        "accentSoft": "#2AE2BE79",
+        "gold": "#FFEBCE8F",
+        "goldSoft": "#2EEBCE8F",
+        "danger": "#FFE06C6C",
+        "cover": "#FF0A1730"
+      },
+      "assets": {
+        "bgImage": "assets/store/themes/theme-000-bgImage.jpg",
+        "ornament": null
+      }
+    },
+    {
       "id": "theme-001",
       "name": "ثيم 1",
       "desc": "",
