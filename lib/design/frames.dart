@@ -32,6 +32,10 @@ Widget framedAvatar({required String frameId, required double size, required Wid
   if (frameId.startsWith('frame-')) {
     final spec = FrameSpec.byId[frameId];
     final animated = (spec?.number ?? 0) > 180;
+    // مقاس الصورة = الفتحة الشفافة بتاعة الإطار نفسه، عشان الصورة تملأ الفتحة
+    // بالظبط من غير ما تتغطى حواف الرسم ولا تبان فجوة.
+    final hole = spec?.hole ?? 0.30;
+    final photo = size * (hole * 2 - 0.008);
     final base = SizedBox(
       width: size,
       height: size,
@@ -39,8 +43,8 @@ Widget framedAvatar({required String frameId, required double size, required Wid
         alignment: Alignment.center,
         children: [
           SizedBox(
-            width: size * 0.68,
-            height: size * 0.68,
+            width: photo,
+            height: photo,
             child: ClipOval(child: child),
           ),
           Positioned.fill(

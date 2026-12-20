@@ -9,6 +9,9 @@ class FrameSpec {
   final String tier;
   final String image;
 
+  /// نص قطر الفتحة الشفافة في الصورة كنسبة من عرض الصورة (0.30 يعني 30%).
+  final double hole;
+
   static final Map<String, FrameSpec> byId = <String, FrameSpec>{};
 
   const FrameSpec({
@@ -17,6 +20,7 @@ class FrameSpec {
     required this.price,
     required this.tier,
     required this.image,
+    this.hole = 0.30,
   });
 
   factory FrameSpec.fromJson(Map<String, dynamic> j) => FrameSpec(
@@ -25,6 +29,7 @@ class FrameSpec {
         price: (j['price'] as num?)?.toInt() ?? 0,
         tier: (j['tier'] ?? '').toString(),
         image: (j['image'] ?? '').toString(),
+        hole: (j['hole'] as num?)?.toDouble() ?? 0.30,
       );
 
   static List<FrameSpec> parse(String raw) {
