@@ -50,7 +50,7 @@ Widget framedAvatar({required String frameId, required double size, required Wid
           Positioned.fill(
             child: IgnorePointer(
               child: Image.asset(
-                'assets/store/frames/$frameId.png',
+                'assets/store/frames/$frameId.webp',
                 fit: BoxFit.contain,
                 filterQuality: FilterQuality.high,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),

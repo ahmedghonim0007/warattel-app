@@ -67,6 +67,9 @@ jobs:
               t = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', t)
               t += '''
           android {
+              defaultConfig {
+                  ndk { abiFilters += listOf("arm64-v8a") }
+              }
               signingConfigs {
                   create("warattelRelease") {
                       storeFile = file("warattel-upload.jks")
@@ -92,6 +95,9 @@ jobs:
               t = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 24', t)
               t += '''
           android {
+              defaultConfig {
+                  ndk { abiFilters "arm64-v8a" }
+              }
               signingConfigs {
                   warattelRelease {
                       storeFile file("warattel-upload.jks")
