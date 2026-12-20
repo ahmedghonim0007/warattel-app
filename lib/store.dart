@@ -55,7 +55,6 @@ class AppState extends ChangeNotifier {
             storeThemeId = t.id;
             storeBgImage = t.bgImage;
             storeScrim = t.scrim;
-    storeBlur = t.blur;
             storeBlur = t.blur;
           }
         }
@@ -135,6 +134,7 @@ class AppState extends ChangeNotifier {
     storeThemeId = t.id;
     storeBgImage = t.bgImage;
     storeScrim = t.scrim;
+    storeBlur = t.blur;
     notifyListeners();
     _sp ??= await SharedPreferences.getInstance();
     await _sp!.setString('storeTheme', t.id);
