@@ -22,8 +22,16 @@ class HomeMain extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tok;
+    final base = Color.lerp(t.bg, const Color(0xFF0B100E), 0.72)!;
+    final bottom = Color.lerp(t.bg, const Color(0xFF060908), 0.88)!;
     return Container(
-      color: t.bg,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [base, bottom],
+        ),
+      ),
       child: SafeArea(
         bottom: false,
         child: ListView(
