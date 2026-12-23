@@ -94,7 +94,34 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                       ),
                     ),
                   ),
-                  Positioned(left: 0, right: 0, bottom: 7, child: Center(child: _playButton(playing, accent))),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 7,
+                    child: Center(
+                      child: ValueListenableBuilder<String?>(
+                        valueListenable: RadioStation.i.error,
+                        builder: (context, err, _) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _playButton(playing, accent),
+                            if (err != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  err,
+                                  textDirection: TextDirection.rtl,
+                                  style: TextStyle(
+                                    fontSize: 8.5,
+                                    color: accent.withValues(alpha: 0.9),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             );
