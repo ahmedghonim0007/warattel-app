@@ -20,7 +20,9 @@ jobs:
           flutter create --platforms=android --org com.ahmedghonim --project-name warattel .
           flutter pub get
           flutter build apk --debug
-          flutter build apk --debug --target=lib/radio_check_main.dart -o build/app/outputs/flutter-apk/radio-check.apk
+          cp build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/flutter-apk/main-check.apk
+          flutter build apk --debug --target=lib/radio_check_main.dart
+          cp build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/flutter-apk/radio-check.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
