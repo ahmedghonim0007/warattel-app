@@ -160,11 +160,11 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
           children: [
             Text('إذاعة القرآن الكريم',
                 style: TextStyle(
-                    fontFamily: 'Tajawal', fontSize: 12.5, color: accent, fontWeight: FontWeight.w700, height: 1.25)),
+                    fontFamily: 'Tajawal', fontSize: 14.5, color: accent, fontWeight: FontWeight.w700, height: 1.2)),
             Text('بث مباشر',
                 style: TextStyle(
                     fontFamily: 'Tajawal',
-                    fontSize: 9.5,
+                    fontSize: 10,
                     color: Color.lerp(accent, Colors.white, 0.55),
                     fontWeight: FontWeight.w500,
                     height: 1.25)),
@@ -179,11 +179,11 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _line('إذاعة القرآن الكريم من القاهرة', 13, accent, FontWeight.w700),
+        _line('إذاعة القرآن الكريم من القاهرة', 15, accent, FontWeight.w700),
         const SizedBox(height: 3),
-        _line('إذاعة جمهورية مصر العربية', 11, accent, FontWeight.w700),
+        _line('إذاعة جمهورية مصر العربية', 12.5, accent, FontWeight.w700),
         const SizedBox(height: 2),
-        _line('بث حي ومباشر على مدار الساعة', 9.5, Color.lerp(accent, Colors.white, 0.5)!, FontWeight.w500),
+        _line('بث حي ومباشر على مدار الساعة', 10.5, Color.lerp(accent, Colors.white, 0.5)!, FontWeight.w500),
       ],
     );
   }
@@ -202,7 +202,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
   Widget _medallion(bool playing, Color accent) {
     return LayoutBuilder(
       builder: (context, c) {
-        final d = math.min(c.maxWidth * 0.78, c.maxHeight);
+        final d = math.min(c.maxWidth * 0.85, c.maxHeight);
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
