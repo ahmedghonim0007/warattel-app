@@ -19,12 +19,18 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
       AnimationController(vsync: this, duration: const Duration(seconds: 22))..repeat();
   late final AnimationController _wave =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
+  late final AnimationController _disc =
+      AnimationController(vsync: this, duration: const Duration(seconds: 11))..repeat();
+  late final AnimationController _orn1 =
+      AnimationController(vsync: this, duration: const Duration(seconds: 46))..repeat();
   late final AnimationController _glow =
       AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat(reverse: true);
 
   @override
   void dispose() {
     _core.dispose();
+    _disc.dispose();
+    _orn1.dispose();
     _wave.dispose();
     _glow.dispose();
     super.dispose();
@@ -67,7 +73,14 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                     top: -26,
                     child: Opacity(
                       opacity: 0.30,
-                      child: Image.asset('assets/radio/ornament.png', width: 104, height: 104),
+                      child: AnimatedBuilder(
+                        animation: _orn1,
+                        builder: (context, child) => Transform.rotate(
+                          angle: _orn1.value * 2 * math.pi,
+                          child: child,
+                        ),
+                        child: Image.asset('assets/radio/ornament.png', width: 104, height: 104),
+                      ),
                     ),
                   ),
                   Positioned(
@@ -75,8 +88,12 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                     bottom: -30,
                     child: Opacity(
                       opacity: 0.26,
-                      child: Transform.rotate(
-                        angle: math.pi,
+                      child: AnimatedBuilder(
+                        animation: _orn1,
+                        builder: (context, child) => Transform.rotate(
+                          angle: math.pi - _orn1.value * 2 * math.pi,
+                          child: child,
+                        ),
                         child: Image.asset('assets/radio/ornament.png', width: 100, height: 100),
                       ),
                     ),
@@ -135,7 +152,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.settings_input_antenna, size: 12, color: accent),
+        Icon(Icons.settings_input_antenna, size: 9.5, color: accent),
         const SizedBox(width: 5),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,7 +212,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
               width: d,
               height: d,
               child: AnimatedBuilder(
-                animation: Listenable.merge([_core, _glow]),
+                animation: Listenable.merge([_core, _disc, _glow]),
                 builder: (context, child) {
                   final g = 0.55 + 0.45 * _glow.value;
                   return Stack(
@@ -213,10 +230,15 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                           ],
                         ),
                       ),
-                      Image.asset('assets/radio/medallion.png', width: d, height: d, fit: BoxFit.contain),
                       Transform.rotate(
                         angle: _core.value * 2 * math.pi,
-                        child: Image.asset('assets/radio/medallion_core.png', width: d * 0.66, height: d * 0.66),
+                        child: Image.asset('assets/radio/medallion.png',
+                            width: d, height: d, fit: BoxFit.contain),
+                      ),
+                      Transform.rotate(
+                        angle: -_disc.value * 2 * math.pi,
+                        child: Image.asset('assets/radio/medallion_core.png',
+                            width: d * 0.66, height: d * 0.66),
                       ),
                     ],
                   );
