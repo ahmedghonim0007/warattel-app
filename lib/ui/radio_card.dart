@@ -34,7 +34,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: 1.93,
+      aspectRatio: 1.72,
       child: ValueListenableBuilder<bool>(
         valueListenable: RadioStation.i.playing,
         builder: (context, playing, _) {
@@ -81,7 +81,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                 Positioned(left: 16, top: 12, child: _header()),
                 Positioned.fill(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 54, 16, 40),
+                    padding: const EdgeInsets.fromLTRB(14, 52, 14, 52),
                     child: Row(
                       children: [
                         Expanded(flex: 9, child: _titles()),
@@ -90,7 +90,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                     ),
                   ),
                 ),
-                Positioned(left: 0, right: 0, bottom: 10, child: Center(child: _playButton(playing))),
+                Positioned(left: 0, right: 0, bottom: 9, child: Center(child: _playButton(playing))),
               ],
             ),
           );
@@ -131,20 +131,35 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisAlignment: MainAxisAlignment.center,
       children: const [
-        Text('إذاعة القرآن الكريم من القاهرة',
-            textAlign: TextAlign.right,
-            style: TextStyle(
-                fontFamily: 'Tajawal', fontSize: 13.5, color: _gold, fontWeight: FontWeight.w700, height: 1.35)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerEnd,
+          child: Text('إذاعة القرآن الكريم من القاهرة',
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                  fontFamily: 'Tajawal', fontSize: 13.5, color: _gold, fontWeight: FontWeight.w700, height: 1.3)),
+        ),
         SizedBox(height: 4),
-        Text('إذاعة جمهورية مصر العربية',
-            textAlign: TextAlign.right,
-            style: TextStyle(
-                fontFamily: 'Tajawal', fontSize: 11.5, color: _gold, fontWeight: FontWeight.w700, height: 1.35)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerEnd,
+          child: Text('إذاعة جمهورية مصر العربية',
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                  fontFamily: 'Tajawal', fontSize: 11.5, color: _gold, fontWeight: FontWeight.w700, height: 1.3)),
+        ),
         SizedBox(height: 3),
-        Text('بث حي ومباشر على مدار الساعة',
-            textAlign: TextAlign.right,
-            style: TextStyle(
-                fontFamily: 'Tajawal', fontSize: 10, color: Color(0xFFBFB7A8), fontWeight: FontWeight.w500, height: 1.4)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerEnd,
+          child: Text('بث حي ومباشر على مدار الساعة',
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                  fontFamily: 'Tajawal', fontSize: 10, color: Color(0xFFBFB7A8), fontWeight: FontWeight.w500, height: 1.3)),
+        ),
       ],
     );
   }
@@ -152,7 +167,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
   Widget _medallion(bool playing) {
     return LayoutBuilder(
       builder: (context, c) {
-        final d = math.min(c.maxWidth * 0.86, c.maxHeight);
+        final d = math.min(c.maxWidth * 0.95, c.maxHeight);
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
