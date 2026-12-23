@@ -84,8 +84,9 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                     padding: const EdgeInsets.fromLTRB(14, 52, 14, 52),
                     child: Row(
                       children: [
-                        Expanded(flex: 9, child: _titles()),
-                        Expanded(flex: 11, child: _medallion(playing)),
+                        Expanded(flex: 10, child: _titles()),
+                        const SizedBox(width: 6),
+                        Expanded(flex: 10, child: _medallion(playing)),
                       ],
                     ),
                   ),
@@ -167,7 +168,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
   Widget _medallion(bool playing) {
     return LayoutBuilder(
       builder: (context, c) {
-        final d = math.min(c.maxWidth * 0.95, c.maxHeight);
+        final d = math.min(c.maxWidth * 0.86, c.maxHeight);
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
