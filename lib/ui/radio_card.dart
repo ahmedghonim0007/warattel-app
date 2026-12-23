@@ -84,8 +84,8 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                     padding: const EdgeInsets.fromLTRB(16, 54, 16, 40),
                     child: Row(
                       children: [
-                        Expanded(flex: 5, child: _titles()),
-                        Expanded(flex: 5, child: _medallion(playing)),
+                        Expanded(flex: 9, child: _titles()),
+                        Expanded(flex: 11, child: _medallion(playing)),
                       ],
                     ),
                   ),
@@ -100,14 +100,28 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
   }
 
   Widget _header() {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('إذاعة القرآن الكريم',
-            style: const TextStyle(
-                fontFamily: 'Tajawal', fontSize: 14, color: _gold, fontWeight: FontWeight.w700, height: 1.3)),
-        const SizedBox(width: 6),
-        const Icon(Icons.settings_input_antenna, size: 13, color: _gold),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('إذاعة القرآن الكريم',
+                style: const TextStyle(
+                    fontFamily: 'Tajawal', fontSize: 13.5, color: _gold, fontWeight: FontWeight.w700, height: 1.3)),
+            const SizedBox(width: 5),
+            const Icon(Icons.settings_input_antenna, size: 12, color: _gold),
+          ],
+        ),
+        const SizedBox(height: 1),
+        Text('بث مباشر',
+            style: TextStyle(
+                fontFamily: 'Tajawal',
+                fontSize: 10.5,
+                color: const Color(0xFFD8D2C6).withValues(alpha: 0.9),
+                fontWeight: FontWeight.w500,
+                height: 1.3)),
       ],
     );
   }
@@ -120,17 +134,17 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
         Text('إذاعة القرآن الكريم من القاهرة',
             textAlign: TextAlign.right,
             style: TextStyle(
-                fontFamily: 'Tajawal', fontSize: 16, color: _gold, fontWeight: FontWeight.w700, height: 1.35)),
+                fontFamily: 'Tajawal', fontSize: 13.5, color: _gold, fontWeight: FontWeight.w700, height: 1.35)),
         SizedBox(height: 4),
         Text('إذاعة جمهورية مصر العربية',
             textAlign: TextAlign.right,
             style: TextStyle(
-                fontFamily: 'Tajawal', fontSize: 13, color: _gold, fontWeight: FontWeight.w700, height: 1.35)),
+                fontFamily: 'Tajawal', fontSize: 11.5, color: _gold, fontWeight: FontWeight.w700, height: 1.35)),
         SizedBox(height: 3),
         Text('بث حي ومباشر على مدار الساعة',
             textAlign: TextAlign.right,
             style: TextStyle(
-                fontFamily: 'Tajawal', fontSize: 11, color: Color(0xFFBFB7A8), fontWeight: FontWeight.w500, height: 1.4)),
+                fontFamily: 'Tajawal', fontSize: 10, color: Color(0xFFBFB7A8), fontWeight: FontWeight.w500, height: 1.4)),
       ],
     );
   }
@@ -138,7 +152,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
   Widget _medallion(bool playing) {
     return LayoutBuilder(
       builder: (context, c) {
-        final d = math.min(c.maxWidth * 0.78, c.maxHeight);
+        final d = math.min(c.maxWidth * 0.86, c.maxHeight);
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -165,16 +179,16 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
       animation: _wave,
       builder: (context, _) {
         return SizedBox(
-          width: 16,
-          height: 74,
+          width: 17,
+          height: 84,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(heights.length, (i) {
               final phase = (_wave.value + i * 0.16 + (flip ? 0.5 : 0)) % 1.0;
               final k = playing ? 0.55 + 0.45 * math.sin(phase * 2 * math.pi) : heights[i];
-              final hgt = 46 * heights[i] * (0.6 + 0.4 * k.abs());
+              final hgt = 56 * heights[i] * (0.6 + 0.4 * k.abs());
               return Container(
-                width: 1.6,
+                width: 1.9,
                 height: hgt,
                 decoration: BoxDecoration(color: _gold.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(1)),
               );
