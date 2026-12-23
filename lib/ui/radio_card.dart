@@ -158,11 +158,12 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
   Widget _medallion(bool playing, Color accent) {
     return LayoutBuilder(
       builder: (context, c) {
-        final d = math.min(c.maxWidth * 0.88, c.maxHeight);
+        final d = math.min(c.maxWidth * 0.78, c.maxHeight);
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _waves(playing, accent, false),
+            const SizedBox(width: 3),
             SizedBox(
               width: d,
               height: d,
@@ -195,6 +196,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                 },
               ),
             ),
+            const SizedBox(width: 3),
             _waves(playing, accent, true),
           ],
         );
@@ -208,8 +210,8 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
       animation: _wave,
       builder: (context, _) {
         return SizedBox(
-          width: 15,
-          height: 76,
+          width: 13,
+          height: 70,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(heights.length, (i) {
