@@ -3,10 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../design/tokens.dart';
-import 'ic.dart';
 import '../radio.dart';
 
-/// كارت الإذاعة في الصفحة الرئيسية.
+const Color _gold = Color(0xFFCBA35A);
+const Color _goldDeep = Color(0xFFB8893C);
+const Color _ink = Color(0xFF0E1114);
+
+/// كارت الإذاعة — نسخة مطابقة لكارت تطبيق سكون.
 class RadioCard extends StatefulWidget {
   final Tok tok;
   const RadioCard({super.key, required this.tok});
@@ -15,181 +18,201 @@ class RadioCard extends StatefulWidget {
   State<RadioCard> createState() => _RadioCardState();
 }
 
-class _RadioCardState extends State<RadioCard> with SingleTickerProviderStateMixin {
+class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
   late final AnimationController _spin =
-      AnimationController(vsync: this, duration: const Duration(seconds: 9))..repeat();
+      AnimationController(vsync: this, duration: const Duration(seconds: 14))..repeat();
+  late final AnimationController _wave =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat();
 
   @override
   void dispose() {
     _spin.dispose();
+    _wave.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = widget.tok;
-    return ValueListenableBuilder<bool>(
-      valueListenable: RadioStation.i.playing,
-      builder: (context, playing, _) {
-        if (playing) {
-          if (!_spin.isAnimating) _spin.repeat();
-        } else if (_spin.isAnimating) {
-          _spin.stop();
-        }
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: t.gold.withValues(alpha: 0.45), width: 1.2),
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [const Color(0xFF0E2A22), const Color(0xFF07130F)],
-            ),
-          ),
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-          child: Row(
-            children: [
-              _cluster(t, playing),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('إذاعة جمهورية مصر العربية',
-                        style: wt(13.5, color: t.gold, w: FontWeight.w700, h: 1.35)),
-                    const SizedBox(height: 4),
-                    Text('بث مباشر للقرآن الكريم',
-                        style: wt(10.5, color: t.muted, w: FontWeight.w500, h: 1.4)),
-                    const SizedBox(height: 10),
-                    _button(t, playing),
-                  ],
-                ),
+    return AspectRatio(
+      aspectRatio: 1.93,
+      child: ValueListenableBuilder<bool>(
+        valueListenable: RadioStation.i.playing,
+        builder: (context, playing, _) {
+          if (playing) {
+            if (!_spin.isAnimating) _spin.repeat();
+            if (!_wave.isAnimating) _wave.repeat();
+          } else {
+            if (_spin.isAnimating) _spin.stop();
+            if (_wave.isAnimating) _wave.stop();
+          }
+          return Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: _gold.withValues(alpha: 0.34), width: 1.2),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF1B1E21), Color(0xFF191C1F), Color(0xFF101418)],
+                stops: [0, 0.55, 1],
               ),
-            ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: [
+                Positioned(
+                  right: -24,
+                  top: -30,
+                  child: Opacity(
+                    opacity: 0.42,
+                    child: Image.asset('assets/radio/ornament.png', width: 120, height: 120),
+                  ),
+                ),
+                Positioned(
+                  left: -26,
+                  bottom: -34,
+                  child: Opacity(
+                    opacity: 0.36,
+                    child: Transform.rotate(
+                      angle: math.pi,
+                      child: Image.asset('assets/radio/ornament.png', width: 118, height: 118),
+                    ),
+                  ),
+                ),
+                Positioned(left: 16, top: 12, child: _header()),
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 54, 16, 40),
+                    child: Row(
+                      children: [
+                        Expanded(flex: 5, child: _titles()),
+                        Expanded(flex: 5, child: _medallion(playing)),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(left: 0, right: 0, bottom: 10, child: Center(child: _playButton(playing))),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _header() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('إذاعة القرآن الكريم',
+            style: const TextStyle(
+                fontFamily: 'Tajawal', fontSize: 14, color: _gold, fontWeight: FontWeight.w700, height: 1.3)),
+        const SizedBox(width: 6),
+        const Icon(Icons.settings_input_antenna, size: 13, color: _gold),
+      ],
+    );
+  }
+
+  Widget _titles() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: const [
+        Text('إذاعة القرآن الكريم من القاهرة',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+                fontFamily: 'Tajawal', fontSize: 16, color: _gold, fontWeight: FontWeight.w700, height: 1.35)),
+        SizedBox(height: 4),
+        Text('إذاعة جمهورية مصر العربية',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+                fontFamily: 'Tajawal', fontSize: 13, color: _gold, fontWeight: FontWeight.w700, height: 1.35)),
+        SizedBox(height: 3),
+        Text('بث حي ومباشر على مدار الساعة',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+                fontFamily: 'Tajawal', fontSize: 11, color: Color(0xFFBFB7A8), fontWeight: FontWeight.w500, height: 1.4)),
+      ],
+    );
+  }
+
+  Widget _medallion(bool playing) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final d = math.min(c.maxWidth * 0.78, c.maxHeight);
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _waves(playing, false),
+            SizedBox(
+              width: d,
+              height: d,
+              child: AnimatedBuilder(
+                animation: _spin,
+                builder: (context, child) => Transform.rotate(angle: _spin.value * 2 * math.pi, child: child),
+                child: Image.asset('assets/radio/medallion.png', fit: BoxFit.contain),
+              ),
+            ),
+            _waves(playing, true),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _waves(bool playing, bool flip) {
+    const heights = [0.34, 0.62, 0.9, 0.55, 0.78, 0.4];
+    return AnimatedBuilder(
+      animation: _wave,
+      builder: (context, _) {
+        return SizedBox(
+          width: 16,
+          height: 74,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(heights.length, (i) {
+              final phase = (_wave.value + i * 0.16 + (flip ? 0.5 : 0)) % 1.0;
+              final k = playing ? 0.55 + 0.45 * math.sin(phase * 2 * math.pi) : heights[i];
+              final hgt = 46 * heights[i] * (0.6 + 0.4 * k.abs());
+              return Container(
+                width: 1.6,
+                height: hgt,
+                decoration: BoxDecoration(color: _gold.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(1)),
+              );
+            }),
           ),
         );
       },
     );
   }
 
-  Widget _button(Tok t, bool playing) {
+  Widget _playButton(bool playing) {
     return ValueListenableBuilder<bool>(
       valueListenable: RadioStation.i.busy,
       builder: (context, busy, _) => GestureDetector(
         onTap: () => RadioStation.i.toggle(),
         behavior: HitTestBehavior.opaque,
         child: Container(
-          height: 34,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
-            color: t.gold,
-            borderRadius: BorderRadius.circular(17),
+            shape: BoxShape.circle,
+            border: Border.all(color: _gold.withValues(alpha: 0.55), width: 1.2),
+            gradient: const RadialGradient(colors: [Color(0xFFD9B476), _goldDeep]),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (busy)
-                const SizedBox(
-                  width: 13,
-                  height: 13,
-                  child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF07130F)),
-                )
-              else
-                playing ? _pauseBars() : Wic(Ics.play, size: 14, color: const Color(0xFF07130F)),
-              const SizedBox(width: 6),
-              Text(playing ? 'إيقاف' : 'تشغيل',
-                  style: wt(11, color: const Color(0xFF07130F), w: FontWeight.w700, h: 1)),
-            ],
+          child: Center(
+            child: busy
+                ? const SizedBox(
+                    width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: _ink))
+                : playing
+                    ? Row(mainAxisSize: MainAxisSize.min, children: [
+                        Container(width: 3.2, height: 14, color: _ink),
+                        const SizedBox(width: 3.4),
+                        Container(width: 3.2, height: 14, color: _ink),
+                      ])
+                    : const Icon(Icons.play_arrow_rounded, size: 26, color: _ink),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _pauseBars() {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(width: 3, height: 11, color: const Color(0xFF07130F)),
-        const SizedBox(width: 3),
-        Container(width: 3, height: 11, color: const Color(0xFF07130F)),
-      ],
-    );
-  }
-
-  Widget _cluster(Tok t, bool playing) {
-    return SizedBox(
-      width: 96,
-      height: 96,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            left: 0,
-            top: 0,
-            child: _disc(t, 30, 0.0, playing),
-          ),
-          Positioned(
-            right: 4,
-            top: 2,
-            child: _disc(t, 26, 0.35, playing),
-          ),
-          Positioned(
-            left: 6,
-            bottom: 4,
-            child: _disc(t, 22, 0.7, playing),
-          ),
-          Positioned(
-            right: 0,
-            bottom: 0,
-            child: _quranDisc(t),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _disc(Tok t, double size, double phase, bool playing) {
-    return AnimatedBuilder(
-      animation: _spin,
-      builder: (context, _) {
-        final a = _spin.value * 2 * math.pi + phase * 2 * math.pi;
-        return Transform.rotate(
-          angle: a,
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const SweepGradient(
-                colors: [Color(0xFF1E6B52), Color(0xFF0C3A2C), Color(0xFF1E6B52)],
-              ),
-              border: Border.all(color: t.gold.withValues(alpha: 0.5), width: 1),
-            ),
-            child: Center(
-              child: Container(
-                width: size * 0.18,
-                height: size * 0.18,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: t.gold.withValues(alpha: 0.85)),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _quranDisc(Tok t) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: const Color(0xFF0A1F18),
-        border: Border.all(color: t.gold.withValues(alpha: 0.75), width: 1.4),
-      ),
-      child: Center(child: Wic(Ics.bookmark, size: 20, color: t.gold)),
     );
   }
 }

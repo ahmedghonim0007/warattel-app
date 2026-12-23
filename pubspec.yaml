@@ -38,6 +38,7 @@ flutter:
     - assets/store/
     - assets/store/themes/
     - assets/store/frames/
+    - assets/radio/
   fonts:
     - family: Plex
       fonts:
