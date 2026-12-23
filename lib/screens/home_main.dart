@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+
+import '../design/tokens.dart';
+import '../store.dart';
+import '../ui/ic.dart';
+import '../ui/radio_card.dart';
+
+/// الصفحة الرئيسية الجديدة — أول تاب، بهوية مختلفة عن الريلز.
+class HomeMain extends StatelessWidget {
+  final AppState app;
+  final Tok tok;
+  final ValueChanged<int> onGo;
+  final VoidCallback onSearch;
+  const HomeMain({
+    super.key,
+    required this.app,
+    required this.tok,
+    required this.onGo,
+    required this.onSearch,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tok;
+    return Container(
+      color: t.bg,
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+          children: [
+            Row(
+              children: [
+                Text('ورتّل', style: wt(21, color: t.gold, w: FontWeight.w700, h: 1.2)),
+                const SizedBox(width: 8),
+                Container(
+                  width: 5,
+                  height: 5,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: t.green),
+                ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: onSearch,
+                  behavior: HitTestBehavior.opaque,
+                  child: Wic(Ics.search, size: 21, color: t.muted),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            RadioCard(tok: t),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                _tile(t, 'ريلز', Ics.reels, () => onGo(1)),
+                const SizedBox(width: 10),
+                _tile(t, 'المواهب', Ics.person, () => onGo(3)),
+                const SizedBox(width: 10),
+                _tile(t, 'حسابي', Ics.person, () => onGo(5)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tile(Tok t, String label, Ico ico, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          height: 74,
+          decoration: BoxDecoration(
+            color: t.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: t.hair, width: 1),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Wic(ico, size: 22, color: t.green),
+              const SizedBox(height: 6),
+              Text(label, style: wt(11, color: t.text, w: FontWeight.w600, h: 1)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
