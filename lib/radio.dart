@@ -78,6 +78,7 @@ class RadioStation {
     if (resolved != null) {
       try {
         await _player.setUrl(resolved).timeout(_openTimeout);
+        debugPrint('RADIO setUrl ok $resolved');
         _loaded = true;
         return;
       } catch (_) {
@@ -85,7 +86,9 @@ class RadioStation {
       }
     }
     // المصدر البديل
+    debugPrint('RADIO trying fallback');
     await _player.setUrl(fallback).timeout(_openTimeout);
+    debugPrint('RADIO fallback ok');
     _loaded = true;
   }
 
