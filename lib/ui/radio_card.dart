@@ -218,18 +218,6 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                   return Stack(
                     alignment: Alignment.center,
                     children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: accent.withValues(alpha: 0.18 + 0.16 * g),
-                              blurRadius: 22 + 10 * g,
-                              spreadRadius: 2,
-                            ),
-                          ],
-                        ),
-                      ),
                       Transform.rotate(
                         angle: _core.value * 2 * math.pi,
                         child: Image.asset('assets/radio/medallion.png',
@@ -238,7 +226,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                       Transform.rotate(
                         angle: -_disc.value * 2 * math.pi,
                         child: Image.asset('assets/radio/medallion_core.png',
-                            width: d * 0.66, height: d * 0.66),
+                            width: d * 0.56, height: d * 0.56),
                       ),
                     ],
                   );
