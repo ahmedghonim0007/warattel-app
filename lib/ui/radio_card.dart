@@ -155,7 +155,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
         Icon(Icons.settings_input_antenna, size: 9.5, color: accent),
         const SizedBox(width: 5),
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('إذاعة القرآن الكريم',
@@ -277,8 +277,8 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
         onTap: () => RadioStation.i.toggle(),
         behavior: HitTestBehavior.opaque,
         child: Container(
-          width: 40,
-          height: 40,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(color: accent.withValues(alpha: 0.5), width: 1.1),
