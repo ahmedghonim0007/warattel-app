@@ -39,18 +39,28 @@ class HomeMain extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text('ورتّل', style: wt(21, color: t.gold, w: FontWeight.w700, h: 1.2)),
-                const SizedBox(width: 8),
-                Container(
-                  width: 5,
-                  height: 5,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: t.green),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('ورتّل', style: wt(20, color: t.gold, w: FontWeight.w700, h: 1.15)),
+                    Text('مواهب صوتية', style: wt(9.5, color: t.muted, w: FontWeight.w500, h: 1.3)),
+                  ],
                 ),
                 const Spacer(),
                 GestureDetector(
                   onTap: onSearch,
                   behavior: HitTestBehavior.opaque,
-                  child: Wic(Ics.search, size: 21, color: t.muted),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: t.surface,
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(color: t.hair, width: 1),
+                    ),
+                    child: Center(child: Wic(Ics.search, size: 17, color: t.muted)),
+                  ),
                 ),
               ],
             ),
