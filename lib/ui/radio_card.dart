@@ -32,7 +32,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
     final t = widget.tok;
     final accent = _accent;
     return AspectRatio(
-      aspectRatio: 1.78,
+      aspectRatio: 1.62,
       child: ValueListenableBuilder<bool>(
         valueListenable: RadioStation.i.playing,
         builder: (context, playing, _) {
@@ -211,7 +211,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
   Widget _medallion(bool playing, Color accent) {
     return LayoutBuilder(
       builder: (context, c) {
-        final d = math.min(c.maxWidth * 0.80, c.maxHeight);
+        final d = math.min(c.maxWidth * 0.86, c.maxHeight);
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
