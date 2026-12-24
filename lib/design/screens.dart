@@ -326,11 +326,7 @@ class ExploreScreen extends StatelessWidget {
               Container(
                 height: 34,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: tok.surface,
-                  borderRadius: BorderRadius.circular(9),
-                  border: Border.all(color: tok.hair),
-                ),
+                decoration: glass(tok, radius: 9),
                 child: Row(
                   children: [
                     WIcon(WGlyph.search, size: 15, color: tok.muted),
@@ -401,11 +397,7 @@ class ExploreScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                      decoration: BoxDecoration(
-                        color: tok.surface,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: tok.hair),
-                      ),
+                      decoration: glass(tok, radius: 9),
                       child: Row(
                         children: [
                           WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
@@ -503,11 +495,7 @@ class UploadScreenUI extends StatelessWidget {
                 onTap: onCover,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-                  decoration: BoxDecoration(
-                    color: tok.surface,
-                    borderRadius: BorderRadius.circular(9),
-                    border: Border.all(color: tok.hair),
-                  ),
+                  decoration: glass(tok, radius: 9),
                   child: Row(
                     children: [
                       WIcon(WGlyph.image, size: 16, color: tok.muted),
@@ -568,11 +556,7 @@ class UploadScreenUI extends StatelessWidget {
   Widget _field(String hint, TextEditingController? c, {int lines = 1}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: tok.surface,
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: tok.hair),
-      ),
+      decoration: glass(tok, radius: 9),
       child: TextField(
         controller: c,
         maxLines: lines,
@@ -661,11 +645,7 @@ class MyProfileScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: tok.surface,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: tok.hair),
-                ),
+                decoration: glass(tok, radius: 10),
                 child: Directionality(
                   textDirection: TextDirection.ltr,
                   child: Row(
@@ -1060,11 +1040,7 @@ class SearchScreenUI extends StatelessWidget {
           child: Container(
             height: 34,
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
-              color: tok.surface,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(color: tok.hair),
-            ),
+            decoration: glass(tok, radius: 9),
             child: Row(
               children: [
                 WIcon(WGlyph.search, size: 15, color: tok.muted),
@@ -1107,11 +1083,7 @@ class SearchScreenUI extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 7),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: tok.surface,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: tok.hair),
-                      ),
+                      decoration: glass(tok, radius: 9),
                       child: Row(
                         children: [
                           WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
@@ -1278,11 +1250,7 @@ class LiveScreenUI extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: tok.surface,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: tok.hair),
-              ),
+              decoration: glass(tok, radius: 24),
               child: Row(
                 children: [
                   WIcon(WGlyph.emoji, size: 17, color: tok.muted),
@@ -1409,11 +1377,7 @@ class SettingsScreenUI extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 7),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: tok.surface,
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: tok.hair),
-      ),
+      decoration: glass(tok, radius: 9),
       child: Row(
         children: [
           WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),
@@ -1485,11 +1449,7 @@ class NotificationsScreenUI extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 7),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
-                        decoration: BoxDecoration(
-                          color: tok.surface,
-                          borderRadius: BorderRadius.circular(9),
-                          border: Border.all(color: tok.hair),
-                        ),
+                        decoration: glass(tok, radius: 9),
                         child: Row(
                           children: [
                             WIcon(e.$1, size: 14, color: e.$1 == WGlyph.heart ? tok.danger : tok.gold),
@@ -1592,11 +1552,7 @@ class CompetitionsScreenUI extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 7),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: tok.surface,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: tok.hair),
-                      ),
+                      decoration: glass(tok, radius: 9),
                       child: Row(
                         children: [
                           Text(l.$2, style: wt(10, color: tok.gold, w: FontWeight.w700)),
@@ -1945,11 +1901,7 @@ class CommentsScreenUI extends StatelessWidget {
             ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: tok.surface,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: tok.hair),
-              ),
+              decoration: glass(tok, radius: 22),
               child: Row(
                 children: [
                   Text('أضف تعليقاً...', style: wt(10, color: tok.muted)),
@@ -2274,11 +2226,7 @@ class PeopleListScreen extends StatelessWidget {
               child: Container(
                 height: 34,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: tok.surface,
-                  borderRadius: BorderRadius.circular(9),
-                  border: Border.all(color: tok.hair),
-                ),
+                decoration: glass(tok, radius: 9),
                 child: Row(
                   children: [
                     WIcon(WGlyph.search, size: 15, color: tok.muted),

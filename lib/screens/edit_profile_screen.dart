@@ -308,11 +308,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               behavior: HitTestBehavior.opaque,
               child: Container(
                 height: 76,
-                decoration: BoxDecoration(
-                  color: t.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: t.hair),
-                ),
+                decoration: glass(t, radius: 12),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
                   fit: StackFit.expand,
@@ -358,11 +354,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               child: Container(
                 height: 46,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: t.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: t.hair),
-                ),
+                decoration: glass(t, radius: 12),
                 child: Row(
                   children: [
                     Text(_birthText, style: wt(12.5, color: _birth == null ? t.dim : t.text)),
@@ -419,11 +411,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               child: Container(
                 height: 46,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: t.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: t.hair),
-                ),
+                decoration: glass(t, radius: 12),
                 child: Row(
                   children: [
                     Text(_country.isEmpty ? 'اختار بلدك' : _country, style: wt(12.5, color: _country.isEmpty ? t.dim : t.text)),
@@ -515,11 +503,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _field(Tok t, TextEditingController c, String hint, {int maxLength = 60, int lines = 1, String prefix = '', bool counter = false}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: t.hair),
-      ),
+      decoration: glass(t, radius: 12),
       child: Row(
         children: [
           if (prefix.isNotEmpty) Text(prefix, style: wt(12.5, color: t.muted)),

@@ -156,11 +156,7 @@ class _PreLiveScreenState extends State<PreLiveScreen> {
                   Container(
                     height: 46,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: t.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: t.hair),
-                    ),
+                    decoration: glass(t, radius: 12),
                     child: TextField(
                       controller: _title,
                       style: wt(12.5, color: t.text),
@@ -234,11 +230,7 @@ class _PreLiveScreenState extends State<PreLiveScreen> {
         behavior: HitTestBehavior.opaque,
         child: Container(
           height: 42,
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: t.hair),
-          ),
+          decoration: glass(t, radius: 12),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

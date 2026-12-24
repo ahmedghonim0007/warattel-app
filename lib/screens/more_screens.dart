@@ -119,11 +119,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: tok.surface,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: tok.hair),
-                    ),
+                    decoration: glass(tok, radius: 9),
                     child: Row(
                       children: [
                         Switch(
@@ -252,11 +248,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _fieldBox(Tok tok, TextEditingController c, String hint) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: tok.surface,
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: tok.hair),
-      ),
+      decoration: glass(tok, radius: 11),
       child: TextField(
         controller: c,
         style: wt(13, color: tok.text),
@@ -279,11 +271,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Container(
       margin: const EdgeInsets.only(bottom: 7),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: tok.surface,
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: tok.hair),
-      ),
+      decoration: glass(tok, radius: 9),
       child: Row(
         children: [
           WIcon(WGlyph.chevronLeft, size: 15, color: tok.muted),

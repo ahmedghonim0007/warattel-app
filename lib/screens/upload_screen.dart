@@ -447,11 +447,7 @@ class _UploadScreenState extends State<UploadScreen> {
         borderRadius: BorderRadius.circular(18),
         child: Container(
           height: 296,
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: t.hair),
-          ),
+          decoration: glass(t, radius: 18),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -546,11 +542,7 @@ class _UploadScreenState extends State<UploadScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: t.hair),
-      ),
+      decoration: glass(t, radius: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -672,11 +664,7 @@ class _UploadScreenState extends State<UploadScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 13),
           height: 52,
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: t.hair),
-          ),
+          decoration: glass(t, radius: 14),
           child: Row(
             children: [
               Wic(Ics.eye, size: 18, color: t.muted),
@@ -718,11 +706,7 @@ class _UploadScreenState extends State<UploadScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.symmetric(horizontal: 13),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: t.hair),
-      ),
+      decoration: glass(t, radius: 14),
       child: Column(
         children: [
           _settingRow(t, Ics.eye, 'من يشاهد', trailing: Text('الجميع', style: wt(12, color: t.muted, h: 1.2))),
@@ -790,11 +774,7 @@ class _UploadScreenState extends State<UploadScreen> {
   Widget _field(Tok t, TextEditingController c, String hint, {int lines = 1}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: t.hair),
-      ),
+      decoration: glass(t, radius: 9),
       child: TextField(
         controller: c,
         maxLines: lines,
