@@ -73,11 +73,7 @@ class _StoreScreenState extends State<StoreScreen> {
           // رصيد الكوينز — فوق الشمال
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: tok.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: tok.gold.withValues(alpha: 0.45)),
-            ),
+            decoration: glass(tok, radius: 20),
             child: Row(
               children: [
                 Text('${widget.app.coins}', style: wt(13, color: tok.gold, w: FontWeight.w700)),
@@ -122,11 +118,13 @@ class _StoreScreenState extends State<StoreScreen> {
             behavior: HitTestBehavior.opaque,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: on ? tok.green : tok.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: on ? tok.green : tok.hair),
-              ),
+              decoration: on
+                  ? BoxDecoration(
+                      color: tok.green.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: tok.green.withValues(alpha: 0.55), width: 0.9),
+                    )
+                  : glass(tok, radius: 20),
               child: Center(
                 child: Text(items[i].$2, style: wt(12, color: on ? const Color(0xFF04150F) : tok.muted, w: FontWeight.w600)),
               ),
