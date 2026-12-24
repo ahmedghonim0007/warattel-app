@@ -8,9 +8,7 @@ import '../radio.dart';
 /// كارت الإذاعة — نسخة مطابقة لشكل كارت سكون، بألوان ثيم التطبيق.
 class RadioCard extends StatefulWidget {
   final Tok tok;
-  /// خلفية الكارت (صورة الثيم) — لو مش موجودة بنستخدم خلفية مسجد افتراضية.
-  final String? bgImage;
-  const RadioCard({super.key, required this.tok, this.bgImage});
+  const RadioCard({super.key, required this.tok});
 
   @override
   State<RadioCard> createState() => _RadioCardState();
@@ -71,29 +69,6 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
                   children: [
-                    Positioned.fill(
-                      child: Image.asset(
-                        widget.bgImage ?? 'assets/radio/card_bg.jpg',
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.centerRight,
-                            end: Alignment.centerLeft,
-                            colors: [
-                              t.bg.withValues(alpha: 0.94),
-                              t.bg.withValues(alpha: 0.80),
-                              t.bg.withValues(alpha: 0.55),
-                            ],
-                            stops: const [0, 0.45, 1],
-                          ),
-                        ),
-                      ),
-                    ),
                     Positioned(
                       right: -18,
                       top: -22,
@@ -113,7 +88,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                         ),
                       ),
                     ),
-                    Positioned(right: 16, top: 12, child: _header(accent, t)),
+                    Positioned(left: 16, top: 12, child: _header(accent, t)),
                     Positioned.fill(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(14, 58, 14, 60),
@@ -245,23 +220,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
             SizedBox(
               width: d,
               height: d,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    width: d * 0.98,
-                    height: d * 0.98,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: accent.withValues(alpha: 0.55), width: 1.4),
-                      boxShadow: [
-                        BoxShadow(color: accent.withValues(alpha: 0.16), blurRadius: 14, spreadRadius: 1),
-                      ],
-                    ),
-                  ),
-                  Image.asset('assets/radio/medallion.png', width: d * 0.86, height: d * 0.86, fit: BoxFit.contain),
-                ],
-              ),
+              child: Image.asset('assets/radio/medallion.png', fit: BoxFit.contain),
             ),
             const SizedBox(width: 4),
             _waves(playing, accent, true),
