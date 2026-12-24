@@ -60,17 +60,24 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
             return Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: accent.withValues(alpha: 0.30), width: 1.1),
+                border: Border.all(color: accent.withValues(alpha: 0.26), width: 1),
                 gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                   colors: [
-                    Color.lerp(_base, accent, 0.06)!,
+                    Color.alphaBlend(Colors.white.withValues(alpha: 0.06), Color.lerp(_base, accent, 0.05)!),
                     _base,
-                    Color.lerp(t.bg, Colors.black, 0.25)!,
+                    Color.lerp(t.bg, Colors.black, 0.22)!,
                   ],
-                  stops: const [0, 0.55, 1],
+                  stops: const [0, 0.5, 1],
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.26),
+                    blurRadius: 16,
+                    offset: const Offset(0, 7),
+                  ),
+                ],
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(

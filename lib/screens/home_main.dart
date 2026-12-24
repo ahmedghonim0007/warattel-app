@@ -54,11 +54,7 @@ class HomeMain extends StatelessWidget {
                   child: Container(
                     width: 34,
                     height: 34,
-                    decoration: BoxDecoration(
-                      color: t.surface,
-                      borderRadius: BorderRadius.circular(17),
-                      border: Border.all(color: t.hair, width: 1),
-                    ),
+                    decoration: glass(t, radius: 17),
                     child: Center(child: Wic(Ics.search, size: 17, color: t.muted)),
                   ),
                 ),
@@ -89,11 +85,7 @@ class HomeMain extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: Container(
           height: 74,
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: t.hair, width: 1),
-          ),
+          decoration: glass(t, radius: 18),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

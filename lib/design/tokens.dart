@@ -251,3 +251,30 @@ TextStyle wt(
 /// خط العناوين الزخرفية (أميري) — للشعار وعناوين الأقسام فقط.
 TextStyle wd(double size, {Color? color, FontWeight w = FontWeight.w700}) =>
     TextStyle(fontFamily: 'Amiri', fontSize: size, color: color, fontWeight: w, height: 1.4, decoration: TextDecoration.none);
+
+/// زجاج هادي: لمعة ناعمة من فوق، حدود فاتحة رقيقة، وظل خفيف —
+/// من غير جلو مضيء ولا نيون.
+BoxDecoration glass(Tok t, {double radius = 18, Color? tint}) {
+  final base = tint ?? t.surface;
+  return BoxDecoration(
+    borderRadius: BorderRadius.circular(radius),
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color.alphaBlend(Colors.white.withValues(alpha: t.isDark ? 0.06 : 0.5), base),
+        base,
+        Color.alphaBlend(Colors.black.withValues(alpha: t.isDark ? 0.12 : 0.02), base),
+      ],
+      stops: const [0, 0.42, 1],
+    ),
+    border: Border.all(color: Colors.white.withValues(alpha: t.isDark ? 0.075 : 0.6), width: 0.9),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: t.isDark ? 0.26 : 0.06),
+        blurRadius: 14,
+        offset: const Offset(0, 6),
+      ),
+    ],
+  );
+}
