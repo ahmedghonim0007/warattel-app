@@ -15,24 +15,15 @@ class RadioCard extends StatefulWidget {
 }
 
 class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
-  late final AnimationController _core =
-      AnimationController(vsync: this, duration: const Duration(seconds: 22))..repeat();
   late final AnimationController _wave =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
-  late final AnimationController _disc =
-      AnimationController(vsync: this, duration: const Duration(seconds: 11))..repeat();
   late final AnimationController _orn1 =
       AnimationController(vsync: this, duration: const Duration(seconds: 46))..repeat();
-  late final AnimationController _glow =
-      AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat(reverse: true);
 
   @override
   void dispose() {
-    _core.dispose();
-    _disc.dispose();
     _orn1.dispose();
     _wave.dispose();
-    _glow.dispose();
     super.dispose();
   }
 
@@ -211,26 +202,14 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
             SizedBox(
               width: d,
               height: d,
-              child: AnimatedBuilder(
-                animation: Listenable.merge([_core, _disc, _glow]),
-                builder: (context, child) {
-                  final g = 0.55 + 0.45 * _glow.value;
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Transform.rotate(
-                        angle: _core.value * 2 * math.pi,
-                        child: Image.asset('assets/radio/medallion.png',
-                            width: d, height: d, fit: BoxFit.contain),
-                      ),
-                      Transform.rotate(
-                        angle: -_disc.value * 2 * math.pi,
-                        child: Image.asset('assets/radio/medallion_core.png',
-                            width: d * 0.56, height: d * 0.56),
-                      ),
-                    ],
-                  );
-                },
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Image.asset('assets/radio/medallion.png',
+                      width: d, height: d, fit: BoxFit.contain),
+                  Image.asset('assets/radio/medallion_core.png',
+                      width: d * 0.56, height: d * 0.56),
+                ],
               ),
             ),
             const SizedBox(width: 3),
