@@ -18,10 +18,26 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
   late final AnimationController _wave =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
   late final AnimationController _orn1 =
-      AnimationController(vsync: this, duration: const Duration(seconds: 46))..repeat();
+      AnimationController(vsync: this, duration: const Duration(seconds: 46));
+
+  void _followRadio() {
+    if (RadioStation.i.playing.value) {
+      if (!_orn1.isAnimating) _orn1.repeat();
+    } else {
+      if (_orn1.isAnimating) _orn1.stop();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    RadioStation.i.playing.addListener(_followRadio);
+    _followRadio();
+  }
 
   @override
   void dispose() {
+    RadioStation.i.playing.removeListener(_followRadio);
     _orn1.dispose();
     _wave.dispose();
     super.dispose();
@@ -202,15 +218,8 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
             SizedBox(
               width: d,
               height: d,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Image.asset('assets/radio/medallion.png',
-                      width: d, height: d, fit: BoxFit.contain),
-                  Image.asset('assets/radio/medallion_core.png',
-                      width: d * 0.56, height: d * 0.56),
-                ],
-              ),
+              child: Image.asset('assets/radio/medallion.png',
+                  width: d, height: d, fit: BoxFit.contain),
             ),
             const SizedBox(width: 3),
             _waves(playing, accent, true),
