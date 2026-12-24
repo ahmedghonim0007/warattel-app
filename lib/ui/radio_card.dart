@@ -27,8 +27,8 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  Color get _accent => widget.tok.gold;
-  Color get _base => Color.lerp(widget.tok.bg, widget.tok.surface, 0.45)!;
+  Color get _accent => widget.tok.green;
+  Color get _base => widget.tok.surface;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +156,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
                 style: TextStyle(
                     fontFamily: 'Tajawal',
                     fontSize: 10,
-                    color: Color.lerp(accent, Colors.white, 0.55),
+                    color: widget.tok.muted,
                     fontWeight: FontWeight.w500,
                     height: 1.25)),
           ],
@@ -174,7 +174,7 @@ class _RadioCardState extends State<RadioCard> with TickerProviderStateMixin {
         const SizedBox(height: 3),
         _line('إذاعة جمهورية مصر العربية', 12.5, accent, FontWeight.w700),
         const SizedBox(height: 2),
-        _line('بث حي ومباشر على مدار الساعة', 10.5, Color.lerp(accent, Colors.white, 0.5)!, FontWeight.w500),
+        _line('بث حي ومباشر على مدار الساعة', 10.5, widget.tok.muted, FontWeight.w500),
       ],
     );
   }
