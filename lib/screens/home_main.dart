@@ -49,12 +49,50 @@ class HomeMain extends StatelessWidget {
                 ],
               ),
               const Spacer(flex: 2),
-              RadioCard(tok: t),
+              Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 18),
+                    child: RadioCard(tok: t, bgImage: app.storeBgImage.isEmpty ? null : app.storeBgImage),
+                  ),
+                  _ramadanBadge(t),
+                ],
+              ),
               const Spacer(flex: 3),
             ],
           ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// دايرة عد تنازلي لرمضان — بتتحسب من التاريخ كل مرة.
+  Widget _ramadanBadge(Tok t) {
+    final now = DateTime.now();
+    var target = DateTime(now.year, 2, 8);
+    if (!target.isAfter(now)) target = DateTime(now.year + 1, 2, 8);
+    final days = target.difference(DateTime(now.year, now.month, now.day)).inDays;
+    return Container(
+      width: 62,
+      height: 62,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: t.bg.withValues(alpha: 0.92),
+        border: Border.all(color: t.green.withValues(alpha: 0.55), width: 1),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('رمضان', style: wt(9, color: t.muted, w: FontWeight.w600, h: 1.1)),
+          const SizedBox(height: 2),
+          Text('$days', style: wt(17, color: t.green, w: FontWeight.w700, h: 1.0)),
+          Text('يوم', style: wt(8, color: t.muted, w: FontWeight.w500, h: 1.1)),
         ],
       ),
     );
