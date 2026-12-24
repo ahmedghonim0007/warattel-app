@@ -33,17 +33,6 @@ class HomeMain extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned(
-            top: 40,
-            left: 0,
-            right: 0,
-            child: Opacity(
-              opacity: 0.05,
-              child: Center(
-                child: Image.asset('assets/radio/ornament.png', width: 330, height: 330),
-              ),
-            ),
-          ),
           SafeArea(
             bottom: false,
             child: Padding(
