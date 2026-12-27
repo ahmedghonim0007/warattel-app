@@ -324,7 +324,7 @@ class AboutScreen extends StatelessWidget {
                     style: wt(13, color: tok.text, h: 1.75),
                   ),
                   const SizedBox(height: 18),
-                  _kv(tok, 'الإصدار', '1.3.4'),
+                  _kv(tok, 'الإصدار', '1.13.0'),
                   _kv(tok, 'المنصة', 'أندرويد'),
                   _kv(tok, 'اللغة', 'عربي'),
                   _kv(tok, 'الموقع', 'ghonim-dml.pages.dev'),
