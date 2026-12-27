@@ -8,7 +8,6 @@ import '../ui/feed_screen.dart';
 import '../ui/nav.dart';
 import '../ui/talents_screen.dart';
 import 'profile_screen.dart';
-import 'home_main.dart';
 import 'notifications_screen.dart';
 import 'pre_live_screen.dart';
 import 'search_screen.dart';
@@ -69,8 +68,7 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final tok = widget.app.tokForPlatform(Theme.of(context).brightness);
     final pages = [
-      HomeMain(app: widget.app, tok: tok, onGo: _go, onSearch: _openSearch),
-      ReelsScreen(app: widget.app, tok: tok, onSearch: _openSearch, visible: index == 1),
+      ReelsScreen(app: widget.app, tok: tok, onSearch: _openSearch, visible: index == 0),
       TalentsScreen(app: widget.app, tok: tok),
       NotificationsScreen(app: widget.app, tok: tok),
       ProfileScreen(app: widget.app, tok: tok, onUpload: () => _openUpload()),
@@ -79,8 +77,7 @@ class _ShellState extends State<Shell> {
       0 => 0,
       1 => 1,
       3 => 2,
-      4 => 3,
-      _ => 4,
+      _ => 3,
     };
     return Scaffold(
       backgroundColor: tok.bg,

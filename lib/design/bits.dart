@@ -542,7 +542,11 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 26),
-      decoration: glass(tok, radius: 12),
+      decoration: BoxDecoration(
+        color: tok.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: tok.hair),
+      ),
       child: Column(
         children: [
           Container(

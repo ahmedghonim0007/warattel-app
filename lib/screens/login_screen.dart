@@ -222,7 +222,11 @@ class _LoginScreenState extends State<LoginScreen> {
           onTap: _pickCountry,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-            decoration: glass(t, radius: 9),
+            decoration: BoxDecoration(
+              color: t.surface,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: t.hair),
+            ),
             child: Row(
               children: [
                 WIcon(WGlyph.chevronLeft, size: 15, color: t.muted),
@@ -264,7 +268,11 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _field(Tok t, TextEditingController c, String hint, {int lines = 1}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: glass(t, radius: 9),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: t.hair),
+      ),
       child: TextField(
         controller: c,
         maxLines: lines,

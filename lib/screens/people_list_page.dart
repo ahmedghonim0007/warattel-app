@@ -114,7 +114,11 @@ class _PeopleListPageState extends State<PeopleListPage> {
                 child: Container(
                   height: 36,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: glass(tok, radius: 9),
+                  decoration: BoxDecoration(
+                    color: tok.surface,
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: tok.hair),
+                  ),
                   child: Row(
                     children: [
                       WIcon(WGlyph.search, size: 15, color: tok.muted),

@@ -116,7 +116,11 @@ class _SearchScreenState extends State<SearchScreen> {
                     child: Container(
                       height: 34,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: glass(t, radius: 9),
+                      decoration: BoxDecoration(
+                        color: t.surface,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: t.hair),
+                      ),
                       child: Row(
                         children: [
                           WIcon(WGlyph.search, size: 15, color: t.muted),
@@ -198,7 +202,11 @@ class _SearchScreenState extends State<SearchScreen> {
                                         onTap: () => _openPerson(handle),
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-                                          decoration: glass(t, radius: 9),
+                                          decoration: BoxDecoration(
+                                            color: t.surface,
+                                            borderRadius: BorderRadius.circular(9),
+                                            border: Border.all(color: t.hair),
+                                          ),
                                           child: Row(
                                             children: [
                                               WIcon(WGlyph.chevronLeft, size: 15, color: t.muted),
@@ -237,7 +245,11 @@ class _SearchScreenState extends State<SearchScreen> {
                                         onTap: () => _openPost(m),
                                         child: Container(
                                           padding: const EdgeInsets.all(8),
-                                          decoration: glass(t, radius: 9),
+                                          decoration: BoxDecoration(
+                                            color: t.surface,
+                                            borderRadius: BorderRadius.circular(9),
+                                            border: Border.all(color: t.hair),
+                                          ),
                                           child: Row(
                                             children: [
                                               WIcon(WGlyph.chevronLeft, size: 15, color: t.muted),

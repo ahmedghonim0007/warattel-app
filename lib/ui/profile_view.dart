@@ -654,7 +654,7 @@ class _ProfileViewState extends State<ProfileView> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: tok.isDark ? 0.075 : 0.6), width: 0.9),
+              border: Border.all(color: tok.hair),
               color: tok.surface,
             ),
             child: Row(
